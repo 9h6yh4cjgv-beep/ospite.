@@ -22,6 +22,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     .eq('restaurant_id', ctx.restaurant.id) // un ristoratore tocca solo le proprie richieste
     .select()
     .single();
+  // Riconfermare una richiesta chiusa mentre ne esiste già una attiva identica violerebbe l'indice dei reinvii.
+  if (error?.code === '23505') return NextResponse.json({ error: 'duplicate_active' }, { status: 409 });
   if (error || !data) return NextResponse.json({ error: 'not_found' }, { status: 404 });
 
   const q = data as BookingRequest;

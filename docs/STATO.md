@@ -2,6 +2,38 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-02 · modalità autonoma e nuovo piano
+- Tipo: sviluppo (organizzazione)
+- Versione: branch `sviluppo`
+- Risultato osservato: Federico ha chiesto di andare avanti in autonomia fino alla pubblicazione, partendo dal gestionale. Riscritto `docs/PIANO.md` per fasi (banco di prova, gestionale, vetrina e demo, prezzi, vendita automatizzata, marchio) con una lista "Pronto per la pubblicazione". Aggiornato `CLAUDE.md` con la modalità autonoma. Decisa la base del gestionale: v11, a cui si aggiunge la chat AI del ramo Claude. Il giro automatico passa da una volta al giorno a ogni 3 ore. Avviata a parte la ricerca di mercato sui prezzi.
+- Evidenza: commit su `sviluppo`, PR #2 aggiornata. Nessun codice cambiato.
+- Prossimo passo: `scripts/verifica.sh` (banco di prova unico per tutti i test).
+- Serve da Federico: attivare l'installazione dei pacchetti (rete) per le sessioni cloud, senza la quale l'agente non può fare build né far girare il sito.
+
+## 2026-12-02 · sorgenti v11 nel repository e 9 test rieseguiti
+- Tipo: test simulato
+- Versione: branch `sviluppo`, cartella `sorgenti-v11/` (gestionale v11 `3ab3bc6`, ingresso v3 `729884e`, Ginepro v1 `a489a2c`)
+- Risultato osservato: lo zip caricato da Federico contiene 199 file. Le 198 impronte di `VERSIONI-SHA256.txt` corrispondono tutte, e non ci sono file in più. I 9 test del gestionale passano tutti: reinvii, due locali, cronologia, agenda, .ics, ricerca per riferimento, accesso circoscritto a Ginepro. Nei sorgenti ci sono solo indirizzi fittizi (`example.invalid`, `sites.test`) e nessuna chiave.
+- Evidenza: `sha256sum -c` → tutto OK. Nella cartella `gestionale`: `OSPITE_INGRESS_CHECKOUT=../ingresso node --test tests/*.test.cjs` → 9 pass, 0 fail (Node 22.23). `npm install` non funziona qui: `typescript` e `zod` (stessa versione 3.25.76 richiesta da `package.json`) sono stati presi dai pacchetti già presenti nell'ambiente tramite `NODE_PATH`. Non eseguiti: build del gestionale e dell'ingresso, prova ospitata su ChatGPT Sites, prova a due dispositivi.
+- Prossimo passo: prova del 6 dicembre con gli account A e B; nel ramo Claude, vista "Prove" e contatori (il v11 ne ha già una versione da cui partire).
+- Serve da Federico: decidere quale codice fa da base (v11 o ramo Claude).
+
+## 2026-12-02 · bozza di invito per il pilota italiano e ramo `sviluppo`
+- Tipo: sviluppo (documento, nessun codice nuovo)
+- Versione: branch `sviluppo`
+- Risultato osservato: creato il ramo `sviluppo` da `main` come dicono le nuove istruzioni e unito dentro il lavoro della PR #1 (riferimento e reinvii). Scritta la bozza `docs/bozze/invito-pilota-italia.md`: email, versione breve, controlli prima dell'invio, proposta di pilota da decidere. Nessun prezzo e nessun invio. Ho scelto questo punto al posto della vista "Prove" perché il giro manuale delle 22:00 chiedeva un punto piccolo.
+- Evidenza: `npm test` dopo l'unione → 9 test su 9 superati.  PR: https://github.com/9h6yh4cjgv-beep/ospite./pull/2 (la #1 è chiusa e inclusa qui). Nessun file di codice cambiato in questo giro, quindi nessun nuovo controllo dei tipi. La bozza non è stata mandata a nessuno.
+- Prossimo passo: vista "Prove" separata dalle richieste vere e contatori per periodo.
+- Serve da Federico: leggere e approvare (o correggere) la bozza di invito.
+
+## 2026-12-02 · riferimento visibile e reinvii nel ramo Claude
+- Tipo: sviluppo (con test simulato delle funzioni pure)
+- Versione: branch `agente/2026-12-02-riferimento-reinvii`
+- Risultato osservato: ogni richiesta creata dalla chat riceve un riferimento breve (es. `OSP-7K3Q9M`), mostrato al cliente in un riquadro della chat, scritto dall'assistente, nell'oggetto e nel corpo delle email e sulla scheda della dashboard. Un reinvio della stessa richiesta (stesso locale, email, data, ora e persone, finché è in attesa o confermata) restituisce lo stesso record e lo stesso riferimento, senza nuove email. Nel database un indice unico parziale impedisce i doppioni anche con due invii simultanei. Dopo rifiuto o annullamento il cliente può reinviare.
+- Evidenza: `npm test` → 9 test su 9 superati (formato del riferimento, nessuna collisione su 20.000, normalizzazione, chiave dei reinvii, separazione tra due locali). Controllo dei tipi con definizioni minime al posto dei pacchetti (non installabili): stessi 41 avvisi di `main`, tutti dovuti alle definizioni minime, nessuno nuovo. `node --check public/widget.js` superato. Non eseguiti: `npm install`, `next build`, migrazione SQL su Supabase, chat dal vivo con Claude, invio email. PR: https://github.com/9h6yh4cjgv-beep/ospite./pull/1
+- Prossimo passo: vista "Prove" separata e contatori per periodo (punto successivo del piano); quando il ramo è online, eseguire la parte nuova di `supabase/schema.sql` e provare due invii uguali dalla chat.
+- Serve da Federico: caricare lo zip dei sorgenti v11 in `sorgenti-v11/` (resta il blocco per i 9 test del gestionale).
+
 ## 2026-12-02 · avvio del repository e dell'agente
 - Tipo: sviluppo
 - Versione: primo commit su `main`
