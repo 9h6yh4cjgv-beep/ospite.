@@ -38,8 +38,8 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 
 ## Fase 3 · Prezzi e offerta
 
-- [ ] `docs/ricerca-prezzi.md`: ricerca di mercato approfondita su prezzi di siti per ristoranti, assistenti di prenotazione e chat, canoni e concorrenti in Italia e Regno Unito, con fonti. (Avviata il 2 dicembre come attività separata.)
-- [ ] Listino abbordabile proposto: sito (ipotesi di Federico €249), attivazione dell'assistente (ipotesi €100), canone mensile; conti di costo e di rientro per cliente.
+- [x] `docs/ricerca-prezzi.md` (prima versione, 2 dicembre): ricerca di mercato approfondita su prezzi di siti per ristoranti, assistenti di prenotazione e chat, canoni e concorrenti in Italia e Regno Unito, con fonti. Da approfondire con le domande ai primi locali e il costo reale dell'AI.
+- [x] Listino abbordabile proposto (in `docs/ricerca-prezzi.md`, sezione 7): sito (ipotesi di Federico €249), attivazione dell'assistente (ipotesi €100), canone mensile; conti di costo e di rientro per cliente.
 - [F] Federico decide i prezzi.
 
 ## Fase 4 · Vendita automatizzata (bozze finché Federico non approva il sistema)

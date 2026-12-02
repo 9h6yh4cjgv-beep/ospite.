@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-02 · ricerca di mercato sui prezzi e listino proposto
+- Tipo: sviluppo (ricerca)
+- Versione: branch `sviluppo`
+- Risultato osservato: scritto `docs/ricerca-prezzi.md` con i listini di 17 fonti pubbliche (siti per ristoranti, prenotazioni, chat AI, Italia e Regno Unito). In Italia il canone di riferimento è 29–65 €/mese; un sito da un professionista costa 500–1.500 €. Proposta: sito €249, attivazione €99 (gratis col sito), Ospite Essenziale €29/mese, Ospite Completo con AI €49/mese, IVA esclusa, senza vincoli. Primo anno per cliente: €837 di incasso, margine stimato €260–640.
+- Evidenza: pagine lette il 2 dicembre, elencate in fondo al documento. Molte fonti sono di venditori; prezzi di TheFork e chiusura di Quandoo da verificare sulle fonti ufficiali. Costi dell'AI e ore di lavoro sono ipotesi, non misurati.
+- Prossimo passo: `scripts/verifica.sh` (fase 0 del piano).
+- Serve da Federico: decidere i prezzi (sezione 7 del documento).
+
 ## 2026-12-02 · modalità autonoma e nuovo piano
 - Tipo: sviluppo (organizzazione)
 - Versione: branch `sviluppo`
