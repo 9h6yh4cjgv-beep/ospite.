@@ -22,7 +22,7 @@ Legenda: [ ] da fare · [x] fatto · [F] aspetta Federico
 - [ ] Ramo Claude: stati "Da valutare → In lavorazione → Confermata / Archiviata" con cronologia.
 - [ ] Ramo Claude: esportazione calendario .ics delle conferme.
 - [ ] Ramo Claude: test automatici per isolamento tra due locali (un gestore non legge né modifica i dati di un altro).
-- [ ] Bozza di invito per un locale pilota italiano (in `docs/bozze/`), da approvare.
+- [x] Bozza di invito per un locale pilota italiano (in `docs/bozze/invito-pilota-italia.md`), da approvare da Federico.
 - [F] Scegliere il locale pilota e ottenere l'autorizzazione scritta per il dominio.
 - [F] Mettere online il ramo Claude (Vercel + Supabase + chiave Anthropic + Resend), seguendo `README.md`.
 

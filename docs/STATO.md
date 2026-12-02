@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-02 · bozza di invito per il pilota italiano e ramo `sviluppo`
+- Tipo: sviluppo (documento, nessun codice nuovo)
+- Versione: branch `sviluppo`
+- Risultato osservato: creato il ramo `sviluppo` da `main` come dicono le nuove istruzioni e unito dentro il lavoro della PR #1 (riferimento e reinvii). Scritta la bozza `docs/bozze/invito-pilota-italia.md`: email, versione breve, controlli prima dell'invio, proposta di pilota da decidere. Nessun prezzo e nessun invio. Ho scelto questo punto al posto della vista "Prove" perché il giro manuale delle 22:00 chiedeva un punto piccolo.
+- Evidenza: `npm test` dopo l'unione → 9 test su 9 superati. Nessun file di codice cambiato in questo giro, quindi nessun nuovo controllo dei tipi. La bozza non è stata mandata a nessuno.
+- Prossimo passo: vista "Prove" separata dalle richieste vere e contatori per periodo.
+- Serve da Federico: leggere e approvare (o correggere) la bozza di invito.
+
 ## 2026-12-02 · riferimento visibile e reinvii nel ramo Claude
 - Tipo: sviluppo (con test simulato delle funzioni pure)
 - Versione: branch `agente/2026-12-02-riferimento-reinvii`
