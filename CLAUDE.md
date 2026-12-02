@@ -12,12 +12,16 @@ Ospite aiuta un ristoratore a gestire le richieste che arrivano dal suo sito.
 - Modello commerciale: attivazione più canone mensile. Prezzi e percentuali sono ipotesi finché Federico non decide.
 - Mercato di partenza: Italia; prime prove a Cambridge. Vendita senza mostrare il volto.
 
+## Modalità autonoma (decisa da Federico il 2 dicembre 2026)
+
+Federico vuole che tu vada avanti da solo finché Ospite non è pronto per la pubblicazione, partendo dal gestionale. Le scelte tecniche, di prodotto e di design le prendi tu e le motivi in STATO.md; non chiedere conferme. A Federico chiedi solo ciò che può fare solo lui: account, spese, invii, firme, scelte legali, prezzi finali. Le regole qui sotto restano valide sempre. Quando la lista "Pronto per la pubblicazione" di `docs/PIANO.md` è tutta spuntata con prove vere, avvisalo per i controlli finali.
+
 ## Ogni sessione, in quest'ordine
 
-1. Leggi `docs/STATO.md` (ultima voce in cima) e `docs/PIANO.md`.
+1. Leggi `docs/STATO.md` (ultima voce in cima) e `docs/PIANO.md`. Se esiste `scripts/verifica.sh`, lancialo subito e annota il risultato di partenza.
 2. Scegli **un solo** punto: il primo non fatto del piano che non aspetta Federico. Se tutto aspetta Federico, lavora sulla qualità (test, sicurezza, testi) e dillo.
 3. Lavora sempre sul branch `sviluppo`, mai direttamente su `main`. Se `sviluppo` non esiste, crealo da `main` e unisci dentro gli eventuali branch `agente/*` con una pull request ancora aperta. Così ogni giro parte dal lavoro dei giri precedenti anche se Federico non ha ancora approvato.
-4. Controlla il lavoro: tipi TypeScript, `node --check` sui file JS, test se presenti. Scrivi cosa hai verificato e cosa no.
+4. Controlla il lavoro: tipi TypeScript, `node --check` sui file JS, test se presenti (oppure `scripts/verifica.sh`). Se il risultato è peggiore di quello di partenza, correggi o non fare push. Scrivi cosa hai verificato e cosa no.
 5. Fai push su `sviluppo`. Tieni **una sola** pull request aperta da `sviluppo` verso `main`: se non c'è, aprila; se c'è, aggiorna la descrizione con l'elenco cumulativo dei cambiamenti non ancora approvati, come li hai verificati e cosa resta da provare dal vivo. Se Federico ha unito la pull request, riparti da `main` aggiornato.
 6. Aggiungi in cima a `docs/STATO.md` una voce (formato sotto) nello stesso commit su `sviluppo`.
 7. Chiudi con un messaggio breve a Federico: fatto, prova, prossimo passo, eventuale decisione che serve da lui (una sola).
@@ -47,6 +51,7 @@ Ospite aiuta un ristoratore a gestire le richieste che arrivano dal suo sito.
 ## Mappa del repository
 
 - `app/`, `lib/`, `public/`, `supabase/`: il "ramo Claude" (Next.js + Supabase), scritto il 2 dicembre 2026. Mai eseguito dal vivo.
+- `sorgenti-v11/`: gestionale v11, ingresso v3 e Trattoria Ginepro v1 fatti su ChatGPT (base scelta per il gestionale). Test: in `sorgenti-v11/gestionale`, `OSPITE_INGRESS_CHECKOUT=../ingresso node --test tests/*.test.cjs` (se mancano pacchetti, `NODE_PATH=/home/claude/.npm-global/lib/node_modules:/opt/npm-tools/node_modules`).
 - `docs/PIANO.md`: piano fino al lancio e oltre.
 - `docs/STATO.md`: diario delle sessioni, la voce più recente in cima.
 - `docs/passaggio-chatgpt.md`: riepilogo del lavoro fatto su ChatGPT (gestionale v11, ingresso v3, Ginepro v1).
@@ -55,4 +60,4 @@ Ospite aiuta un ristoratore a gestire le richieste che arrivano dal suo sito.
 ## Limiti noti dell'ambiente
 
 - Le sessioni cloud di questo account oggi non installano pacchetti (rete per le installazioni spenta): `npm install` fallisce. Controlla il codice con quello che c'è e segnala cosa non hai potuto eseguire.
-- Il codice del gestionale v11 (ChatGPT Sites) non è ancora nel repository: lo zip dei sorgenti va caricato da Federico.
+- Il v11 usa ancora l'identità e l'hosting di ChatGPT Sites: vanno sostituiti prima della pubblicazione.

@@ -1,45 +1,77 @@
-# Ospite · piano fino al lancio
+# Ospite · piano fino alla pubblicazione
 
-Obiettivo: il 10 gennaio 2027 Federico decide se aprire, aprire con limiti o proseguire il pilota. L'8 gennaio serve una raccomandazione scritta basata sulle prove.
+**Obiettivo (Federico, 2 dicembre sera):** Ospite pronto per la pubblicazione, fatto bene, il prima possibile e comunque entro il 10 gennaio 2027. Si parte dal **gestionale**. L'agente lavora in autonomia, un punto per giro, senza chiedere a Federico se non per ciò che solo lui può fare (account, spese, invii, firme, scelte legali). Quando la lista "Pronto per la pubblicazione" in fondo è tutta spuntata con prove vere, l'agente avvisa Federico per i controlli finali.
 
-Legenda: [ ] da fare · [x] fatto · [F] aspetta Federico
+Legenda: [ ] da fare · [x] fatto · [F] aspetta Federico (non blocca gli altri punti)
 
-## Decisione aperta (prima di tutto)
+Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima della successiva se il punto è bloccato.
 
-- [F] Quale codice diventa la base: il gestionale v11 su ChatGPT Sites (unico collaudato) o il ramo Claude in questo repository. Proposta: v11 per le prove di dicembre, poi portare nel ramo Claude riferimento, reinvii, vista Prove ed esportazione .ics.
+## Decisioni prese
 
-## Entro il 6 dicembre · prova con due gestori
+- [x] **Base del gestionale: v11** (`sorgenti-v11/gestionale` + `sorgenti-v11/ingresso`). Decisa dall'agente il 2 dicembre su mandato di Federico ("fai quello che pensi sia giusto"). Motivi: è l'unico codice con 9 test superati e una prova ospitata; ha già riferimento, reinvii, vista Prove, agenda ed esportazione .ics. Dal ramo Claude (`app/`, `lib/`) si porta la chat con l'assistente AI. Da fare: renderlo indipendente da ChatGPT Sites (login e hosting nostri).
 
-- [x] Caricare nel repository lo zip dei sorgenti (gestionale v11, ingresso v3, Ginepro v1) in `sorgenti-v11/`. Fatto il 2 dicembre.
-- [x] Appena c'è lo zip: verificare `VERSIONI-SHA256.txt`, rieseguire i 9 test (`OSPITE_INGRESS_CHECKOUT=../ingresso node --test tests/*.test.cjs`), registrare il risultato. 198/198 impronte e 9/9 test, 2 dicembre.
-- [F] Prova del 6 dicembre sul telefono con account A e B (scheda nel documento "Ospite – Registro prove").
-- [ ] Leggere i risultati della prova e registrarli in STATO.md.
+## Fase 0 · Banco di prova (prima di partire a pieno ritmo)
 
-## Entro il 20 dicembre · primo pilota
+- [ ] Script unico `scripts/verifica.sh`: test del ramo Claude (`npm test`), 9 test v11 (con `NODE_PATH` sui pacchetti già presenti se `npm install` fallisce), controllo dei tipi con definizioni minime versionate in `scripts/tipi-minimi/`, `node --check` sui JS, impronte di `sorgenti-v11/`. Esce con errore se qualcosa fallisce. Ogni giro lo lancia prima e dopo il lavoro e non fa push se peggiora.
+- [ ] Prova di build: se l'ambiente installa pacchetti, `npm ci` e build di gestionale, ingresso e ramo Claude; altrimenti "non eseguita" in STATO.md.
 
-- [x] Ramo Claude: aggiungere riferimento visibile al cliente dopo l'invio e gestione dei reinvii (stessa richiesta = stesso record). Fatto nel codice il 2 dicembre (PR dell'agente), da provare dal vivo.
-- [ ] Ramo Claude: vista "Prove" separata dalle richieste vere, contatori per periodo (7 giorni, 30 giorni, dall'inizio).
-- [ ] Ramo Claude: stati "Da valutare → In lavorazione → Confermata / Archiviata" con cronologia.
-- [ ] Ramo Claude: esportazione calendario .ics delle conferme.
-- [ ] Ramo Claude: test automatici per isolamento tra due locali (un gestore non legge né modifica i dati di un altro).
-- [x] Bozza di invito per un locale pilota italiano (in `docs/bozze/invito-pilota-italia.md`), da approvare da Federico.
-- [F] Scegliere il locale pilota e ottenere l'autorizzazione scritta per il dominio.
-- [F] Mettere online il ramo Claude (Vercel + Supabase + chiave Anthropic + Resend), seguendo `README.md`.
+## Fase 1 · Gestionale (prima priorità)
 
-## Entro il 3 gennaio · correzioni e notifiche
+- [ ] `docs/gestionale.md`: mappa del v11 in italiano semplice (cosa fa, schermate, dati, rotte, test) e elenco preciso delle dipendenze da ChatGPT Sites da sostituire.
+- [ ] Login proprio del gestore (link via email o password) al posto dell'identità ChatGPT, con test: due gestori, ognuno vede e modifica solo il proprio locale.
+- [ ] Hosting indipendente: configurazione Cloudflare Workers + D1 per un nostro account, con guida passo passo in `docs/messa-online.md`. Nessuna spesa o account creato dall'agente.
+- [ ] Stati con cronologia "Da valutare → In lavorazione → Confermata / Archiviata": verificare cosa ha già il v11, completare, test.
+- [ ] Notifica email al gestore per ogni nuova richiesta (fornitore configurabile, chiave solo in `.env.example` come nome vuoto), test simulato dell'invio.
+- [ ] Chat AI del ramo Claude collegata all'ingresso v11 (riferimento e reinvii sono già fatti nel ramo Claude).
+- [ ] Telefono: gestionale comodo a 390 px; controllo con screenshot Playwright di ogni schermata.
+- [ ] Revisione sicurezza: isolamento tra locali, limiti di frequenza, validazione degli input, intestazioni HTTP, nessun dato personale nei log. Test per ogni correzione.
+- [ ] Testi italiani e accessibilità (contrasto, etichette, tastiera) rivisti su tutte le schermate.
+- [F] Prova sul telefono con account A e B (era fissata per il 6 dicembre).
+- [ ] Registrare in STATO.md i risultati della prova A/B appena ci sono.
 
-- [ ] Correggere ciò che è emerso dal pilota.
-- [ ] Notifica al gestore per ogni nuova richiesta (email), con prova di recapito al destinatario concordato.
-- [ ] Rieseguire tutti i test e la prova a due dispositivi.
+## Fase 2 · Vetrina e demo
 
-## 8 gennaio · raccomandazione
+- [ ] Hub delle demo rifatta: Federico la trova troppo semplice e stilizzata. Prima tre direzioni visive diverse e più particolari (screenshot in `docs/bozze/hub-demo/`), poi si realizza la più forte.
+- [ ] `docs/ricerca-generatori-siti.md`: servizi esterni che creano siti demo per ristoranti a basso costo (prezzo, qualità, esportazione del codice, API, condizioni d'uso), per spendere pochi token sulle demo.
+- [ ] Generatore di demo: da nome, città e menu fittizio (o pubblico) produce un mini sito con Ospite già dentro, pronto da mandare a chi ci chiede il servizio.
+- [ ] Sito di Ospite: cosa fa, prezzi, richiesta del servizio in due passaggi, privacy.
 
-- [ ] Documento `docs/raccomandazione-8-gennaio.md`: cosa funziona con evidenza, cosa blocca l'apertura, proposta (aprire / aprire con limiti / proseguire il pilota).
+## Fase 3 · Prezzi e offerta
 
-## Dopo il lancio (se Federico apre)
+- [ ] `docs/ricerca-prezzi.md`: ricerca di mercato approfondita su prezzi di siti per ristoranti, assistenti di prenotazione e chat, canoni e concorrenti in Italia e Regno Unito, con fonti. (Avviata il 2 dicembre come attività separata.)
+- [ ] Listino abbordabile proposto: sito (ipotesi di Federico €249), attivazione dell'assistente (ipotesi €100), canone mensile; conti di costo e di rientro per cliente.
+- [F] Federico decide i prezzi.
 
-- [ ] Controllo quotidiano: sito, chat e dashboard rispondono; segnalare problemi con proposta di correzione.
-- [ ] Riepilogo settimanale: richieste ricevute, confermate, tempi di presa in carico, problemi.
+## Fase 4 · Vendita automatizzata (bozze finché Federico non approva il sistema)
+
+- [ ] Flusso "ci chiedono il servizio": modulo → demo generata → email con servizi, demo e prezzi. Testi e schema in `docs/bozze/`; invio reale solo dopo approvazione di Federico.
+- [ ] Flusso "proponiamo noi": testi in bozza e regole italiane ed europee sulle email commerciali non richieste e sulla privacy, da far verificare a un professionista.
+- [ ] Piano Instagram e prime inserzioni (bozza: profilo, primi post, budget di prova).
+
+## Fase 5 · Marchio e azienda
+
+- [ ] Melis Lab come marchio dell'azienda (prodotti: Ospite, UniMate): disponibilità del nome, domini e marchi registrati simili, in `docs/ricerca-marchio.md`.
+- [F] Forma dell'attività, fatturazione, condizioni di servizio (professionista).
+
+## Pronto per la pubblicazione
+
+Si spunta solo con una prova vera, scritta in STATO.md.
+
+- [ ] `scripts/verifica.sh` verde e build riuscite.
+- [ ] Gestionale online fuori da ChatGPT Sites (prova ospitata): richiesta dal sito → riferimento → gestionale → conferma → agenda e .ics.
+- [ ] Due gestori isolati, provato con due account veri su due dispositivi.
+- [ ] Notifica al gestore recapitata a un indirizzo di prova.
+- [ ] Chat AI che risponde e crea richieste sul sito di prova.
+- [ ] Telefono: tutte le schermate controllate.
+- [ ] Privacy, termini e cookie in bozza, verificati da un professionista.
+- [ ] Prezzi decisi e pagina di richiesta del servizio funzionante.
+- [ ] Hub delle demo e generatore di demo pronti.
+- [ ] Raccomandazione finale `docs/raccomandazione.md`: cosa funziona, con evidenza, e cosa resta.
+
+## Dopo la pubblicazione
+
+- [ ] Controllo quotidiano: sito, chat e gestionale rispondono.
+- [ ] Riepilogo settimanale: richieste, conferme, tempi, problemi.
 - [ ] Ricerca locali candidati e bozze di proposta (mai inviate senza approvazione).
-- [ ] Registrazione autonoma dei ristoratori e abbonamento (Stripe), con prezzi decisi da Federico.
+- [ ] Registrazione autonoma dei ristoratori e abbonamento (Stripe).
 - [ ] App per telefono del gestore.

@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-02 · modalità autonoma e nuovo piano
+- Tipo: sviluppo (organizzazione)
+- Versione: branch `sviluppo`
+- Risultato osservato: Federico ha chiesto di andare avanti in autonomia fino alla pubblicazione, partendo dal gestionale. Riscritto `docs/PIANO.md` per fasi (banco di prova, gestionale, vetrina e demo, prezzi, vendita automatizzata, marchio) con una lista "Pronto per la pubblicazione". Aggiornato `CLAUDE.md` con la modalità autonoma. Decisa la base del gestionale: v11, a cui si aggiunge la chat AI del ramo Claude. Il giro automatico passa da una volta al giorno a ogni 3 ore. Avviata a parte la ricerca di mercato sui prezzi.
+- Evidenza: commit su `sviluppo`, PR #2 aggiornata. Nessun codice cambiato.
+- Prossimo passo: `scripts/verifica.sh` (banco di prova unico per tutti i test).
+- Serve da Federico: attivare l'installazione dei pacchetti (rete) per le sessioni cloud, senza la quale l'agente non può fare build né far girare il sito.
+
 ## 2026-12-02 · sorgenti v11 nel repository e 9 test rieseguiti
 - Tipo: test simulato
 - Versione: branch `sviluppo`, cartella `sorgenti-v11/` (gestionale v11 `3ab3bc6`, ingresso v3 `729884e`, Ginepro v1 `a489a2c`)
