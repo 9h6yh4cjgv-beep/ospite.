@@ -16,10 +16,10 @@ Ospite aiuta un ristoratore a gestire le richieste che arrivano dal suo sito.
 
 1. Leggi `docs/STATO.md` (ultima voce in cima) e `docs/PIANO.md`.
 2. Scegli **un solo** punto: il primo non fatto del piano che non aspetta Federico. Se tutto aspetta Federico, lavora sulla qualità (test, sicurezza, testi) e dillo.
-3. Lavora su un branch `agente/AAAA-MM-GG-breve-descrizione`, mai direttamente su `main`.
+3. Lavora sempre sul branch `sviluppo`, mai direttamente su `main`. Se `sviluppo` non esiste, crealo da `main` e unisci dentro gli eventuali branch `agente/*` con una pull request ancora aperta. Così ogni giro parte dal lavoro dei giri precedenti anche se Federico non ha ancora approvato.
 4. Controlla il lavoro: tipi TypeScript, `node --check` sui file JS, test se presenti. Scrivi cosa hai verificato e cosa no.
-5. Apri una pull request verso `main` con: cosa cambia, come l'hai verificato, cosa resta da provare dal vivo.
-6. Aggiungi in cima a `docs/STATO.md` una voce (formato sotto) e committala nello stesso branch.
+5. Fai push su `sviluppo`. Tieni **una sola** pull request aperta da `sviluppo` verso `main`: se non c'è, aprila; se c'è, aggiorna la descrizione con l'elenco cumulativo dei cambiamenti non ancora approvati, come li hai verificati e cosa resta da provare dal vivo. Se Federico ha unito la pull request, riparti da `main` aggiornato.
+6. Aggiungi in cima a `docs/STATO.md` una voce (formato sotto) nello stesso commit su `sviluppo`.
 7. Chiudi con un messaggio breve a Federico: fatto, prova, prossimo passo, eventuale decisione che serve da lui (una sola).
 
 ## Regole che non si superano
