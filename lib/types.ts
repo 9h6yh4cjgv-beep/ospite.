@@ -62,5 +62,9 @@ export type BookingRequest = {
   notes: string;
   owner_message: string;
   language: string;
+  /** Riferimento visibile al cliente, es. OSP-7K3Q9M. Null solo per righe antecedenti alla migrazione. */
+  reference: string | null;
+  /** Impronta di locale+email+data+ora+persone: riconosce i reinvii. */
+  dedupe_key: string | null;
   created_at: string;
 };

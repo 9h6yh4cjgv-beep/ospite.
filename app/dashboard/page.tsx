@@ -189,6 +189,7 @@ function RequestCard({ q, data, api, reload }: { q: BookingRequest; data: Data; 
     <article className="req">
       <div className="req-head">
         <h3>{q.customer_name} · {q.party_size} {q.party_size === 1 ? 'ospite' : 'ospiti'}</h3>
+        {q.reference && <code className="req-ref" title="Riferimento comunicato al cliente">{q.reference}</code>}
         <span className={`badge ${q.status}`}>{STATUS_IT[q.status]}</span>
       </div>
       <p className="req-meta">

@@ -17,7 +17,7 @@ Legenda: [ ] da fare · [x] fatto · [F] aspetta Federico
 
 ## Entro il 20 dicembre · primo pilota
 
-- [ ] Ramo Claude: aggiungere riferimento visibile al cliente dopo l'invio e gestione dei reinvii (stessa richiesta = stesso record).
+- [x] Ramo Claude: aggiungere riferimento visibile al cliente dopo l'invio e gestione dei reinvii (stessa richiesta = stesso record). Fatto nel codice il 2 dicembre (PR dell'agente), da provare dal vivo.
 - [ ] Ramo Claude: vista "Prove" separata dalle richieste vere, contatori per periodo (7 giorni, 30 giorni, dall'inizio).
 - [ ] Ramo Claude: stati "Da valutare → In lavorazione → Confermata / Archiviata" con cronologia.
 - [ ] Ramo Claude: esportazione calendario .ics delle conferme.

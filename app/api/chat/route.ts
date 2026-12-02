@@ -51,7 +51,11 @@ export async function POST(req: Request) {
 
   try {
     const { reply, request } = await runAgent(restaurant, history, body.lang || restaurant.locale);
-    return NextResponse.json({ reply: reply || strings.error, request_id: request?.id ?? null });
+    return NextResponse.json({
+      reply: reply || strings.error,
+      request_id: request?.id ?? null,
+      reference: request?.reference ?? null,
+    });
   } catch (e) {
     console.error('[chat]', e);
     return NextResponse.json({ reply: strings.error }, { status: 500 });
