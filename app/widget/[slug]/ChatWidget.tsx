@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '@/lib/i18n';
 
-type Msg = { role: 'user' | 'assistant'; content: string };
+// reference: riferimento restituito dal server quando questo turno ha registrato (o ritrovato) una richiesta.
+type Msg = { role: 'user' | 'assistant'; content: string; reference?: string };
 
 export default function ChatWidget({ slug, name, lang, color }: { slug: string; name: string; lang: string; color: string }) {
   const s = t(lang);
@@ -49,10 +50,11 @@ export default function ChatWidget({ slug, name, lang, color }: { slug: string; 
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, lang, messages: next }),
+        body: JSON.stringify({ slug, lang, messages: next.map(({ role, content }) => ({ role, content })) }),
       });
       const data = await res.json();
-      setMessages([...next, { role: 'assistant', content: data.reply || s.error }]);
+      const reference = typeof data.reference === 'string' ? data.reference : undefined;
+      setMessages([...next, { role: 'assistant', content: data.reply || s.error, ...(reference ? { reference } : {}) }]);
     } catch {
       setMessages([...next, { role: 'assistant', content: s.error }]);
     } finally {
@@ -73,7 +75,16 @@ export default function ChatWidget({ slug, name, lang, color }: { slug: string; 
       <div className="w-body">
         <div className="w-msg assistant">{s.greeting(name)}</div>
         {messages.map((m, i) => (
-          <div key={i} className={`w-msg ${m.role}`}>{m.content}</div>
+          <div key={i} className={`w-msg ${m.role}`}>
+            {m.content}
+            {m.reference && (
+              <div className="w-ref" role="status">
+                <span>{s.reference}</span>
+                <strong>{m.reference}</strong>
+                <small>{s.referenceHint}</small>
+              </div>
+            )}
+          </div>
         ))}
         {busy && <div className="w-msg assistant w-typing"><span /><span /><span /></div>}
         <div ref={endRef} />

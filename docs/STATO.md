@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-02 · riferimento visibile e reinvii nel ramo Claude
+- Tipo: sviluppo (con test simulato delle funzioni pure)
+- Versione: branch `agente/2026-12-02-riferimento-reinvii`
+- Risultato osservato: ogni richiesta creata dalla chat riceve un riferimento breve (es. `OSP-7K3Q9M`), mostrato al cliente in un riquadro della chat, scritto dall'assistente, nell'oggetto e nel corpo delle email e sulla scheda della dashboard. Un reinvio della stessa richiesta (stesso locale, email, data, ora e persone, finché è in attesa o confermata) restituisce lo stesso record e lo stesso riferimento, senza nuove email. Nel database un indice unico parziale impedisce i doppioni anche con due invii simultanei. Dopo rifiuto o annullamento il cliente può reinviare.
+- Evidenza: `npm test` → 9 test su 9 superati (formato del riferimento, nessuna collisione su 20.000, normalizzazione, chiave dei reinvii, separazione tra due locali). Controllo dei tipi con definizioni minime al posto dei pacchetti (non installabili): stessi 41 avvisi di `main`, tutti dovuti alle definizioni minime, nessuno nuovo. `node --check public/widget.js` superato. Non eseguiti: `npm install`, `next build`, migrazione SQL su Supabase, chat dal vivo con Claude, invio email. Link alla PR nella descrizione del branch su GitHub.
+- Prossimo passo: vista "Prove" separata e contatori per periodo (punto successivo del piano); quando il ramo è online, eseguire la parte nuova di `supabase/schema.sql` e provare due invii uguali dalla chat.
+- Serve da Federico: caricare lo zip dei sorgenti v11 in `sorgenti-v11/` (resta il blocco per i 9 test del gestionale).
+
 ## 2026-12-02 · avvio del repository e dell'agente
 - Tipo: sviluppo
 - Versione: primo commit su `main`

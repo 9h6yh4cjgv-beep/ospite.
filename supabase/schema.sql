@@ -148,3 +148,18 @@ update restaurants set
       {"name":"Cannolo siciliano","description":"Ricotta e pistacchio","price":7,"vegetarian":true}]}
   ]'::jsonb
 where slug = 'la-corte' and menu = '[]'::jsonb;
+
+-- ═════════════ Riferimento visibile e reinvii ═════════════
+-- reference: codice breve che il cliente vede in chat e nelle email (es. OSP-7K3Q9M).
+-- dedupe_key: impronta di locale+email+data+ora+persone; un reinvio identico ritrova lo stesso record.
+alter table requests add column if not exists reference  text;
+alter table requests add column if not exists dedupe_key text;
+-- Righe esistenti: riferimento ricavato dall'id (stesso formato, alfabeto non garantito ma unico).
+update requests set reference = 'OSP-' || upper(substr(replace(id::text, '-', ''), 1, 8))
+where reference is null;
+create unique index if not exists requests_reference_key on requests(reference);
+-- Una sola richiesta attiva (in attesa o confermata) per impronta: i reinvii non creano doppioni.
+-- Dopo rifiuto o annullamento lo stesso cliente può inviare di nuovo la stessa richiesta.
+create unique index if not exists requests_active_dedupe
+  on requests(restaurant_id, dedupe_key)
+  where dedupe_key is not null and status in ('pending', 'confirmed');
