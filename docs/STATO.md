@@ -6,7 +6,7 @@ La voce più recente sta in cima.
 - Tipo: sviluppo (documento, nessun codice nuovo)
 - Versione: branch `sviluppo`
 - Risultato osservato: creato il ramo `sviluppo` da `main` come dicono le nuove istruzioni e unito dentro il lavoro della PR #1 (riferimento e reinvii). Scritta la bozza `docs/bozze/invito-pilota-italia.md`: email, versione breve, controlli prima dell'invio, proposta di pilota da decidere. Nessun prezzo e nessun invio. Ho scelto questo punto al posto della vista "Prove" perché il giro manuale delle 22:00 chiedeva un punto piccolo.
-- Evidenza: `npm test` dopo l'unione → 9 test su 9 superati. Nessun file di codice cambiato in questo giro, quindi nessun nuovo controllo dei tipi. La bozza non è stata mandata a nessuno.
+- Evidenza: `npm test` dopo l'unione → 9 test su 9 superati.  PR: https://github.com/9h6yh4cjgv-beep/ospite./pull/2 (la #1 è chiusa e inclusa qui). Nessun file di codice cambiato in questo giro, quindi nessun nuovo controllo dei tipi. La bozza non è stata mandata a nessuno.
 - Prossimo passo: vista "Prove" separata dalle richieste vere e contatori per periodo.
 - Serve da Federico: leggere e approvare (o correggere) la bozza di invito.
 
