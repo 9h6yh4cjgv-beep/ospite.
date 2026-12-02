@@ -10,8 +10,8 @@ Legenda: [ ] da fare · [x] fatto · [F] aspetta Federico
 
 ## Entro il 6 dicembre · prova con due gestori
 
-- [F] Caricare nel repository lo zip `Ospite_Sorgenti_2026-12-02.zip` (gestionale v11, ingresso v3, Ginepro v1) in `sorgenti-v11/`.
-- [ ] Appena c'è lo zip: verificare `VERSIONI-SHA256.txt`, rieseguire i 9 test (`OSPITE_INGRESS_CHECKOUT=../ingresso node --test tests/*.test.cjs`), registrare il risultato.
+- [x] Caricare nel repository lo zip dei sorgenti (gestionale v11, ingresso v3, Ginepro v1) in `sorgenti-v11/`. Fatto il 2 dicembre.
+- [x] Appena c'è lo zip: verificare `VERSIONI-SHA256.txt`, rieseguire i 9 test (`OSPITE_INGRESS_CHECKOUT=../ingresso node --test tests/*.test.cjs`), registrare il risultato. 198/198 impronte e 9/9 test, 2 dicembre.
 - [F] Prova del 6 dicembre sul telefono con account A e B (scheda nel documento "Ospite – Registro prove").
 - [ ] Leggere i risultati della prova e registrarli in STATO.md.
 

@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-02 · sorgenti v11 nel repository e 9 test rieseguiti
+- Tipo: test simulato
+- Versione: branch `sviluppo`, cartella `sorgenti-v11/` (gestionale v11 `3ab3bc6`, ingresso v3 `729884e`, Ginepro v1 `a489a2c`)
+- Risultato osservato: lo zip caricato da Federico contiene 199 file. Le 198 impronte di `VERSIONI-SHA256.txt` corrispondono tutte, e non ci sono file in più. I 9 test del gestionale passano tutti: reinvii, due locali, cronologia, agenda, .ics, ricerca per riferimento, accesso circoscritto a Ginepro. Nei sorgenti ci sono solo indirizzi fittizi (`example.invalid`, `sites.test`) e nessuna chiave.
+- Evidenza: `sha256sum -c` → tutto OK. Nella cartella `gestionale`: `OSPITE_INGRESS_CHECKOUT=../ingresso node --test tests/*.test.cjs` → 9 pass, 0 fail (Node 22.23). `npm install` non funziona qui: `typescript` e `zod` (stessa versione 3.25.76 richiesta da `package.json`) sono stati presi dai pacchetti già presenti nell'ambiente tramite `NODE_PATH`. Non eseguiti: build del gestionale e dell'ingresso, prova ospitata su ChatGPT Sites, prova a due dispositivi.
+- Prossimo passo: prova del 6 dicembre con gli account A e B; nel ramo Claude, vista "Prove" e contatori (il v11 ne ha già una versione da cui partire).
+- Serve da Federico: decidere quale codice fa da base (v11 o ramo Claude).
+
 ## 2026-12-02 · bozza di invito per il pilota italiano e ramo `sviluppo`
 - Tipo: sviluppo (documento, nessun codice nuovo)
 - Versione: branch `sviluppo`

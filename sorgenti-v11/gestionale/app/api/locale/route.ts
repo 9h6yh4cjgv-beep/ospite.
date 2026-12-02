@@ -1,0 +1,102 @@
+import {env} from "cloudflare:workers";
+import {getChatGPTUser} from "../../chatgpt-auth";
+import {ginepro, isDemoManager, demoRunner, prepareGinepro} from "../../../lib/ginepro";
+import {guestOrigin,syncInbox} from "../../../lib/guest-inbox";
+import {agendaDay, calendarSetting, json, profile, readInput, statusChange} from "../../../lib/restaurant";
+
+export const dynamic="force-dynamic";
+type Venue={id:string,name:string,origin:string,info:string,revision:number,calendar_export:number};
+async function workspace(owner:string) {
+  return env.DB!.prepare("SELECT id,name,origin,info,revision,calendar_export FROM venues WHERE owner=?").bind(owner).first<Venue>();
+}
+async function authorizedWorkspace(request:Request) {
+  const demo=new URL(request.url).searchParams.get("prova")==="ginepro";
+  const user=await getChatGPTUser();
+  if (!demo || !(await demoRunner(request))) {
+    if (!user) return json({error:"Accedi di nuovo."},401);
+    if (request.headers.get("x-ospite-account")!==user.userId) return json({error:"Account cambiato. Riapri il pannello."},403);
+    if (!demo) return {owner:user.userId,demo:false};
+    if (!isDemoManager(user.email)) return json({error:"Locale di prova riservato."},403);
+  }
+  if(request.method==="PUT") return json({error:"Il locale dimostrativo ha un dominio dedicato."},405);
+  await prepareGinepro();
+  return {owner:ginepro.owner,demo:true};
+}
+export async function GET(request:Request) {
+  const access=await authorizedWorkspace(request);
+  if(access instanceof Response)return access;
+  const owner=access.owner;
+  const venue=await workspace(owner);
+  if(!venue)return json({venue:null});
+  const params=new URL(request.url).searchParams;
+  const channel = params.get("channel") ?? "live";
+  if (!["live","test","legacy"].includes(channel)) return json({error:"Tipo di richiesta non valido."},400);
+  const inputReference=params.get("reference");
+  const reference=inputReference?.trim().toLowerCase();
+  if(inputReference!==null && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(reference??""))
+    return json({error:"Inserisci il riferimento completo della richiesta."},400);
+  const period=params.get("days");
+  const days=period==="7"?7:period==="all"?null:30;
+  const from=days===null?"":new Date(Date.now()-days*86400000).toISOString();
+  const offset=Number(params.get("offset")||0);
+  if(!Number.isSafeInteger(offset)||offset<0)return json({error:"Pagina non valida."},400);
+  const db=env.DB!;
+  if (params.has("agenda")) {
+    const day=agendaDay.safeParse(params.get("agenda"));
+    if (!day.success) return json({error:"Giorno non valido."},400);
+    const month=day.data.slice(0,7);
+    const [days,bookings]=await db.batch([
+      db.prepare("SELECT event_date AS day, COUNT(*) AS bookings, SUM(guests) AS guests FROM inquiries WHERE venue_id=? AND channel=? AND status='Confermata' AND event_date BETWEEN ? AND ? GROUP BY event_date ORDER BY event_date")
+        .bind(venue.id,channel,month+"-01",month+"-31"),
+      db.prepare("SELECT id, event_date, contact, guests FROM inquiries WHERE venue_id=? AND channel=? AND status='Confermata' AND event_date=? ORDER BY id LIMIT 30 OFFSET ?")
+        .bind(venue.id,channel,day.data,offset)
+    ]);
+    return json({days:days.results,bookings:bookings.results});
+  }
+  const ingress=await syncInbox(venue,access.demo);
+  // An exact lookup covers the archive. Keep dashboard totals scoped to the selected period.
+  const rowFields="id,submitted,submitted_origin,event_date,guests,contact,email,notes,status";
+  const historyFields="SELECT a.changed,a.status,i.contact FROM activity a JOIN inquiries i ON i.id=a.inquiry";
+  const [stats,rows,history]=await db.batch([
+    db.prepare("SELECT COUNT(*) AS total,COUNT(CASE WHEN status IN ('Da valutare','In lavorazione') THEN 1 END) AS open,COUNT(CASE WHEN status='Confermata' THEN 1 END) AS confirmed FROM inquiries WHERE venue_id=? AND channel=? AND submitted>=?").bind(venue.id,channel,from),
+    reference
+      ? db.prepare("SELECT "+rowFields+" FROM inquiries WHERE venue_id=? AND channel=? AND id=?").bind(venue.id,channel,reference)
+      : db.prepare("SELECT "+rowFields+" FROM inquiries WHERE venue_id=? AND channel=? AND submitted>=? ORDER BY submitted DESC,id DESC LIMIT 30 OFFSET ?").bind(venue.id,channel,from,offset),
+    reference
+      ? db.prepare(historyFields+" WHERE i.venue_id=? AND i.channel=? AND i.id=? ORDER BY a.id DESC LIMIT 20").bind(venue.id,channel,reference)
+      : db.prepare(historyFields+" WHERE i.venue_id=? AND i.channel=? AND a.changed>=? ORDER BY a.id DESC LIMIT 20").bind(venue.id,channel,from)
+  ]);
+  return json({venue,channel,period:days?.toString()??"all",reference:reference??"",guestOrigin,ingress,stats:stats.results[0],rows:rows.results,history:history.results});
+}
+async function mutate(request:Request,changeStatus:boolean) {
+  const access=await authorizedWorkspace(request);
+  if(access instanceof Response)return access;
+  const owner=access.owner;
+  if(request.headers.get("origin")!==new URL(request.url).origin)return json({error:"Origine non valida."},403);
+  const input=await readInput(request);const db=env.DB!;
+  if(!changeStatus) {
+    const parsed=profile.safeParse(input);
+    if(!parsed.success)return json({error:"Controlla nome, dominio HTTPS e informazioni del locale."},400);
+    const v=parsed.data;
+    await db.prepare("INSERT INTO venues (id,owner,name,origin,info) VALUES(?,?,?,?,?) ON CONFLICT(owner) DO UPDATE SET name=excluded.name, origin=excluded.origin, info=excluded.info,revision=venues.revision+1").bind(crypto.randomUUID(),owner,v.name,v.origin,v.info).run();
+    return json({ok:true});
+  }
+  const setting=calendarSetting.safeParse(input);
+  if(setting.success){
+    const result=await db.prepare("UPDATE venues SET calendar_export=? WHERE owner=?")
+      .bind(Number(setting.data.enabled),owner).run();
+    return result.meta.changes?json({ok:true}):json({error:"Locale mancante."},404);
+  }
+  const parsed=statusChange.safeParse(input);
+  if(!parsed.success)return json({error:"Stato non valido."},400);
+  const v=parsed.data; const venue=await workspace(owner);
+  if(!venue)return json({error:"Locale mancante."},404);
+  const [result]=await db.batch([
+    db.prepare("UPDATE inquiries SET status=? WHERE id=? AND venue_id=? AND status=? AND status<>?").bind(v.status,v.id,venue.id,v.previous,v.status),
+    db.prepare("INSERT INTO activity(inquiry,changed,status) SELECT id,?,status FROM inquiries WHERE id=? AND venue_id=? AND changes()=1").bind(new Date().toISOString(),v.id,venue.id)
+  ]);
+  if(!result.meta.changes)return json({error:"La richiesta è cambiata. Aggiorna il pannello."},409);
+  return json({ok:true});
+}
+export async function PUT(req:Request){return mutate(req,false);}
+export async function PATCH(req:Request){return mutate(req,true);}

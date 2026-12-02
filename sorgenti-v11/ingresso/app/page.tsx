@@ -1,0 +1,1 @@
+export default function Page(){return <main style={{font:"1.1rem/1.6 system-ui",maxWidth:"34rem",margin:"12vh auto",padding:"1rem",color:"#243e32"}}><h1>Ospite</h1><p>Per chiedere informazioni su gruppi, eventi e catering, apri l’assistente sul sito del ristorante scelto.</p></main>;}
