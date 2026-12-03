@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-03 · accesso proprio del gestore con link via email
+- Tipo: sviluppo (con test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: in `gestionale/` tolto l'accesso con ChatGPT. Il gestore scrive la sua email su `/accesso`, riceve un link (15 minuti, una volta sola), preme «Entra» e resta collegato 30 giorni; «Esci» chiude la sessione anche nel database. Link, sessioni e IP salvati solo come impronta; cookie `__Host-` HttpOnly/Secure/SameSite=Lax; 5 link all'ora per email e 20 per IP; stessa risposta per email nuove e note; moduli accettati solo dal nostro sito. L'invio dell'email non è ancora collegato (arriva con la notifica email): per ora il link si legge nel terminale solo su localhost. Corretto anche un test del ramo Claude che falliva a caso (20.000 riferimenti senza collisioni: circa 20% di fallimenti per il paradosso del compleanno). Dettagli in `docs/gestionale.md` sezione 9c.
+- Evidenza: partenza `scripts/verifica.sh` → `7 passati, 0 falliti, 0 saltati`; a metà giro lo stesso script ha dato 1 fallito sul test casuale del ramo Claude (2 volte su 6 lanci), non toccato da me; dopo la correzione 15 lanci su 15 verdi. Dopo → `7 passati, 0 falliti, 0 saltati`; test di `gestionale/` da 18 a 27 (9 nuovi in `tests/accesso.test.cjs`, tra cui due gestori isolati in lettura, ricerca per riferimento e cambio di stato). Provato che i nuovi test falliscono togliendo uso singolo, scadenza della sessione, controllo dell'account, chiusura nel database e limite a localhost. Sintassi TypeScript di 14 file: 0 errori; `lib/accesso.ts` passa `tsc --strict` da solo. Non eseguiti: build, `wrangler dev`, prova nel browser, controllo completo dei tipi delle pagine (pacchetti non installabili: `npm view` scade ancora dopo 20 s), prova ospitata.
+- Prossimo passo: hosting indipendente (configurazione Cloudflare Workers + D1 e guida `docs/messa-online.md`, senza creare account).
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build né prova nel browser).
+
 ## 2026-12-03 · sito unico: pulsante dei clienti e pannello nello stesso Worker
 - Tipo: sviluppo (con test simulato)
 - Versione: branch `sviluppo`

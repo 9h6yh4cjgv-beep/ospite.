@@ -13,7 +13,7 @@ export function isDemoManager(email?: string) {
   const allowed = env.OSPITE_DEMO_OWNER_EMAIL?.trim().toLowerCase();
   return Boolean(allowed && email?.trim().toLowerCase() === allowed);
 }
-// The short-lived test runner is restricted to this demo tenant and protected by private Site access.
+// The short-lived test runner is restricted to this demo tenant and expires with OSPITE_DEMO_RUN (token hashed, 13-digit expiry).
 export async function demoRunner(request: Request) {
   const configured = env.OSPITE_DEMO_RUN?.split(".");
   if (!configured || configured.length !== 2 || !/^\d{13}$/.test(configured[0]) || Date.now() >= Number(configured[0])) return false;

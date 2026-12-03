@@ -1,5 +1,5 @@
 import {env} from "cloudflare:workers";
-import {getChatGPTUser} from "../../chatgpt-auth";
+import {getUser} from "../../sessione";
 import {ginepro, isDemoManager, demoRunner, prepareGinepro} from "../../../lib/ginepro";
 import {syncInbox,widgetOrigin} from "../../../lib/guest-inbox";
 import {agendaDay, calendarSetting, json, profile, readInput, statusChange} from "../../../lib/restaurant";
@@ -11,7 +11,7 @@ async function workspace(owner:string) {
 }
 async function authorizedWorkspace(request:Request) {
   const demo=new URL(request.url).searchParams.get("prova")==="ginepro";
-  const user=await getChatGPTUser();
+  const user=await getUser();
   if (!demo || !(await demoRunner(request))) {
     if (!user) return json({error:"Accedi di nuovo."},401);
     if (request.headers.get("x-ospite-account")!==user.userId) return json({error:"Account cambiato. Riapri il pannello."},403);

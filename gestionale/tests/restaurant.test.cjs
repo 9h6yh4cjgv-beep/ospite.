@@ -35,7 +35,7 @@ function importTS(file,resolve){
 const model=importTS('lib/restaurant.ts',require);
 const demoEnv={DB:db,OSPITE_DEMO_OWNER_EMAIL:"owner@example.invalid"};
 const fixture=importTS("lib/ginepro.ts",name=>name==="cloudflare:workers"?{env:demoEnv}:require(name));
-const deps=name=>name.endsWith("lib/ginepro")?fixture:name.endsWith("guest-inbox")?{guestOrigin:"https://widget.example",widgetOrigin:()=>"https://widget.example",syncInbox:async()=>"offline"}:name==='cloudflare:workers'?{env:{DB:db}}:name.endsWith('chatgpt-auth')?{getChatGPTUser:async()=>actor}:model;
+const deps=name=>name.endsWith("lib/ginepro")?fixture:name.endsWith("guest-inbox")?{guestOrigin:"https://widget.example",widgetOrigin:()=>"https://widget.example",syncInbox:async()=>"offline"}:name==='cloudflare:workers'?{env:{DB:db}}:name.endsWith('/sessione')?{getUser:async()=>actor}:model;
 const manager=importTS('app/api/locale/route.ts',deps);
 const widget=importTS('app/api/widget/[key]/route.ts',deps);
 const base='https://ospite.example';

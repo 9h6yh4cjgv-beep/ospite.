@@ -1,0 +1,133 @@
+// Accesso del gestore con link via email (decisione A in docs/gestionale.md).
+// Il gestore scrive la sua email, riceve un link valido 15 minuti e usabile una volta sola,
+// conferma con un pulsante (così i programmi che aprono i link nelle email non lo consumano)
+// e resta collegato 30 giorni su quel dispositivo con un cookie HttpOnly.
+// Token del link e della sessione stanno nel database solo come impronta SHA-256.
+import {z} from "zod";
+
+export const LINK_MINUTES = 15;
+export const SESSION_DAYS = 30;
+export const LINKS_PER_EMAIL_PER_HOUR = 5;
+export const LINKS_PER_REQUESTER_PER_HOUR = 20;
+export const SESSION_COOKIE = "__Host-ospite_sessione";
+export const SIGN_IN_PATH = "/accesso";
+export const CONFIRM_PATH = "/accesso/conferma";
+
+export type Manager = {userId: string; email: string; displayName: string};
+
+// Sottoinsieme di D1 usato qui (lo stesso che i test simulano con SQLite).
+type Statement = {
+  bind(...values: unknown[]): Statement;
+  first<T = Record<string, unknown>>(): Promise<T | null> | T | null | undefined;
+  run(): Promise<{meta?: {changes?: number}}> | {meta?: {changes?: number}};
+};
+export type Db = {prepare(sql: string): Statement};
+
+const emailSchema = z.string().trim().toLowerCase().email().max(254);
+
+export function normalizeEmail(value: unknown): string | null {
+  const parsed = emailSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
+function randomToken(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("");
+}
+
+export async function digest(value: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, "0")).join("");
+}
+
+const validToken = (token: unknown): token is string => typeof token === "string" && /^[0-9a-f]{64}$/.test(token);
+
+export function safeReturnPath(value: unknown): string {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/gestione";
+  let url: URL;
+  try { url = new URL(value, "https://app.local"); } catch { return "/gestione"; }
+  if (url.origin !== "https://app.local" || url.pathname.startsWith("/accesso") || url.pathname.startsWith("/api/")) return "/gestione";
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+export function signInPath(returnTo = "/gestione"): string {
+  return `${SIGN_IN_PATH}?return_to=${encodeURIComponent(safeReturnPath(returnTo))}`;
+}
+
+type LinkResult = {status: "created"; token: string} | {status: "invalid" | "limited"};
+
+// Crea un link di accesso. Chi chiede il link è identificato solo da un'impronta (dell'indirizzo IP),
+// mai dall'indirizzo in chiaro. Le risposte all'esterno non dicono se l'email esiste già.
+export async function createLoginLink(db: Db, input: {email: unknown; returnTo?: unknown; requester: string; now?: Date}): Promise<LinkResult> {
+  const email = normalizeEmail(input.email);
+  if (!email) return {status: "invalid"};
+  const now = input.now ?? new Date();
+  const hourAgo = new Date(now.getTime() - 3600_000).toISOString();
+  const requester = await digest("richiedente:" + input.requester);
+  await db.prepare("DELETE FROM login_links WHERE expires<?").bind(new Date(now.getTime() - 86400_000).toISOString()).run();
+  const byEmail = await db.prepare("SELECT COUNT(*) AS n FROM login_links WHERE email=? AND created>=?").bind(email, hourAgo).first<{n: number}>();
+  const byRequester = await db.prepare("SELECT COUNT(*) AS n FROM login_links WHERE requester=? AND created>=?").bind(requester, hourAgo).first<{n: number}>();
+  if (Number(byEmail?.n ?? 0) >= LINKS_PER_EMAIL_PER_HOUR || Number(byRequester?.n ?? 0) >= LINKS_PER_REQUESTER_PER_HOUR) return {status: "limited"};
+  const token = randomToken();
+  await db.prepare("INSERT INTO login_links(token_hash,email,return_to,requester,created,expires) VALUES(?,?,?,?,?,?)")
+    .bind(await digest(token), email, safeReturnPath(input.returnTo), requester, now.toISOString(), new Date(now.getTime() + LINK_MINUTES * 60_000).toISOString())
+    .run();
+  return {status: "created", token};
+}
+
+// Usa il link (una volta sola, entro la scadenza) e apre una sessione di 30 giorni.
+export async function consumeLoginLink(db: Db, token: unknown, now = new Date()): Promise<{sessionToken: string; returnTo: string; manager: Manager} | null> {
+  if (!validToken(token)) return null;
+  const hash = await digest(token);
+  const stamp = now.toISOString();
+  const used = await db.prepare("UPDATE login_links SET used=? WHERE token_hash=? AND used IS NULL AND expires>?").bind(stamp, hash, stamp).run();
+  if (!used.meta?.changes) return null;
+  const link = await db.prepare("SELECT email,return_to FROM login_links WHERE token_hash=?").bind(hash).first<{email: string; return_to: string}>();
+  if (!link) return null;
+  await db.prepare("INSERT INTO managers(id,email,created) VALUES(?,?,?) ON CONFLICT(email) DO NOTHING").bind(crypto.randomUUID(), link.email, stamp).run();
+  const manager = await db.prepare("SELECT id,email FROM managers WHERE email=?").bind(link.email).first<{id: string; email: string}>();
+  if (!manager) return null;
+  const sessionToken = randomToken();
+  await db.prepare("INSERT INTO sessions(token_hash,manager_id,created,expires) VALUES(?,?,?,?)")
+    .bind(await digest(sessionToken), manager.id, stamp, new Date(now.getTime() + SESSION_DAYS * 86400_000).toISOString())
+    .run();
+  return {sessionToken, returnTo: safeReturnPath(link.return_to), manager: {userId: manager.id, email: manager.email, displayName: manager.email}};
+}
+
+export async function sessionManager(db: Db, token: unknown, now = new Date()): Promise<Manager | null> {
+  if (!validToken(token)) return null;
+  const row = await db.prepare("SELECT m.id,m.email FROM sessions s JOIN managers m ON m.id=s.manager_id WHERE s.token_hash=? AND s.expires>?")
+    .bind(await digest(token), now.toISOString()).first<{id: string; email: string}>();
+  return row ? {userId: row.id, email: row.email, displayName: row.email} : null;
+}
+
+export async function endSession(db: Db, token: unknown): Promise<void> {
+  if (!validToken(token)) return;
+  await db.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(token)).run();
+}
+
+export function readCookie(header: string | null, name = SESSION_COOKIE): string | null {
+  for (const part of (header ?? "").split(";")) {
+    const at = part.indexOf("=");
+    if (at > 0 && part.slice(0, at).trim() === name) return part.slice(at + 1).trim();
+  }
+  return null;
+}
+
+export function sessionCookie(token: string): string {
+  return `${SESSION_COOKIE}=${token}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`;
+}
+
+export function clearedSessionCookie(): string {
+  return `${SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+}
+
+// Le scritture di accesso arrivano solo da moduli di questo stesso sito.
+export function sameOrigin(request: Request): boolean {
+  return request.headers.get("origin") === new URL(request.url).origin;
+}
+
+export function confirmUrl(request: Request, token: string): string {
+  return `${new URL(request.url).origin}${CONFIRM_PATH}#${token}`;
+}

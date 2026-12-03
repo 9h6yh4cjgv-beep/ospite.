@@ -142,8 +142,39 @@ Test: 5 nuovi in `gestionale/tests/sito-unico.test.cjs` (codice che punta a noi 
 
 Da sapere: la rotta del gestionale considera "di prova" anche le richieste che arrivano dal gestionale stesso, mentre l'ingresso considerava di prova quelle da `http:`. Nel sito unico i domini dei locali sono solo `https:`, quindi il caso `http:` non può più presentarsi.
 
+## 9c. Accesso proprio del gestore (3 dicembre, giro successivo)
+
+Fatta la decisione A nella copia `gestionale/`: niente più accesso con ChatGPT (righe 1 e 2 della tabella della sezione 7).
+
+Come funziona, per il gestore:
+1. Apre `/accesso`, scrive l'email del locale e preme «Mandami il link».
+2. Riceve un'email con un link che vale **15 minuti** e si usa **una volta sola**.
+3. Il link apre una pagina con il pulsante «Entra»: solo premendolo si entra. Così gli antivirus delle email, che aprono i link da soli, non lo consumano.
+4. Resta collegato **30 giorni** su quel dispositivo. «Esci» chiude la sessione anche nel database.
+Il primo accesso con un'email nuova crea il suo account; il locale si crea poi dal pannello come prima.
+
+Scelte di sicurezza:
+- Nel database (`drizzle/0005_accesso_gestori.sql`: tabelle `managers`, `login_links`, `sessions`) link e sessioni sono salvati solo come impronta SHA-256; anche l'indirizzo IP di chi chiede il link è salvato solo come impronta.
+- Cookie `__Host-ospite_sessione`: `HttpOnly`, `Secure`, `SameSite=Lax`, valido per tutto il sito e solo per questo dominio.
+- Il token del link sta dopo il `#`, quindi non arriva ai server né ai registri; la pagina lo mette nel modulo e lo cancella dalla barra degli indirizzi.
+- Al massimo 5 link all'ora per email e 20 all'ora per indirizzo IP. La risposta è uguale per email nuove e già registrate (nessuno può scoprire chi è cliente).
+- Chiedere il link, entrare e uscire funzionano solo da moduli di questo stesso sito (controllo `Origin`); il ritorno dopo l'accesso resta dentro il sito.
+- Restano le protezioni del pannello: ogni lettura e scrittura filtra per il locale dell'account e l'intestazione `X-Ospite-Account` deve coincidere con l'account collegato.
+
+Invio dell'email: **non ancora collegato**. Arriva con il punto "notifica email" del piano, quando Federico sceglie il servizio email. Fino ad allora, in sviluppo locale (`localhost` o `127.0.0.1`) con `OSPITE_ACCESSO_LINK_IN_CONSOLE=1` nel file `.env` il link si legge nel terminale; online la pagina dice "Non siamo riusciti a mandare l'email", e la variabile viene ignorata anche se impostata per errore.
+
+File: `lib/accesso.ts` (logica), `app/sessione.ts` (al posto di `app/chatgpt-auth.ts`, stessa idea `getUser()` / `requireUser()`), `app/accesso/` (pagine), `app/api/accesso/` (chiedi, entra, esci), `app/gestione/esci.tsx`.
+
+Test: 9 nuovi in `gestionale/tests/accesso.test.cjs`, che usano le rotte vere con un database SQLite costruito dalle migrazioni: link usabile una volta, scadenze (15 minuti, 30 giorni), token falsi, solo impronte nel database, **due gestori che vedono e modificano solo il proprio locale** (anche cercando per riferimento o fingendo l'intestazione dell'altro), «Esci», moduli da altri siti, stessa risposta per email nuove e note, limite di 5 link, registro solo su localhost, ritorno dentro il sito. Provato che i test falliscono se si toglie l'uso singolo, la scadenza della sessione, il controllo dell'intestazione, la chiusura nel database o il limite a localhost.
+
+Da sapere:
+- I file `drizzle/meta/*` (usati solo da `drizzle-kit generate`) non sono aggiornati per la migrazione 0005, perché `drizzle-kit` non si può eseguire qui. Prima di generare la prossima migrazione con `drizzle-kit`, rigenerare l'istantanea; `wrangler d1 migrations apply` invece legge solo i file `.sql` e funziona già.
+- Gli account creati con ChatGPT nel vecchio database non si spostano: contiene solo dati fittizi.
+- La cronologia non dice ancora chi ha fatto il cambio di stato; ora che ogni gestore ha un id nostro si può aggiungere.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).
 - Funzionamento dal vivo su ChatGPT Sites: non riverificato in questo giro.
+- Accesso con link via email nel browser vero (pagine, cookie, reindirizzamenti di vinext): non eseguito; provato solo con test simulati sulle rotte. Il controllo completo dei tipi delle pagine con React e Next non è stato eseguito (pacchetti non installabili); `lib/accesso.ts` passa `tsc --strict` da solo.
 - Che vinext beta funzioni su un account Cloudflare normale fuori da Sites: da provare al primo deploy; se non funziona, il ripiego è OpenNext per Cloudflare.
