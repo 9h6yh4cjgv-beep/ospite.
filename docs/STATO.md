@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-03 · messa online su Cloudflare: guida, pulizia notturna, controllo prima del deploy
+- Tipo: sviluppo (con test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: scritta `docs/messa-online.md`, guida passo passo per mettere `gestionale/` su un account Cloudflare gratuito nostro (D1, migrazioni, segreti, build, deploy, verifiche, ritorno indietro, copia dei dati). Aggiunta la pulizia notturna (03:17 UTC) di sessioni e link scaduti: prima le sessioni scadute restavano nel database per sempre. Aggiunto `npm run controllo:online`, che parte da solo prima di `npm run deploy` e lo blocca se il `database_id` è ancora il segnaposto, se c'è un segreto in `wrangler.jsonc`, se le migrazioni hanno buchi e altri 8 errori. Scelta: il pannello online serve davvero solo dopo il collegamento dell'email (oggi il link di accesso non parte); la guida e il controllo lo dicono. Annotato che le istantanee di drizzle-kit si fermano alla migrazione 0004. Dettagli in `docs/gestionale.md` sezione 9d.
+- Evidenza: partenza `scripts/verifica.sh` → `7 passati, 0 falliti, 0 saltati`. Dopo → `7 passati, 0 falliti, 0 saltati`; test di `gestionale/` da 27 a 33 (6 nuovi in `tests/messa-online.test.cjs`). Provato che i nuovi test falliscono togliendo `scheduled`, il cron o `predeploy`, o rompendo la pulizia. `npm run controllo:online` sul repository → `NON PRONTO: 1 errori` (solo il segnaposto del database, atteso). `tsc --strict` su `worker/index.ts` e `lib/accesso.ts` con definizioni minime: 0 errori. Non eseguiti: account, `npm ci`, build, `wrangler dev`, deploy, migrazioni su D1 vero, attività programmata su Cloudflare, prova ospitata.
+- Prossimo passo: stati con cronologia (Da valutare → In lavorazione → Confermata / Archiviata): verificare cosa ha già il v11 e completare con test.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build); l'account Cloudflare può aspettare il collegamento dell'email.
+
 ## 2026-12-03 · accesso proprio del gestore con link via email
 - Tipo: sviluppo (con test simulato)
 - Versione: branch `sviluppo`

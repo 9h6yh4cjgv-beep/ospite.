@@ -16,6 +16,8 @@
       "migrations_dir": "drizzle"
     }
   ],
+  // Pulizia di sessioni e link scaduti ogni notte alle 03:17 UTC (worker/index.ts, funzione scheduled).
+  "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
     // Vuoto (consigliato) = sito unico: pulsante e /api/widget stanno qui. Solo per il vecchio ingresso separato.
     "OSPITE_INGRESS_URL": "",

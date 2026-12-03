@@ -172,9 +172,18 @@ Da sapere:
 - Gli account creati con ChatGPT nel vecchio database non si spostano: contiene solo dati fittizi.
 - La cronologia non dice ancora chi ha fatto il cambio di stato; ora che ogni gestore ha un id nostro si può aggiungere.
 
+## 9d. Messa online su Cloudflare (3 dicembre, giro successivo)
+
+- **Guida:** `docs/messa-online.md`, passo passo per Federico (account gratuito, database D1, migrazioni, segreti, controllo, build, deploy, verifiche, ritorno indietro, copia dei dati).
+- **Pulizia notturna:** `worker/index.ts` ha ora anche `scheduled`, lanciata ogni notte alle 03:17 UTC da `triggers.crons` in `wrangler.jsonc`. Chiama `purgeExpired` (`lib/accesso.ts`): toglie le sessioni scadute (prima restavano per sempre) e i link scaduti da più di un giorno; quelli dell'ultima ora restano perché contano per il limite di 5 all'ora. Nel registro solo i conteggi.
+- **Controllo prima del deploy:** `strumenti/controllo-messa-online.mjs` (`npm run controllo:online`, e da solo come `predeploy` prima di `npm run deploy`). Blocca se il `database_id` è il segnaposto o non ha la forma giusta, se un segreto o un valore che sembra una chiave è in `vars`, se `OSPITE_ACCESSO_LINK_IN_CONSOLE` è acceso, se la data di compatibilità è nel futuro, se le migrazioni hanno buchi, se il cron è sbagliato, se `.env.example` non elenca tutte le variabili del codice o ha valori, se `.gitignore` non esclude `.env`/`.dev.vars`/`.wrangler`. Avvisa (senza bloccare) se l'email non è collegata o Ginepro non ha indirizzo. Cartella `strumenti/` e non `scripts/`, perché `scripts/` è vietata dal test di indipendenza da Sites.
+
+Test: 6 nuovi in `tests/messa-online.test.cjs` (repository attuale = solo l'errore del segnaposto e deploy bloccato; con un id finto passa; 11 configurazioni sbagliate, ognuna trovata da sola; commenti JSONC; pulizia su SQLite dalle migrazioni con il limite orario ancora valido; Worker con `scheduled` e registro senza email né token). Provato che falliscono togliendo `scheduled`, `predeploy` o il cron, o rompendo la pulizia.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).
 - Funzionamento dal vivo su ChatGPT Sites: non riverificato in questo giro.
 - Accesso con link via email nel browser vero (pagine, cookie, reindirizzamenti di vinext): non eseguito; provato solo con test simulati sulle rotte. Il controllo completo dei tipi delle pagine con React e Next non è stato eseguito (pacchetti non installabili); `lib/accesso.ts` passa `tsc --strict` da solo.
 - Che vinext beta funzioni su un account Cloudflare normale fuori da Sites: da provare al primo deploy; se non funziona, il ripiego è OpenNext per Cloudflare.
+- Che il plugin Cloudflare di Vite porti nel Worker finale anche la funzione `scheduled` (oltre a `fetch`) e che il Cron Trigger parta: da controllare al primo deploy (passo 8 di `docs/messa-online.md`) e con `wrangler dev --test-scheduled` in locale.

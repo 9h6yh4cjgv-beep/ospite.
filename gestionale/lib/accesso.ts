@@ -107,6 +107,15 @@ export async function endSession(db: Db, token: unknown): Promise<void> {
   await db.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(token)).run();
 }
 
+// Pulizia periodica (Cron Trigger del Worker, vedi worker/index.ts e wrangler.jsonc):
+// toglie le sessioni scadute e i link scaduti da più di un giorno. I link dell'ultima ora
+// restano sempre, perché servono a contare il limite di 5 link all'ora per email.
+export async function purgeExpired(db: Db, now = new Date()): Promise<{links: number; sessions: number}> {
+  const links = await db.prepare("DELETE FROM login_links WHERE expires<?").bind(new Date(now.getTime() - 86400_000).toISOString()).run();
+  const sessions = await db.prepare("DELETE FROM sessions WHERE expires<=?").bind(now.toISOString()).run();
+  return {links: Number(links.meta?.changes ?? 0), sessions: Number(sessions.meta?.changes ?? 0)};
+}
+
 export function readCookie(header: string | null, name = SESSION_COOKIE): string | null {
   for (const part of (header ?? "").split(";")) {
     const at = part.indexOf("=");

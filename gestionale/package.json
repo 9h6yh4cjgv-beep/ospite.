@@ -9,6 +9,8 @@
     "dev": "vinext dev --port 5173",
     "build": "vinext build",
     "start": "wrangler dev --config dist/server/wrangler.json --local --persist-to .wrangler/state",
+    "controllo:online": "node strumenti/controllo-messa-online.mjs",
+    "predeploy": "node strumenti/controllo-messa-online.mjs",
     "deploy": "wrangler deploy --config dist/server/wrangler.json",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
