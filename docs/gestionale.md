@@ -1,0 +1,121 @@
+# Il gestionale v11 · mappa e dipendenze da ChatGPT Sites
+
+Scritto il 3 dicembre 2026 leggendo i sorgenti in `sorgenti-v11/` (gestionale v11 `3ab3bc6`, ingresso v3 `729884e`, Ginepro v1 `a489a2c`). Nessuna parte è stata eseguita dal vivo per scrivere questo documento: le build non partono qui perché l'ambiente non installa pacchetti. I 9 test del gestionale invece girano (`scripts/verifica.sh`).
+
+## 1. In due parole
+
+Il v11 sono **tre siti separati** ospitati su ChatGPT Sites (che sotto usa Cloudflare Workers con database D1):
+
+| Pezzo | Cartella | Chi lo usa | Cosa fa |
+|---|---|---|---|
+| **Gestionale** | `sorgenti-v11/gestionale` | il ristoratore, dopo l'accesso | pannello con richieste, stati, cronologia, agenda, file .ics, impostazioni del locale |
+| **Ingresso** | `sorgenti-v11/ingresso` | il cliente del ristorante, senza accesso | serve il pulsante "Chiedi al locale" (`ospite.js`) e riceve le richieste; le tiene in una "casella" finché il gestionale non le ritira |
+| **Trattoria Ginepro** | `sorgenti-v11/trattoria-ginepro` | chiunque | sito statico di un locale finto, con il pulsante di Ospite già dentro, per le prove |
+
+Perché gestionale e ingresso sono separati: su ChatGPT Sites il gestionale è un sito privato (serve l'accesso con ChatGPT), quindi il pulsante pubblico per i clienti doveva vivere su un altro sito pubblico. I due si parlano con una chiave condivisa (`OSPITE_EXCHANGE_KEY`).
+
+Tecnologia: Next.js 16 fatto girare da **vinext** (versione beta 1.0.0-beta.5) su Vite e Cloudflare Workers; database **D1** (SQLite) con migrazioni Drizzle; validazione con **zod**; React 19.
+
+## 2. Il percorso di una richiesta
+
+1. Sul sito del ristorante c'è una riga di codice: `<script defer src="https://<ingresso>/ospite.js" data-locale="<id del locale>">`.
+2. Il cliente apre "Chiedi al locale" → sceglie "Informazioni" (mostra il testo del locale) oppure "Gruppi ed eventi" (modulo: nome, email, data, numero di ospiti, note).
+3. Il modulo va a `POST /api/widget/<id>` dell'**ingresso**. L'ingresso accetta solo se la richiesta arriva dal dominio registrato per quel locale. Salva la richiesta nella tabella `inbox` e risponde con un **riferimento** (un UUID lungo, es. `0f3c…-…`). Se il cliente reinvia gli stessi dati, riceve lo stesso riferimento e non si crea un doppione.
+4. Quando il ristoratore **apre o aggiorna il pannello**, il gestionale chiama l'ingresso (`POST /api/exchange/<id>` con la chiave condivisa), ritira fino a 30 richieste, le copia nella sua tabella `inquiries` con stato "Da valutare" e poi conferma il ritiro: l'ingresso cancella il contenuto (resta solo una traccia senza dati personali).
+5. Nel pannello il ristoratore cambia lo stato; ogni cambio finisce nella cronologia (`activity`). Le richieste "Confermate" compaiono nell'agenda nel giorno dell'evento e, se il servizio è attivo, si scaricano come evento .ics.
+
+Conseguenza importante: **le richieste arrivano nel gestionale solo quando qualcuno apre il pannello**. Oggi non esiste un momento in cui il sistema "sa" che è arrivata una richiesta nuova, quindi una notifica email al gestore non si può aggiungere senza cambiare questo schema (vedi sezione 7).
+
+## 3. Le schermate
+
+| Indirizzo | Chi entra | Cosa si vede |
+|---|---|---|
+| `/` (gestionale) | tutti | benvenuto, "Accedi con ChatGPT" o "Apri il tuo pannello", link alla demo |
+| `/gestione` | ristoratore con accesso | se il locale non c'è: modulo "Configura il tuo locale" (nome, dominio HTTPS, informazioni). Poi il pannello: tre contatori (Ricevute, Da seguire, Confermate), agenda del mese, elenco richieste con ricerca per riferimento, cronologia recente, interruttore "Esportazione calendario", codice da incollare nel sito e link di prova |
+| `/gestione/ginepro` | solo l'email impostata in `OSPITE_DEMO_OWNER_EMAIL` | lo stesso pannello sul locale finto Trattoria Ginepro, sola lettura delle impostazioni |
+| `/demo.html` | tutti | vetrina commerciale con chat simulata (nessuna AI) e pannello finto nel browser |
+| `/prova.html?locale=<id>` | ristoratore | pagina interna per provare il pulsante; le richieste finiscono in "Prove" |
+| `/pilota/` | chi fa il pilota | guida in inglese con video di 24 secondi per la prova a due dispositivi |
+| `/` (ingresso) | tutti | una frase che rimanda al sito del ristorante |
+
+Filtri del pannello: tipo di richieste (Dal sito del locale / Prove / Storico v4) e periodo (7 giorni, 30 giorni, dall'inizio). Si sfoglia 30 per volta.
+
+## 4. I dati
+
+Gestionale (D1, migrazioni `drizzle/0000`–`0004`):
+
+- `venues`: un locale per account (`owner` è unico) con nome, dominio, informazioni, numero di revisione, servizio calendario acceso o spento.
+- `inquiries`: le richieste. Campi: data di arrivo, data dell'evento (solo il giorno, **non l'ora**), ospiti, nome, email, note, stato, tipo (`live`, `test`, `legacy`), dominio di provenienza, ricevuta del browser.
+- `activity`: cronologia dei cambi di stato (quando e quale stato; **non registra chi** l'ha cambiato).
+
+Ingresso: `venues` (copia di nome, dominio e informazioni, aggiornata dal gestionale) e `inbox` (richieste in attesa di ritiro).
+
+Stati possibili: Da valutare, In lavorazione, Confermata, Archiviata. Da qualunque stato si può passare a qualunque altro; il cambio riesce solo se nel frattempo nessuno l'ha già modificato (altrimenti "La richiesta è cambiata. Aggiorna il pannello.").
+
+## 5. Le rotte (API)
+
+| Rotta | Sito | Uso |
+|---|---|---|
+| `GET /api/locale` | gestionale | dati del pannello; con `?agenda=AAAA-MM-GG` i dati dell'agenda; con `?reference=` la ricerca esatta; con `?prova=ginepro` il locale finto |
+| `PUT /api/locale` | gestionale | salva le impostazioni del locale |
+| `PATCH /api/locale` | gestionale | cambia uno stato oppure accende/spegne l'esportazione calendario |
+| `GET/POST/OPTIONS /api/widget/<id>` | gestionale | versione "diretta" del pulsante (usata da `prova.html` e dalle richieste vecchie) |
+| `GET/POST/OPTIONS /api/widget/<id>` | ingresso | pulsante pubblico sui siti dei locali |
+| `POST /api/exchange/<id>` | ingresso | ritiro e conferma delle richieste, solo con la chiave condivisa |
+
+Protezioni già presenti: ogni lettura e scrittura filtra per il locale dell'account; le modifiche richiedono la stessa origine (`Origin`) e l'intestazione `X-Ospite-Account` uguale all'account collegato; corpo delle richieste limitato a 12 KB; al massimo 120 richieste all'ora per locale; nei log solo il codice d'errore, mai dati o chiavi.
+
+## 6. I test (9, tutti verdi il 3 dicembre)
+
+In `sorgenti-v11/gestionale/tests/`. Non avviano il sito: caricano le rotte con un finto ambiente Cloudflare e un database SQLite in memoria costruito dalle migrazioni vere.
+
+1. Conferma di ritiro persa: il gestionale riprova senza doppioni né cambi di stato.
+2. Due locali ricevono una richiesta ciascuno e i riferimenti restano uguali dopo reinvio e riavvio.
+3. Due gestori, pulsante anonimo, reinvio, contatori e cronologia.
+4. Ogni locale riapre le proprie richieste; prove e storico separati dalle richieste vere.
+5. L'agenda segue data, locale e tipo, indipendentemente dall'elenco.
+6. Il file .ics ha un identificativo stabile e funziona anche a cavallo d'anno.
+7. Il pulsante diretto lega ogni ricevuta al suo locale e riconosce i dati di prima della migrazione.
+8. La ricerca per riferimento attraversa pagine e date ma resta nel locale e nel tipo scelti.
+9. Ginepro è un locale di prova fisso, con accesso umano separato da quello temporaneo per i test automatici.
+
+## 7. Dipendenze da ChatGPT Sites da sostituire
+
+Elenco completo, file per file. "Peso" indica quanto lavoro serve.
+
+| # | Cosa | Dove | Cosa fa oggi | Come si sostituisce | Peso |
+|---|---|---|---|---|---|
+| 1 | **Accesso con ChatGPT** | `gestionale/app/chatgpt-auth.ts`, usato da `app/page.tsx`, `app/gestione/page.tsx`, `app/gestione/ginepro/page.tsx`, `app/api/locale/route.ts` | legge le intestazioni `oai-authenticated-user-*` aggiunte da ChatGPT Sites; i percorsi `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback` li gestisce la piattaforma | accesso nostro con sessione in D1 (vedi decisione A); stessa interfaccia `getUser()` / `requireUser()` così le pagine cambiano poco | alto |
+| 2 | **Sito privato** | impostazione della piattaforma, non nel codice | solo chi ha accesso al progetto apre il gestionale; su questo conta anche il commento di `demoRunner` in `lib/ginepro.ts` | con il nostro accesso il gestionale può essere pubblico: ogni pagina e rotta controlla la sessione | medio |
+| 3 | **Configurazione di hosting** | `.openai/hosting.json` (gestionale, ingresso, Ginepro), letto da `vite.config.ts` | indica l'identificativo del progetto ChatGPT e il nome del database `DB` | un `wrangler.jsonc` nostro con nome del Worker, database D1, variabili; `vite.config.ts` lo legge al posto di `hosting.json` | basso |
+| 4 | **Plugin di build di Sites** | `scripts/vite/sites-vite-plugin.ts` (copiato da `@openai/sites-vite-plugin`), `scripts/run-framework.mjs`, `scripts/build-verified.sh`, `scripts/sites-env.*`, `scripts/execution-profile.mjs`, `scripts/tool-environment.mjs`, `scripts/install-*`, `scripts/*-install.mjs` | finge l'accesso in locale (utente "Seedy"), prepara l'output, imposta l'ambiente di Codex/Sites | togliere; tenere solo `vinext` + `@cloudflare/vite-plugin` e script `dev`/`build`/`deploy` semplici | basso |
+| 5 | **Connettori ChatGPT** | `worker/index.ts`, `lib/connector-*.ts/.mts`, `lib/connectors.ts`, `scripts/connector-preview/`, `scripts/vite/connector-preview-plugin.mjs`; nell'ingresso anche `components/connector-error.tsx` | collegamento ai connettori di ChatGPT; **nessuna funzione di Ospite li usa** | togliere; `worker/index.ts` diventa il solo `handler.fetch` di vinext | basso |
+| 6 | **Indirizzi `*.chatgpt.site` scritti nel codice** | `gestionale/lib/guest-inbox.ts` (`guestOrigin`), `gestionale/lib/ginepro.ts` (dominio di Ginepro), `gestionale/public/demo.html` (canonical e anteprime social), `trattoria-ginepro/dist/index.html` (link all'area ristoratore), `trattoria-ginepro/dist/locale.js` (indirizzo di `ospite.js`) | puntano ai siti di prova su ChatGPT | variabili d'ambiente (`OSPITE_PUBLIC_URL`, `OSPITE_DEMO_SITE_URL`) e, per i file statici, un passaggio di build che sostituisce l'indirizzo | basso |
+| 7 | **Variabili segrete impostate su Sites** | `cloudflare-env.d.ts` | `OSPITE_EXCHANGE_KEY`, `OSPITE_DEMO_OWNER_EMAIL`, `OSPITE_DEMO_RUN` stanno nei segreti della piattaforma | `wrangler secret put` sul nostro account; nomi vuoti in `.env.example` | basso |
+| 8 | **Database D1 gestito da ChatGPT** | binding `DB` | contiene solo dati fittizi | nuovo D1 sul nostro account e migrazioni da zero; nessun dato da spostare | basso |
+| 9 | **Sito Ginepro statico su Sites** | `trattoria-ginepro/` | pubblicato come sito statico | Cloudflare Pages o la cartella `public/` del Worker | basso |
+
+Altro da sapere, non legato a ChatGPT ma da sistemare prima della pubblicazione (va nei punti "sicurezza" e "testi" del piano):
+
+- `demo.html` carica i caratteri da Google Fonts: per la privacy in Europa è meglio servirli noi.
+- L'ingresso accetta come dominio anche `http://127.0.0.1:4173` (banco di prova locale): da togliere in produzione.
+- Il limite di 120 richieste all'ora è per locale: qualcuno che invia di continuo può bloccare il pulsante di un locale. Serve anche un limite per indirizzo.
+- Il riferimento è un UUID di 36 caratteri: difficile da dettare al telefono. Il ramo Claude ha già un riferimento breve (`OSP-7K3Q9M`).
+- La cronologia non dice chi ha fatto il cambio; con più persone nello stesso locale servirà.
+- Le richieste hanno solo il giorno, non l'ora (la chat del ramo Claude chiede anche l'ora).
+
+## 8. Decisioni prese per i prossimi punti
+
+Prese dall'agente in modalità autonoma; si possono cambiare.
+
+**A. Accesso del gestore: link via email, senza password.** Il gestore scrive la sua email, riceve un link valido 15 minuti, e resta collegato 30 giorni su quel dispositivo (cookie `HttpOnly`, `Secure`, `SameSite=Lax`; sessione salvata in D1 come impronta, mai in chiaro). Motivi: nessuna password da custodire o reimpostare, funziona su ogni dispositivo, e il servizio email serve comunque per le notifiche. Fino a quando Federico non crea l'account del servizio email, in prova il link si legge da un registro solo locale.
+
+**B. Un solo sito al posto di gestionale + ingresso.** Con il nostro accesso il gestionale non deve più essere privato, quindi le rotte pubbliche del pulsante (`/api/widget`, `ospite.js`) e il pannello possono stare nello stesso Worker con lo stesso database. Motivi: niente chiave condivisa da custodire, una pubblicazione invece di due, e soprattutto la richiesta entra subito nel database, quindi la notifica email al gestore parte nel momento in cui arriva (oggi sarebbe impossibile, vedi sezione 2). La logica dei reinvii e dei riferimenti dell'ingresso si conserva. I test dello scambio (1 e 2) restano finché lo scambio esiste.
+
+**C. Dove si lavora.** Le modifiche si fanno in una nuova cartella `gestionale/` alla radice (copia del v11), lasciando `sorgenti-v11/` intatta con le sue impronte come riferimento. `scripts/verifica.sh` farà girare i test di entrambe.
+
+## 9. Cosa non è stato verificato
+
+- Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).
+- Funzionamento dal vivo su ChatGPT Sites: non riverificato in questo giro.
+- Che vinext beta funzioni su un account Cloudflare normale fuori da Sites: da provare al primo deploy; se non funziona, il ripiego è OpenNext per Cloudflare.

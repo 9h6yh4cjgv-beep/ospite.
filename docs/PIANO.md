@@ -13,11 +13,13 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 ## Fase 0 · Banco di prova (prima di partire a pieno ritmo)
 
 - [x] Script unico `scripts/verifica.sh` (3 dicembre, 6 controlli verdi; i tipi con definizioni minime non controllano l'uso delle librerie): test del ramo Claude (`npm test`), 9 test v11 (con `NODE_PATH` sui pacchetti già presenti se `npm install` fallisce), controllo dei tipi con definizioni minime versionate in `scripts/tipi-minimi/`, `node --check` sui JS, impronte di `sorgenti-v11/`. Esce con errore se qualcosa fallisce. Ogni giro lo lancia prima e dopo il lavoro e non fa push se peggiora.
-- [ ] Prova di build: se l'ambiente installa pacchetti, `npm ci` e build di gestionale, ingresso e ramo Claude; altrimenti "non eseguita" in STATO.md.
+- [ ] Prova di build: se l'ambiente installa pacchetti, `npm ci` e build di gestionale, ingresso e ramo Claude; altrimenti "non eseguita" in STATO.md. (3 dicembre: ancora non eseguita, `npm view` scade senza rete.)
 
 ## Fase 1 · Gestionale (prima priorità)
 
-- [ ] `docs/gestionale.md`: mappa del v11 in italiano semplice (cosa fa, schermate, dati, rotte, test) e elenco preciso delle dipendenze da ChatGPT Sites da sostituire.
+- [x] `docs/gestionale.md` (3 dicembre): mappa del v11 in italiano semplice (cosa fa, schermate, dati, rotte, test) e elenco preciso delle 9 dipendenze da ChatGPT Sites. Decisioni: accesso con link via email, un solo sito al posto di gestionale + ingresso, lavoro in una nuova cartella `gestionale/`.
+- [ ] Cartella `gestionale/` alla radice: copia del v11 ripulita dalle parti di ChatGPT Sites che non servono (plugin di build, connettori, `hosting.json`, indirizzi `*.chatgpt.site` in variabili; righe 3–7 della tabella in `docs/gestionale.md`), 9 test ancora verdi e aggiunti a `scripts/verifica.sh`.
+- [ ] Un solo sito: rotte pubbliche dell'ingresso (`ospite.js`, `/api/widget`) dentro `gestionale/`, con reinvii e riferimenti conservati e test.
 - [ ] Login proprio del gestore (link via email o password) al posto dell'identità ChatGPT, con test: due gestori, ognuno vede e modifica solo il proprio locale.
 - [ ] Hosting indipendente: configurazione Cloudflare Workers + D1 per un nostro account, con guida passo passo in `docs/messa-online.md`. Nessuna spesa o account creato dall'agente.
 - [ ] Stati con cronologia "Da valutare → In lavorazione → Confermata / Archiviata": verificare cosa ha già il v11, completare, test.

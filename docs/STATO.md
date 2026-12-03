@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-03 · mappa del gestionale v11 e dipendenze da ChatGPT Sites
+- Tipo: sviluppo (documento, nessun codice cambiato)
+- Versione: branch `sviluppo`
+- Risultato osservato: scritto `docs/gestionale.md` leggendo tutti i sorgenti di gestionale, ingresso e Ginepro: percorso di una richiesta, schermate, tabelle, rotte, 9 test, e tabella delle 9 dipendenze da ChatGPT Sites con file, sostituzione e peso. Le più pesanti sono l'accesso con ChatGPT e il sito privato; il resto (plugin di build, connettori mai usati, `hosting.json`, indirizzi `*.chatgpt.site`, segreti, D1) è lavoro leggero. Scoperta utile: le richieste entrano nel gestionale solo quando il ristoratore apre il pannello, quindi oggi la notifica email non si può fare. Decisioni prese (sezione 8): accesso con link via email; un solo sito al posto di gestionale + ingresso, così la richiesta arriva subito e la notifica è possibile; lavoro in una nuova cartella `gestionale/` lasciando `sorgenti-v11/` intatta. Annotati 6 punti deboli per la revisione di sicurezza e testi. Piano aggiornato con due punti nuovi.
+- Evidenza: `scripts/verifica.sh` prima e dopo → `RIEPILOGO: 6 passati, 0 falliti, 0 saltati`. Prova di build ancora non eseguita: `npm view zod version` scade dopo 30 s (niente rete per i pacchetti). Nessuna prova ospitata in questo giro.
+- Prossimo passo: cartella `gestionale/` con il v11 ripulito dalle parti di ChatGPT Sites che non servono, 9 test verdi.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build).
+
 ## 2026-12-03 · banco di prova unico `scripts/verifica.sh`
 - Tipo: test simulato (sviluppo dello strumento di verifica)
 - Versione: branch `sviluppo`
