@@ -12,7 +12,7 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 
 ## Fase 0 · Banco di prova (prima di partire a pieno ritmo)
 
-- [ ] Script unico `scripts/verifica.sh`: test del ramo Claude (`npm test`), 9 test v11 (con `NODE_PATH` sui pacchetti già presenti se `npm install` fallisce), controllo dei tipi con definizioni minime versionate in `scripts/tipi-minimi/`, `node --check` sui JS, impronte di `sorgenti-v11/`. Esce con errore se qualcosa fallisce. Ogni giro lo lancia prima e dopo il lavoro e non fa push se peggiora.
+- [x] Script unico `scripts/verifica.sh` (3 dicembre, 6 controlli verdi; i tipi con definizioni minime non controllano l'uso delle librerie): test del ramo Claude (`npm test`), 9 test v11 (con `NODE_PATH` sui pacchetti già presenti se `npm install` fallisce), controllo dei tipi con definizioni minime versionate in `scripts/tipi-minimi/`, `node --check` sui JS, impronte di `sorgenti-v11/`. Esce con errore se qualcosa fallisce. Ogni giro lo lancia prima e dopo il lavoro e non fa push se peggiora.
 - [ ] Prova di build: se l'ambiente installa pacchetti, `npm ci` e build di gestionale, ingresso e ramo Claude; altrimenti "non eseguita" in STATO.md.
 
 ## Fase 1 · Gestionale (prima priorità)

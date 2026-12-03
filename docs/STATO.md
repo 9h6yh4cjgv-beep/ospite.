@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-03 · banco di prova unico `scripts/verifica.sh`
+- Tipo: test simulato (sviluppo dello strumento di verifica)
+- Versione: branch `sviluppo`
+- Risultato osservato: creato `scripts/verifica.sh`, che fa 6 controlli ed esce con errore se uno fallisce: test del ramo Claude, 9 test del gestionale v11, controllo dei tipi del ramo Claude, `node --check` su tutti i file JS (34), impronte di `sorgenti-v11/` (198 file, nessuno in più), ricerca di chiavi nei file versionati. Senza `npm install` i tipi si controllano con definizioni minime in `scripts/tipi-minimi/` per next, react e supabase: trovano errori nel nostro codice ma non nell'uso delle librerie. Se ci sono i pacchetti veri, lo script usa quelli.
+- Evidenza: partenza (prima di questo giro) senza script: `npm test` 1 file ok, 9 test v11 ok. Dopo: `scripts/verifica.sh` → `RIEPILOGO: 6 passati, 0 falliti, 0 saltati (node v22.23.5)`. Provato anche che fallisce davvero: con un errore di tipo aggiunto apposta in `lib/requestRef.ts`, con un file in più in `sorgenti-v11/` e con un file modificato (poi tutto ripristinato). Non eseguiti: build di gestionale, ingresso e ramo Claude (`npm ci` non funziona qui), controllo dei tipi del v11 (servono i suoi pacchetti).
+- Prossimo passo: `docs/gestionale.md`, mappa del v11 e dipendenze da ChatGPT Sites (la prova di build resta bloccata finché l'ambiente non installa pacchetti).
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (serve per le build).
+
 ## 2026-12-02 · ricerca di mercato sui prezzi e listino proposto
 - Tipo: sviluppo (ricerca)
 - Versione: branch `sviluppo`
