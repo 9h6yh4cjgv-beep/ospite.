@@ -1,0 +1,25 @@
+// Configurazione del Worker del gestionale sul nostro account Cloudflare.
+// Nessun segreto qui: OSPITE_EXCHANGE_KEY, OSPITE_DEMO_OWNER_EMAIL e OSPITE_DEMO_RUN
+// si impostano con `wrangler secret put <NOME>` (in locale: file .env, vedi .env.example).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ospite-gestionale",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ospite-gestionale",
+      // Segnaposto: va sostituito con l'id restituito da `wrangler d1 create ospite-gestionale`.
+      "database_id": "00000000-0000-4000-8000-000000000000",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "vars": {
+    // Indirizzo pubblico dell'ingresso (pulsante per i clienti). Vuoto = scambio spento.
+    "OSPITE_INGRESS_URL": "",
+    // Indirizzo del sito dimostrativo Trattoria Ginepro.
+    "OSPITE_DEMO_SITE_URL": ""
+  }
+}

@@ -1,0 +1,37 @@
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+
+export const venues = sqliteTable("venues", {
+  id: text("id").primaryKey(),
+  revision: integer("revision").notNull().default(0),
+  calendarExport: integer("calendar_export").notNull().default(0),
+  owner: text("owner").notNull().unique(),
+  name: text("name").notNull(),
+  origin: text("origin").notNull(),
+  info: text("info").notNull()
+});
+
+export const inquiries = sqliteTable("inquiries", {
+  id: text("id").primaryKey(),
+  venueId: text("venue_id").notNull().references(() => venues.id),
+  submitted: text("submitted").notNull(),
+  channel: text("channel").notNull().default("legacy"),
+  submittedOrigin: text("submitted_origin"),
+  directReceipt: text("direct_receipt"),
+  eventDate: text("event_date").notNull(),
+  guests: integer("guests").notNull(),
+  contact: text("contact").notNull(),
+  email: text("email").notNull(),
+  notes: text("notes").notNull(),
+  status: text("status").notNull()
+}, table => [
+  index("inquiries_venue_date").on(table.venueId, table.submitted),
+  uniqueIndex("inquiries_direct_receipt").on(table.venueId, table.directReceipt),
+  index("inquiries_agenda").on(table.venueId, table.channel, table.status, table.eventDate, table.id)
+]);
+
+export const activity = sqliteTable("activity", {
+  id: integer("id").primaryKey({autoIncrement:true}),
+  inquiry: text("inquiry").notNull().references(()=>inquiries.id),
+  changed: text("changed").notNull(),
+  status: text("status").notNull()
+}, table => [index("activity_inquiry").on(table.inquiry)]);

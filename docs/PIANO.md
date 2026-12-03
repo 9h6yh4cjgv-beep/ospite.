@@ -18,7 +18,7 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 ## Fase 1 · Gestionale (prima priorità)
 
 - [x] `docs/gestionale.md` (3 dicembre): mappa del v11 in italiano semplice (cosa fa, schermate, dati, rotte, test) e elenco preciso delle 9 dipendenze da ChatGPT Sites. Decisioni: accesso con link via email, un solo sito al posto di gestionale + ingresso, lavoro in una nuova cartella `gestionale/`.
-- [ ] Cartella `gestionale/` alla radice: copia del v11 ripulita dalle parti di ChatGPT Sites che non servono (plugin di build, connettori, `hosting.json`, indirizzi `*.chatgpt.site` in variabili; righe 3–7 della tabella in `docs/gestionale.md`), 9 test ancora verdi e aggiunti a `scripts/verifica.sh`.
+- [x] (3 dicembre: 13 test verdi, build non eseguita, vedi `docs/gestionale.md` sezione 9) Cartella `gestionale/` alla radice: copia del v11 ripulita dalle parti di ChatGPT Sites che non servono (plugin di build, connettori, `hosting.json`, indirizzi `*.chatgpt.site` in variabili; righe 3–7 della tabella in `docs/gestionale.md`), 9 test ancora verdi e aggiunti a `scripts/verifica.sh`.
 - [ ] Un solo sito: rotte pubbliche dell'ingresso (`ospite.js`, `/api/widget`) dentro `gestionale/`, con reinvii e riferimenti conservati e test.
 - [ ] Login proprio del gestore (link via email o password) al posto dell'identità ChatGPT, con test: due gestori, ognuno vede e modifica solo il proprio locale.
 - [ ] Hosting indipendente: configurazione Cloudflare Workers + D1 per un nostro account, con guida passo passo in `docs/messa-online.md`. Nessuna spesa o account creato dall'agente.

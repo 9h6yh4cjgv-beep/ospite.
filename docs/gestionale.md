@@ -114,7 +114,21 @@ Prese dall'agente in modalità autonoma; si possono cambiare.
 
 **C. Dove si lavora.** Le modifiche si fanno in una nuova cartella `gestionale/` alla radice (copia del v11), lasciando `sorgenti-v11/` intatta con le sue impronte come riferimento. `scripts/verifica.sh` farà girare i test di entrambe.
 
-## 9. Cosa non è stato verificato
+## 9. La copia di lavoro `gestionale/` (3 dicembre)
+
+Fatte le righe 3–7 della tabella della sezione 7, solo nella copia `gestionale/` (la cartella `sorgenti-v11/` resta intatta):
+
+- **3 · Hosting:** tolto `.openai/hosting.json`; al suo posto `gestionale/wrangler.jsonc` (Worker `ospite-gestionale`, database D1 `DB` con migrazioni da `drizzle/`, id del database segnaposto da sostituire dopo `wrangler d1 create`). `vite.config.ts` ora usa solo `vinext` e `@cloudflare/vite-plugin` con questo file.
+- **4 · Plugin di build:** tolta tutta la cartella `scripts/` (plugin di Sites, avvio, installazioni, profili di Codex). Comandi nuovi in `package.json`: `dev`, `build`, `start`, `deploy`, `db:migrate:local`, `db:migrate:remote`, `test`. Le dipendenze non sono cambiate, così `package-lock.json` resta valido; `json-rpc-2.0` e `raw-body` servivano solo ai connettori e si toglieranno quando si potrà rigenerare il lock.
+- **5 · Connettori:** tolti i cinque file `lib/connector*`; `worker/index.ts` passa le richieste direttamente a vinext.
+- **6 · Indirizzi:** l'indirizzo dell'ingresso viene da `OSPITE_INGRESS_URL` (vuoto = scambio spento, senza chiamate) e quello di Ginepro da `OSPITE_DEMO_SITE_URL` (vuoto = `ginepro.example.invalid`, quindi il pulsante di Ginepro resta chiuso). In `demo.html` tolti canonical e `og:url`, immagine social con percorso relativo: l'indirizzo assoluto si rimette quando avremo il dominio. Il sito Ginepro statico non è ancora copiato (riga 9).
+- **7 · Variabili:** nomi vuoti in `gestionale/.env.example`; in produzione i segreti con `wrangler secret put`.
+
+Conseguenza temporanea: senza il plugin di Sites, in sviluppo locale non c'è più l'accesso finto, quindi il pannello si apre solo dopo il punto "Login proprio del gestore". Restano anche `app/chatgpt-auth.ts` (riga 1) e il sito privato (riga 2).
+
+Test: i 9 test originali più 4 nuovi in `gestionale/tests/indipendenza.test.cjs` (nessun riferimento a Sites, ingresso e Ginepro da variabile, `wrangler.jsonc` senza segreti). Nei due test dello scambio è stata aggiunta solo la variabile `OSPITE_INGRESS_URL`. Sono in `scripts/verifica.sh`.
+
+## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).
 - Funzionamento dal vivo su ChatGPT Sites: non riverificato in questo giro.

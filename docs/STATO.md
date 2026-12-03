@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-03 · cartella `gestionale/` senza le parti di ChatGPT Sites
+- Tipo: sviluppo (con test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: creata `gestionale/`, copia del v11 da cui ho tolto hosting di Sites (`.openai/hosting.json` → `wrangler.jsonc` nostro), plugin e script di build di Sites (cartella `scripts/`), i 5 file dei connettori, gli indirizzi `*.chatgpt.site` (ora variabili `OSPITE_INGRESS_URL` e `OSPITE_DEMO_SITE_URL`) e ho messo i nomi delle variabili segrete in `.env.example`. Dipendenze lasciate uguali perché il `package-lock.json` resti valido senza rete. Restano l'accesso con ChatGPT e il sito privato (prossimi punti). Effetto temporaneo: in locale il pannello non si apre finché non c'è il nostro login. Dettagli in `docs/gestionale.md` sezione 9.
+- Evidenza: partenza `scripts/verifica.sh` → `6 passati, 0 falliti, 0 saltati`. Dopo → `7 passati, 0 falliti, 0 saltati` (nuovo controllo "test gestionale/": 13 test, i 9 originali più 4 nuovi su indipendenza da Sites, variabili e `wrangler.jsonc`; nessuno saltato). Provato che il nuovo test fallisce se si rimette un indirizzo `chatgpt.site`. Controllo di sintassi TypeScript su 20 file: 0 errori. Non eseguiti: build e `wrangler dev` (pacchetti non installabili), controllo completo dei tipi del gestionale, prova ospitata.
+- Prossimo passo: un solo sito, cioè le rotte pubbliche dell'ingresso (`ospite.js`, `/api/widget`) dentro `gestionale/` con reinvii e riferimenti.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build).
+
 ## 2026-12-03 · mappa del gestionale v11 e dipendenze da ChatGPT Sites
 - Tipo: sviluppo (documento, nessun codice cambiato)
 - Versione: branch `sviluppo`

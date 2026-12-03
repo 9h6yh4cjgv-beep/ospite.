@@ -46,6 +46,18 @@ test_v11() (
 )
 passo "test gestionale v11" test_v11
 
+# 2b. Test della copia di lavoro gestionale/ (v11 senza le parti di ChatGPT Sites).
+#     Lo scambio con l'ingresso si prova contro sorgenti-v11/ingresso finché non è unito.
+test_gestionale() (
+  cd "$RADICE/gestionale" &&
+    OSPITE_INGRESS_CHECKOUT=../sorgenti-v11/ingresso node --test tests/*.test.cjs
+)
+if [ -d "$RADICE/gestionale" ]; then
+  passo "test gestionale/ (copia di lavoro)" test_gestionale
+else
+  salta "test gestionale/" "cartella assente"
+fi
+
 # 3. Controllo dei tipi del ramo Claude
 TSC=""
 if [ -x "$RADICE/node_modules/.bin/tsc" ]; then TSC="$RADICE/node_modules/.bin/tsc"

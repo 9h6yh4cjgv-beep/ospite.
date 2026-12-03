@@ -1,0 +1,85 @@
+"use client";
+import {useCallback,useEffect,useRef,useState} from "react";
+import Agenda from "./agenda";
+type Venue={id:string;name:string;origin:string;info:string;calendar_export:number};
+type Lead={id:string;submitted_origin:string|null;submitted:string;event_date:string;guests:number;email:string;contact:string;notes:string;status:string};
+type Report={reference?:string;period?:string;guestOrigin?:string;ingress?:"ready"|"offline"|"more";channel?:string;venue:Venue|null;stats?:{total:number;open:number;confirmed:number};rows?:Lead[];history?:{changed:string;status:string;contact:string}[]};
+const options=["Da valutare","In lavorazione","Confermata","Archiviata"];
+const date=(value:string)=>new Date(value).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+export default function Dashboard({account,demo=false}:{account:string;demo?:boolean}){
+  const [report,setReport]=useState<Report|null>(null),[days,setDays]=useState("30"),[offset,setOffset]=useState(0);
+  const [msg,setMsg]=useState(""),[busy,setBusy]=useState(false),[settings,setSettings]=useState(false);
+  const [channel,setChannel]=useState(demo?"test":"live");
+  const api=demo?"/api/locale?prova=ginepro":"/api/locale";
+  const [reference,setReference]=useState(""),[draft,setDraft]=useState("");
+  const generation=useRef(0);
+  const load=useCallback(async()=>{
+    const rev=++generation.current;
+    try {
+      const params=new URLSearchParams({days,offset:String(offset),channel});
+      if(demo)params.set("prova","ginepro");
+      if(reference)params.set("reference",reference);
+      const response=await fetch("/api/locale?"+params,{cache:"no-store",headers:{"X-Ospite-Account":account}});
+      if([401,403].includes(response.status)&&rev===generation.current)setReport(null);
+      if (!response.ok) throw new Error(response.status===401?"La sessione è terminata. Rientra dalla pagina di accesso.":"Caricamento non riuscito. Riprova.");
+      const data=await response.json() as Report;
+      if(rev===generation.current){setReport(data);setMsg("");}
+    }catch(e){if(rev===generation.current)setMsg((e as Error).message);}
+  },[days,offset,account,channel,reference,demo]);
+  useEffect(()=>{load();return ()=>{generation.current++;};},[load]);
+  useEffect(()=>{
+    const check=()=>{if(document.visibilityState==="visible")void load();};
+    document.addEventListener("visibilitychange",check);return ()=>document.removeEventListener("visibilitychange",check);
+  },[load]);
+  async function save(method:string,body:unknown){
+    setMsg("");setBusy(true);
+    try{
+      const r=await fetch(api,{method,headers:{"Content-Type":"application/json","X-Ospite-Account":account},body:JSON.stringify(body)});
+      const data=await r.json() as {error?:string};
+      if([401,403].includes(r.status))setReport(null);
+      if(!r.ok)throw new Error(data.error||"Salvataggio non riuscito.");
+      await load();setSettings(false);
+    }catch(e){setMsg((e as Error).message);}finally{setBusy(false);}
+  }
+  const v=report?.venue;
+  const snippet=v&&report?.guestOrigin?'<script defer src="'+report.guestOrigin+'/ospite.js" data-locale="'+v.id+'"></script>':"";
+  return <div className="desk"><div aria-live="polite">{msg&&<p className="notice">{msg} <button type="button" onClick={load}>Aggiorna</button></p>}</div>
+    {!report&&!msg&&<p role="status">Caricamento del tuo locale…</p>}
+    {report&&(!v||settings)&&<section className="panel"><h1>{v?"Impostazioni del locale":"Configura il tuo locale"}</h1>
+      <form className="fields" onSubmit={e=>{e.preventDefault();save("PUT",Object.fromEntries(new FormData(e.currentTarget)));}}>
+        <label>Nome del locale<input required name="name" maxLength={90} defaultValue={v?.name}/></label>
+        <label>Dominio del sito<input required name="origin" type="url" placeholder="https://www.iltuoristorante.it" defaultValue={v?.origin}/></label>
+        <label>Informazioni per i clienti<textarea name="info" rows={4} maxLength={1200} placeholder="Orari, indirizzo e indicazioni per gruppi ed eventi" defaultValue={v?.info}/></label>
+        <div className="actions"><button className="button" disabled={busy}>Salva locale</button>{v&&<button type="button" onClick={()=>setSettings(false)}>Annulla</button>}</div>
+      </form></section>}
+    {v&&!settings&&<><div className="row"><h1>{v.name}</h1>{!demo&&<button onClick={()=>setSettings(true)}>Impostazioni</button>}</div>
+      {report.ingress==="offline"&&<p role="status">Ultimo aggiornamento dal widget non riuscito. Qui vedi le richieste già archiviate. Premi Aggiorna per riprovare.</p>}
+      {report.ingress==="more"&&<p role="status">Sono arrivate altre richieste. Premi Aggiorna per completare la ricezione.</p>}
+      <div className="row"><h2>Richieste</h2><div className="actions"><select aria-label="Tipo di richieste" value={channel} onChange={e=>{setChannel(e.target.value);setOffset(0);}}>
+        <option value="live">Dal sito del locale</option><option value="test">Prove</option><option value="legacy">Storico v4</option>
+      </select><select aria-label="Periodo" value={days} onChange={e=>{setDays(e.target.value);setOffset(0);}}><option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option><option value="all">Dall’inizio</option></select><button onClick={load}>Aggiorna</button></div></div>
+      {channel==="legacy"&&<p>La versione precedente non registrava la provenienza di queste richieste.</p>}
+      {report.channel!==channel||report.period!==days||report.reference!==reference?<p role="status">Caricamento delle richieste…</p>:<><div className="metrics">{([["Ricevute",report?.stats?.total],["Da seguire",report?.stats?.open],["Confermate",report?.stats?.confirmed]]).map(([label,n])=><div key={label}><span>{label}</span><strong>{n}</strong></div>)}</div>
+      <Agenda demo={demo} key={channel} account={account} channel={channel} exportEnabled={v.calendar_export===1} revision={report}/>
+      <section className="panel"><h2>Elenco richieste</h2>
+        <form className="fields" onSubmit={e=>{e.preventDefault();setOffset(0);setReference(draft.trim().toLowerCase());}}>
+          <label>Riferimento del cliente<input type="search" value={draft} required maxLength={50}
+            pattern="[ ]*[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}[ ]*" title="Incolla il riferimento completo, inclusi i trattini."
+            aria-describedby="ref-help" onChange={e=>setDraft(e.target.value)}/></label>
+          <small id="ref-help">Cerca in tutte le date della vista selezionata. I contatori in alto seguono il periodo.</small>
+          <div className="actions"><button type="submit">Cerca riferimento</button>{reference&&<button type="button" onClick={()=>{setReference("");setDraft("");setOffset(0);}}>Torna all’elenco</button>}</div>
+        </form>
+        {!report?.rows?.length&&<p role="status">{reference?"Nessuna richiesta con questo riferimento nella vista selezionata.":"Non ci sono richieste in questo periodo."}</p>}
+        {report?.rows?.map(r=><details key={r.id} open={reference?true:undefined}><summary><strong>{r.contact}</strong><span>{r.guests} ospiti · {r.event_date} · {r.status}</span></summary><p>Riferimento richiesta <code>{r.id}</code></p><p>Ricevuta il {date(r.submitted)} · {r.email}</p>{r.submitted_origin&&<p>Provenienza: {r.submitted_origin}</p>}{r.notes&&<p>{r.notes}</p>}<label>Stato <select disabled={busy} value={r.status} onChange={e=>save("PATCH",{id:r.id,status:e.target.value,previous:r.status})}>{options.map(o=><option key={o}>{o}</option>)}</select></label></details>)}
+        {!reference&&(offset>0||(report?.stats?.total??0)>offset+30)&&<div className="actions"><button disabled={offset===0} onClick={()=>setOffset(offset-30)}>Precedenti</button><button disabled={(report?.stats?.total??0)<=offset+30} onClick={()=>setOffset(offset+30)}>Successive</button></div>}
+      </section><section className="panel"><h2>{reference?"Ultime 20 attività della richiesta":"Attività recenti"}</h2>{report?.history?.length?<ul>{report.history.map((a,i)=><li key={i}>{date(a.changed)} · {a.contact} · {a.status}</li>)}</ul>:<p>{reference?"Nessuna attività per questo riferimento nella vista selezionata.":"Qui compariranno le richieste ricevute e i cambi di stato."}</p>}</section></>}
+      <section className="panel"><h2>Servizi del locale</h2>
+        <div className="row"><strong id="calendar-export-name">Esportazione calendario</strong>
+          <button type="button" role="switch" aria-labelledby="calendar-export-name" aria-checked={v.calendar_export===1} disabled={busy}
+            onClick={()=>save("PATCH",{service:"calendar-export",enabled:v.calendar_export!==1})}>{v.calendar_export===1?"Attiva · disattiva":"Disattivata · attiva"}</button></div>
+        <p>Scarica una conferma dall’agenda come evento di giornata intera con data e numero di ospiti. La copia importata va aggiornata a mano se cambia la prenotazione.</p>
+        {v.calendar_export===1&&<a href="https://support.google.com/calendar/answer/37118?hl=it" target="_blank" rel="noopener noreferrer">Come importare il file in Google Calendar</a>}
+      </section>
+      {!demo&&<section className="panel"><h2>Installa l’assistente</h2><p>Incolla questo codice nel footer o nel campo per il codice personalizzato di <strong>{v.origin}</strong>, poi pubblica il sito. Per il collaudo, apri il sito con il link di prova, invia una richiesta fittizia e seleziona «Prove» nel pannello.</p><textarea aria-label="Codice da inserire nel sito" readOnly value={snippet} rows={3} onFocus={e=>e.currentTarget.select()}/><div className="actions"><button onClick={async()=>{try{await navigator.clipboard.writeText(snippet);setMsg("Codice copiato.");}catch{setMsg("Seleziona e copia il codice nel campo.");}}}>Copia codice</button><a href={"/prova.html?locale="+v.id} target="_blank" rel="noopener">Anteprima interna</a><a href={v.origin+"/?ospite_prova="+v.id} target="_blank" rel="noopener noreferrer">Prova sul sito del locale</a></div></section>}
+    </>}</div>;
+}
