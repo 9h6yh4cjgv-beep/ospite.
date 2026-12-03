@@ -17,7 +17,7 @@
     }
   ],
   "vars": {
-    // Indirizzo pubblico dell'ingresso (pulsante per i clienti). Vuoto = scambio spento.
+    // Vuoto (consigliato) = sito unico: pulsante e /api/widget stanno qui. Solo per il vecchio ingresso separato.
     "OSPITE_INGRESS_URL": "",
     // Indirizzo del sito dimostrativo Trattoria Ginepro.
     "OSPITE_DEMO_SITE_URL": ""

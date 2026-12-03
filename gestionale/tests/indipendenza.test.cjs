@@ -24,12 +24,12 @@ test('nessun riferimento a hosting, plugin, connettori o indirizzi di ChatGPT Si
  for(const f of files('.').filter(f=>testo.test(f)&&!f.endsWith('package-lock.json')&&!f.startsWith('tests')))
   for(const re of vietati)assert.ok(!re.test(fs.readFileSync(f,'utf8')),f+' contiene '+re);
 });
-test('l\'ingresso si configura da variabile e senza variabile lo scambio resta spento',async()=>{
+test('l\'ingresso separato si configura da variabile; senza variabile il sito è unico e lo scambio resta spento',async()=>{
  let chiamate=0;
  const venue={id:crypto.randomUUID(),name:'A',origin:'https://a.example',info:'',revision:1};
  const spento=load('lib/guest-inbox.ts',{'cloudflare:workers':{env:{DB:{},OSPITE_EXCHANGE_KEY:'k'}}},{fetch:async()=>{chiamate++;throw Error('non deve chiamare');}});
  assert.equal(spento.guestOrigin,'');
- assert.equal(await spento.syncInbox(venue),'offline');
+ assert.equal(await spento.syncInbox(venue),'direct');
  assert.equal(chiamate,0);
  const acceso=load('lib/guest-inbox.ts',{'cloudflare:workers':{env:{DB:{},OSPITE_EXCHANGE_KEY:'k',OSPITE_INGRESS_URL:' https://ingresso.example// '}}},{fetch:async(url)=>{chiamate++;assert.equal(url,'https://ingresso.example/api/exchange/'+venue.id);return Response.json({rows:[]});}});
  assert.equal(acceso.guestOrigin,'https://ingresso.example');

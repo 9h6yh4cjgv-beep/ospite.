@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-03 · sito unico: pulsante dei clienti e pannello nello stesso Worker
+- Tipo: sviluppo (con test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: in `gestionale/` la rotta `/api/widget/<id>` che il gestionale aveva già (riferimento, reinvii senza doppioni, 120 richieste all'ora per locale) diventa quella pubblica; `ospite.js` preso dall'ingresso v3 (spiega il link di prova). Il codice da incollare nel sito del locale ora punta al gestionale stesso; lo scambio con un ingresso separato resta solo se si imposta `OSPITE_INGRESS_URL`. Corretto anche un difetto che il sito unico avrebbe portato: il pannello avrebbe mostrato sempre "Ultimo aggiornamento dal widget non riuscito" (ora stato `direct`, nessun avviso). La richiesta entra nel database appena arriva, quindi la notifica email al gestore diventa possibile. Dettagli in `docs/gestionale.md` sezione 9b.
+- Evidenza: partenza `scripts/verifica.sh` → `7 passati, 0 falliti, 0 saltati`. Dopo → `7 passati, 0 falliti, 0 saltati`; test di `gestionale/` da 13 a 18 (5 nuovi in `tests/sito-unico.test.cjs`, nessuna chiamata esterna). Provato che i nuovi test falliscono rimettendo il vecchio comportamento. Sintassi TypeScript dei 3 file cambiati: 0 errori; `node --check public/ospite.js` ok. Non eseguiti: build e `wrangler dev` (`npm view` scade ancora dopo 20 s, pacchetti non installabili), controllo completo dei tipi del gestionale, prova ospitata.
+- Prossimo passo: login proprio del gestore (link via email) al posto dell'accesso con ChatGPT, con test a due gestori.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build).
+
 ## 2026-12-03 · cartella `gestionale/` senza le parti di ChatGPT Sites
 - Tipo: sviluppo (con test simulato)
 - Versione: branch `sviluppo`

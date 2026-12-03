@@ -3,7 +3,7 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import Agenda from "./agenda";
 type Venue={id:string;name:string;origin:string;info:string;calendar_export:number};
 type Lead={id:string;submitted_origin:string|null;submitted:string;event_date:string;guests:number;email:string;contact:string;notes:string;status:string};
-type Report={reference?:string;period?:string;guestOrigin?:string;ingress?:"ready"|"offline"|"more";channel?:string;venue:Venue|null;stats?:{total:number;open:number;confirmed:number};rows?:Lead[];history?:{changed:string;status:string;contact:string}[]};
+type Report={reference?:string;period?:string;guestOrigin?:string;ingress?:"direct"|"ready"|"offline"|"more";channel?:string;venue:Venue|null;stats?:{total:number;open:number;confirmed:number};rows?:Lead[];history?:{changed:string;status:string;contact:string}[]};
 const options=["Da valutare","In lavorazione","Confermata","Archiviata"];
 const date=(value:string)=>new Date(value).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 export default function Dashboard({account,demo=false}:{account:string;demo?:boolean}){

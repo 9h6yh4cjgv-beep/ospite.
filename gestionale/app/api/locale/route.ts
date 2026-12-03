@@ -1,7 +1,7 @@
 import {env} from "cloudflare:workers";
 import {getChatGPTUser} from "../../chatgpt-auth";
 import {ginepro, isDemoManager, demoRunner, prepareGinepro} from "../../../lib/ginepro";
-import {guestOrigin,syncInbox} from "../../../lib/guest-inbox";
+import {syncInbox,widgetOrigin} from "../../../lib/guest-inbox";
 import {agendaDay, calendarSetting, json, profile, readInput, statusChange} from "../../../lib/restaurant";
 
 export const dynamic="force-dynamic";
@@ -66,7 +66,7 @@ export async function GET(request:Request) {
       ? db.prepare(historyFields+" WHERE i.venue_id=? AND i.channel=? AND i.id=? ORDER BY a.id DESC LIMIT 20").bind(venue.id,channel,reference)
       : db.prepare(historyFields+" WHERE i.venue_id=? AND i.channel=? AND a.changed>=? ORDER BY a.id DESC LIMIT 20").bind(venue.id,channel,from)
   ]);
-  return json({venue,channel,period:days?.toString()??"all",reference:reference??"",guestOrigin,ingress,stats:stats.results[0],rows:rows.results,history:history.results});
+  return json({venue,channel,period:days?.toString()??"all",reference:reference??"",guestOrigin:widgetOrigin(request),ingress,stats:stats.results[0],rows:rows.results,history:history.results});
 }
 async function mutate(request:Request,changeStatus:boolean) {
   const access=await authorizedWorkspace(request);

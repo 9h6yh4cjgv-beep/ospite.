@@ -128,6 +128,20 @@ Conseguenza temporanea: senza il plugin di Sites, in sviluppo locale non c'è pi
 
 Test: i 9 test originali più 4 nuovi in `gestionale/tests/indipendenza.test.cjs` (nessun riferimento a Sites, ingresso e Ginepro da variabile, `wrangler.jsonc` senza segreti). Nei due test dello scambio è stata aggiunta solo la variabile `OSPITE_INGRESS_URL`. Sono in `scripts/verifica.sh`.
 
+## 9b. Sito unico (3 dicembre, giro successivo)
+
+Fatta la decisione B nella copia `gestionale/`: il pulsante per i clienti e il pannello stanno nello stesso Worker.
+
+- Il gestionale aveva già la sua rotta `/api/widget/<id>` (quella "diretta" di `prova.html`), con riferimento, reinvii senza doppioni e limite di 120 richieste all'ora per locale: ora è lei la rotta pubblica. Accetta solo l'origine registrata per il locale (o il gestionale stesso, per l'anteprima interna, che finisce in «Prove»).
+- `public/ospite.js` è ora quello dell'ingresso v3, che in più spiega al collaudatore che con il link di prova la richiesta finisce in «Prove».
+- Il codice da incollare nel sito del locale punta al gestionale stesso quando `OSPITE_INGRESS_URL` è vuota (predefinito). Lo scambio con un ingresso separato resta solo se qualcuno imposta quella variabile.
+- Con il sito unico il pannello riceve `ingress: "direct"` e non mostra più l'avviso "Ultimo aggiornamento dal widget non riuscito", che prima sarebbe comparso sempre.
+- Conseguenza: la richiesta è nel database nel momento in cui arriva, quindi la notifica email al gestore ora si può fare (punto del piano).
+
+Test: 5 nuovi in `gestionale/tests/sito-unico.test.cjs` (codice che punta a noi e pannello senza avvisi; richiesta subito nel pannello con lo stesso riferimento al reinvio e 429 se cambia il contenuto con la stessa ricevuta; nessun altro dominio o locale, nemmeno senza origine; link di prova e anteprima in «Prove»; `ospite.js` senza indirizzi fissi). Nessuna chiamata a siti esterni nei test. Provato che il primo test fallisce se si rimette il vecchio comportamento.
+
+Da sapere: la rotta del gestionale considera "di prova" anche le richieste che arrivano dal gestionale stesso, mentre l'ingresso considerava di prova quelle da `http:`. Nel sito unico i domini dei locali sono solo `https:`, quindi il caso `http:` non può più presentarsi.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).

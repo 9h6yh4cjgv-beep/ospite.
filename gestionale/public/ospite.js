@@ -47,7 +47,7 @@
     panel.addEventListener("keydown",e=>{if(e.key==="Escape")hide();});
     byId("info").onclick=()=>{form.hidden=true;msg.textContent=venue.info||"Per informazioni puoi lasciare una richiesta al locale.";};
     byId("event").onclick=()=>{
-      msg.textContent="Lascia i dettagli della tua richiesta. Il locale ti contatterà per la disponibilità.";
+      msg.textContent=testLink ? "Usa dati inventati. Ritroverai la richiesta nella vista Prove del gestionale." : "Lascia i dettagli della tua richiesta. Il locale ti contatterà per la disponibilità.";
       form.hidden=false;
       const today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
       form.elements.eventDate.min=today.toISOString().slice(0,10);
@@ -64,7 +64,7 @@
         const receipt=await receive({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...details,id:pending.id})});
         form.reset();form.hidden=true;pending=null;
         const reference=receipt.reference?" Riferimento: "+receipt.reference+".":"";
-        msg.textContent="Richiesta ricevuta."+reference+" Il locale ti risponderà via email per confermare i dettagli.";
+        msg.textContent=testLink ? "Richiesta di prova ricevuta."+reference+" Puoi cercarla nella vista Prove del gestionale." : "Richiesta ricevuta."+reference+" Il locale ti risponderà via email per confermare i dettagli.";
         byId("event").focus();
       } catch(error){msg.textContent=error.message==="Failed to fetch"?"Invio non verificato. Riprova con gli stessi dati.":error.message;}
       finally{button.disabled=false;}
