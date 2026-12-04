@@ -38,3 +38,10 @@ export const activity = sqliteTable("activity", {
   previous: text("previous"),
   managerId: text("manager_id")
 }, table => [index("activity_inquiry").on(table.inquiry)]);
+
+// Contatori della chat AI (migrazione 0007): "locale:<id>:<AAAA-MM>" e "ip:<impronta>:<AAAA-MM-GGTHH>".
+export const chatContatori = sqliteTable("chat_contatori", {
+  chiave: text("chiave").primaryKey(),
+  conteggio: integer("conteggio").notNull(),
+  scade: text("scade").notNull()
+}, table => [index("chat_contatori_scade").on(table.scade)]);

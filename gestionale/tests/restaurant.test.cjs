@@ -38,7 +38,10 @@ const fixture=importTS("lib/ginepro.ts",name=>name==="cloudflare:workers"?{env:d
 // Invio email non configurato in questi test: l'avviso al gestore non parte (vedi tests/email.test.cjs).
 const email=importTS('lib/email.ts',require);
 const notifiche=importTS('lib/notifiche.ts',n=>n==='./email'?email:require(n));
-const deps=name=>name.endsWith('lib/notifiche')?notifiche:name.endsWith("lib/ginepro")?fixture:name.endsWith("guest-inbox")?{guestOrigin:"https://widget.example",widgetOrigin:()=>"https://widget.example",syncInbox:async()=>"offline"}:name==='cloudflare:workers'?{env:{DB:db}}:name.endsWith('/sessione')?{getUser:async()=>actor}:model;
+// Salvataggio comune a modulo e chat (lib/richieste.ts) e chat AI (lib/chat.ts, spenta senza chiave).
+const richieste=importTS('lib/richieste.ts',require);
+const chat=importTS('lib/chat.ts',x=>x==='./richieste'?richieste:x==='./restaurant'?model:require(x));
+const deps=name=>name.endsWith('lib/richieste')?richieste:name.endsWith('lib/chat')?chat:name.endsWith('lib/notifiche')?notifiche:name.endsWith("lib/ginepro")?fixture:name.endsWith("guest-inbox")?{guestOrigin:"https://widget.example",widgetOrigin:()=>"https://widget.example",syncInbox:async()=>"offline"}:name==='cloudflare:workers'?{env:{DB:db}}:name.endsWith('/sessione')?{getUser:async()=>actor}:model;
 const manager=importTS('app/api/locale/route.ts',deps);
 const widget=importTS('app/api/widget/[key]/route.ts',deps);
 const base='https://ospite.example';
@@ -59,7 +62,7 @@ test('two owners, anonymous venue widget, repeat delivery, metrics and activity'
   const path='/api/widget/'+a.id,ctx={params:Promise.resolve({key:a.id})};
   actor=null;
   const cfg=await widget.GET(req(path,'GET',null,a.origin),ctx);
-  assert.deepEqual(await cfg.json(),{name:'A',info:'Orari 18–22'});
+  assert.deepEqual(await cfg.json(),{name:'A',info:'Orari 18–22',chat:false});
   assert.equal(cfg.headers.get('access-control-allow-origin'),a.origin);
   assert.equal((await widget.OPTIONS(req(path,'OPTIONS',null,a.origin),ctx)).status,204);
   assert.equal((await widget.GET(req(path,'GET',null,b.origin),ctx)).status,403);

@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-04 · chat AI nel pulsante del sito
+- Tipo: sviluppo (con test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: il pulsante sul sito del locale ha un terzo pulsante «Scrivi all'assistente» (solo se la chat è accesa). L'assistente, portato dal ramo Claude, risponde con le informazioni scritte dal gestore e, dopo riepilogo e sì del cliente, crea la richiesta nel gestionale con lo stesso salvataggio del modulo (nuovo `lib/richieste.ts`): stesso riferimento, nessun doppione se l'AI reinvia, un solo avviso email al gestore. Il cliente legge che risponde un assistente automatico. Tetti contro i costi: 1000 messaggi al mese per locale (modificabile) e 30 all'ora per indirizzo, salvato solo come impronta; oltre, il cliente viene mandato al modulo. Conversazioni non salvate sul server; nel registro solo codici. Si accende solo con il segreto `OSPITE_AI_CHIAVE`: senza, tutto come prima. Scelte: niente orari, menu e disponibilità (il v11 non li ha), l'ora va nelle note; interruttore unico per ora, quello per locale arriva con i prezzi. Dettagli in `docs/gestionale.md` sezione 9g, guida al passo 5c di `docs/messa-online.md`.
+- Evidenza: partenza `scripts/verifica.sh` → `7 passati, 0 falliti, 0 saltati`. Dopo → `7 passati, 0 falliti, 0 saltati`; test di `gestionale/` da 47 a 56 (9 nuovi in `tests/chat.test.cjs`, AI ed email finte; i test del modulo passano invariati sul salvataggio comune). Provato che i nuovi test falliscono con 7 guasti messi apposta (riferimento non aggiunto, avviso ai reinvii, nessun controllo d'origine, nessun tetto, errore completo nel registro, ricevuta senza conversazione, IP in chiaro). `tsc --strict` su `lib/chat.ts`, `lib/richieste.ts`, le rotte chat e widget e `worker/index.ts`, con zod vero e definizioni minime per D1 e Cloudflare: 0 errori. `node --check public/ospite.js` ok. Prova del pulsante in Chromium a 390 px con server e AI finti (test simulato): due turni, errore con messaggio rimesso nel campo, stessa conversazione, nessuno scorrimento orizzontale. `npm run controllo:online` → solo l'errore atteso del segnaposto del database. `npm view` ancora fermo dopo 20 s. Non eseguiti: chiamata vera all'AI (manca la chiave), qualità delle risposte, build, `wrangler dev`, prova ospitata.
+- Prossimo passo: gestionale comodo sul telefono a 390 px, con screenshot Playwright di ogni schermata.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build). Per provare la chat vera servirà poi una chiave di Anthropic con limite di spesa, ma non blocca i prossimi punti.
+
 ## 2026-12-04 · invio email: link di accesso e avviso di nuova richiesta
 - Tipo: sviluppo (con test simulato)
 - Versione: branch `sviluppo`

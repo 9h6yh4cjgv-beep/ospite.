@@ -2,6 +2,8 @@ import {env} from "cloudflare:workers";
 import * as cloudflare from "cloudflare:workers";
 import {booking,json,readInput} from "../../../../lib/restaurant";
 import {avvisaGestore} from "../../../../lib/notifiche";
+import {salvaRichiesta} from "../../../../lib/richieste";
+import {chatAttiva} from "../../../../lib/chat";
 
 export const dynamic="force-dynamic";
 type Context={params:Promise<{key:string}>};
@@ -24,33 +26,16 @@ async function handle(request:Request,ctx:Context) {
   if(origin!==venue.origin && origin!==self)return json({error:"Dominio non configurato."},403);
   const cors={"Access-Control-Allow-Origin":origin,"Vary":"Origin","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"content-type"};
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
-  if(request.method==="GET")return json({name:venue.name,info:venue.info},200,cors);
+  if(request.method==="GET")return json({name:venue.name,info:venue.info,chat:chatAttiva(env)},200,cors);
   const parsed=booking.safeParse(await readInput(request));
   if(!parsed.success)return json({error:"Controlla data, ospiti e recapito."},400,cors);
   const v=parsed.data;
-  const now=new Date().toISOString();
   const isTest = origin === self || new URL(request.url).searchParams.get("test") === "1";
   const channel = isTest ? "test" : "live";
-  // Legacy direct submissions used the browser receipt as their record ID.
-  const receiptMatch="venue_id=? AND (direct_receipt=? OR (direct_receipt IS NULL AND id=?))";
-  const [saved, ,lookup]=await db.batch<{id:string}>([
-    db.prepare(`INSERT INTO inquiries(id,venue_id,direct_receipt,submitted,event_date,guests,contact,email,notes,status,channel,submitted_origin)
-      SELECT CASE WHEN EXISTS(SELECT 1 FROM inquiries WHERE id=?) THEN ? ELSE ? END,
-      ?,?,?,?,?,?,?,?,'Da valutare',?,?
-      WHERE NOT EXISTS(SELECT 1 FROM inquiries WHERE ${receiptMatch})
-      AND (SELECT count(*) FROM inquiries WHERE venue_id=? AND submitted>?)<120`)
-      .bind(v.id,crypto.randomUUID(),v.id,venue.id,v.id,now,v.eventDate,v.guests,v.contact,v.email,v.notes,channel,origin,
-        venue.id,v.id,v.id,venue.id,new Date(Date.now()-3600000).toISOString()),
-    db.prepare("INSERT INTO activity(inquiry,changed,status) SELECT id,submitted,status FROM inquiries WHERE venue_id=? AND direct_receipt=? AND changes()=1")
-      .bind(venue.id,v.id),
-    db.prepare(`SELECT id FROM inquiries WHERE ${receiptMatch} AND email=? AND event_date=? AND guests=? AND contact=? AND notes=?
-      AND (channel='legacy' OR (channel=? AND submitted_origin=?))`)
-      .bind(venue.id,v.id,v.id,v.email,v.eventDate,v.guests,v.contact,v.notes,channel,origin)
-  ]);
-  const reference=lookup.results[0]?.id;
+  const {riferimento:reference,nuova}=await salvaRichiesta(env.DB!,venue.id,v,channel,origin);
   if(!reference)return json({error:"Invio non disponibile ora. Riprova più tardi."},429,cors);
-  if(saved.meta.changes)await dopoLaRisposta(avvisaGestore(db,env,{venueId:venue.id,locale:venue.name,riferimento:reference,data:v.eventDate,ospiti:v.guests,prova:isTest},self));
-  return json({received:true,reference},saved.meta.changes?201:200,cors);
+  if(nuova)await dopoLaRisposta(avvisaGestore(db,env,{venueId:venue.id,locale:venue.name,riferimento:reference,data:v.eventDate,ospiti:v.guests,prova:isTest},self));
+  return json({received:true,reference},nuova?201:200,cors);
 }
 export const GET=handle;
 export const OPTIONS=handle;

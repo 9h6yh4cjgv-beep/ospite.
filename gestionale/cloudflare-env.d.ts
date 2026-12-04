@@ -10,5 +10,8 @@ declare namespace Cloudflare {
     OSPITE_EMAIL_FORNITORE?: string;
     OSPITE_EMAIL_MITTENTE?: string;
     OSPITE_EMAIL_CHIAVE?: string;
+    OSPITE_AI_CHIAVE?: string;
+    OSPITE_AI_MODELLO?: string;
+    OSPITE_AI_TETTO_MESE?: string;
   }
 }

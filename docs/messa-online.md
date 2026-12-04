@@ -57,6 +57,16 @@ Il gestionale manda due email: il link per entrare nel pannello e l'avviso «Nuo
    ```
 Se il fornitore rifiuta un invio, il gestore vede «invio non riuscito» su `/accesso`; la richiesta del cliente invece viene salvata comunque. Nel registro del Worker compaiono solo fornitore ed esito (es. `[email] invio non riuscito: brevo, risposta 401`), mai indirizzi o link.
 
+### 5c. 👤 Chat con l'assistente AI (facoltativa)
+Senza questo passo il pulsante sul sito del locale offre solo «Informazioni» e il modulo «Gruppi ed eventi». Con la chiave compare anche «Scrivi all'assistente»: l'AI risponde con le informazioni scritte dal gestore e, quando il cliente conferma, crea la richiesta nel gestionale (stesso riferimento e stesso avviso del modulo).
+1. 👤 Creare un account sulla console di Anthropic e una chiave API. Comporta una spesa a consumo: 👤 impostare un limite di spesa mensile nella console prima di accendere la chat.
+2. La chiave come segreto (mai in `wrangler.jsonc`):
+   ```
+   npx wrangler secret put OSPITE_AI_CHIAVE
+   ```
+3. Facoltativo, in `vars`: `OSPITE_AI_MODELLO` (vuoto = `claude-haiku-5-5`) e `OSPITE_AI_TETTO_MESE` (vuoto = 1000 messaggi al mese per locale; oltre il tetto il cliente viene mandato al modulo). C'è anche un limite fisso di 30 messaggi all'ora per indirizzo.
+Nel registro compaiono solo i codici d'errore (es. `[chat] risposta non riuscita: ai-529`), mai i messaggi dei clienti. Le conversazioni non vengono salvate sul server.
+
 ### 6. Controllo prima della pubblicazione
 ```
 npm run controllo:online
@@ -99,9 +109,10 @@ Quando ci sarà il dominio (vedi Fase 5 del piano), 👤 portarlo su Cloudflare 
 | Pulizia notturna di sessioni e link scaduti | `gestionale/worker/index.ts`, `purgeExpired` in `gestionale/lib/accesso.ts` | test simulato su SQLite costruito dalle migrazioni |
 | Controllo prima della pubblicazione | `gestionale/strumenti/controllo-messa-online.mjs` (`npm run controllo:online`, parte da solo prima di `npm run deploy`) | test simulato con 11 configurazioni sbagliate |
 | Invio email (link di accesso, avviso di nuova richiesta) con Brevo o Resend | `gestionale/lib/email.ts`, `gestionale/lib/notifiche.ts` | test simulato con fornitore finto (`tests/email.test.cjs`): nessuna email vera inviata |
+| Chat AI nel pulsante (risposte e creazione delle richieste), tetti di messaggi | `gestionale/lib/chat.ts`, `gestionale/app/api/chat/[key]/route.ts`, `gestionale/public/ospite.js` | test simulato con AI finta (`tests/chat.test.cjs`) e prova del pulsante in Chromium con risposte finte; nessuna chiamata vera all'AI |
 | Nomi delle variabili | `gestionale/.env.example` | controllo automatico: tutti i nomi usati dal codice, tutti vuoti |
 
-**Non eseguiti:** account del fornitore email e invio vero, `npm ci`, build, `wrangler dev`, deploy, migrazioni su D1 vero, attività programmata su Cloudflare. Tutto questo si prova la prima volta al passo 7.
+**Non eseguiti:** account del fornitore email e invio vero, chiamata vera all'AI, `npm ci`, build, `wrangler dev`, deploy, migrazioni su D1 vero, attività programmata su Cloudflare. Tutto questo si prova la prima volta al passo 7.
 
 ## Nota tecnica per chi aggiunge migrazioni
 

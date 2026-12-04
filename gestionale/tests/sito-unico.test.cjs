@@ -45,7 +45,10 @@ const ginepro=importTS('lib/ginepro.ts',n=>n==='cloudflare:workers'?workers:requ
 // Invio email (lib/email.ts): qui non è configurato, quindi non parte nulla.
 const email=importTS('lib/email.ts',require);
 const notifiche=importTS('lib/notifiche.ts',n=>n==='./email'?email:require(n));
-const deps=n=>n==='cloudflare:workers'?workers:n.endsWith('lib/email')?email:n.endsWith('lib/notifiche')?notifiche:n.endsWith('guest-inbox')?inbox:n.endsWith('lib/ginepro')?ginepro:n.endsWith('/sessione')?{getUser:async()=>actor}:n.endsWith('lib/restaurant')?model:require(n);
+// Salvataggio comune a modulo e chat (lib/richieste.ts) e chat AI (lib/chat.ts, spenta senza chiave).
+const richieste=importTS('lib/richieste.ts',require);
+const chat=importTS('lib/chat.ts',x=>x==='./richieste'?richieste:x==='./restaurant'?model:require(x));
+const deps=n=>n.endsWith('lib/richieste')?richieste:n.endsWith('lib/chat')?chat:n==='cloudflare:workers'?workers:n.endsWith('lib/email')?email:n.endsWith('lib/notifiche')?notifiche:n.endsWith('guest-inbox')?inbox:n.endsWith('lib/ginepro')?ginepro:n.endsWith('/sessione')?{getUser:async()=>actor}:n.endsWith('lib/restaurant')?model:require(n);
 const manager=importTS('app/api/locale/route.ts',deps);
 const widget=importTS('app/api/widget/[key]/route.ts',deps);
 

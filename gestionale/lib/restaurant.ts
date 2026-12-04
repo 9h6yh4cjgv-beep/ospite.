@@ -23,7 +23,7 @@ export const booking = z.object({
   guests:z.number().int().min(1).max(10000),
   notes:z.string().trim().max(1200)
 });
-export async function readInput(request:Request) {
+export async function readInput(request:Request,limite=12000) {
   if (!request.headers.get("content-type")?.startsWith("application/json")) return null;
   const reader = request.body?.getReader();
   if (!reader) return null;
@@ -32,7 +32,7 @@ export async function readInput(request:Request) {
     while (true) {
       const {done,value}=await reader.read(); if(done) break;
       size+=value.byteLength;
-      if(size>12000){await reader.cancel();return null;}
+      if(size>limite){await reader.cancel();return null;}
       chunks.push(value);
     }
     const bytes=new Uint8Array(size); let pos=0;

@@ -26,7 +26,8 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 - [F] Account del fornitore email (Brevo consigliato, o Resend), dominio mittente verificato e chiave API (`docs/messa-online.md`, passo 5b). Serve un dominio: si lega alla Fase 5.
 - [x] (4 dicembre: stato di partenza e gestore in cronologia, cronologia in ogni scheda, 7 test nuovi, 40 in `gestionale/`; vedi `docs/gestionale.md` sezione 9e) Stati con cronologia "Da valutare → In lavorazione → Confermata / Archiviata": verificare cosa ha già il v11, completare, test.
 - [x] (4 dicembre: Brevo o Resend, 7 test nuovi con fornitore finto, 47 in `gestionale/`; nessuna email vera inviata, vedi `docs/gestionale.md` sezione 9f) Notifica email al gestore per ogni nuova richiesta e invio del link di accesso (oggi solo nel terminale su localhost) con lo stesso servizio (fornitore configurabile, chiave solo in `.env.example` come nome vuoto), test simulato dell'invio.
-- [ ] Chat AI del ramo Claude collegata all'ingresso v11 (riferimento e reinvii sono già fatti nel ramo Claude).
+- [x] (4 dicembre: «Scrivi all'assistente» nel pulsante, stesso salvataggio del modulo, tetti di costo, 9 test nuovi con AI finta, 56 in `gestionale/`; AI vera non provata, vedi `docs/gestionale.md` sezione 9g) Chat AI del ramo Claude collegata all'ingresso v11 (riferimento e reinvii sono già fatti nel ramo Claude).
+- [F] Chiave API di Anthropic con limite di spesa mensile (`docs/messa-online.md`, passo 5c): serve per provare la chat vera. Non blocca gli altri punti.
 - [ ] Telefono: gestionale comodo a 390 px; controllo con screenshot Playwright di ogni schermata.
 - [ ] Revisione sicurezza: isolamento tra locali, limiti di frequenza, validazione degli input, intestazioni HTTP, nessun dato personale nei log. Test per ogni correzione.
 - [ ] Testi italiani e accessibilità (contrasto, etichette, tastiera) rivisti su tutte le schermate.

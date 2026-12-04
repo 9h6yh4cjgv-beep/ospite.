@@ -50,7 +50,10 @@ const sessione=importTS('app/sessione.ts',n=>n==='cloudflare:workers'?workers:n=
 // Invio email (lib/email.ts): qui non è configurato, quindi non parte nulla.
 const email=importTS('lib/email.ts',require);
 const notifiche=importTS('lib/notifiche.ts',n=>n==='./email'?email:require(n));
-const deps=n=>n==='cloudflare:workers'?workers:n.endsWith('lib/email')?email:n.endsWith('lib/notifiche')?notifiche:n.endsWith('lib/accesso')?accesso:n.endsWith('/sessione')?sessione:n.endsWith('guest-inbox')?inbox:n.endsWith('lib/ginepro')?ginepro:n.endsWith('lib/restaurant')?model:require(n);
+// Salvataggio comune a modulo e chat (lib/richieste.ts) e chat AI (lib/chat.ts, spenta senza chiave).
+const richieste=importTS('lib/richieste.ts',require);
+const chat=importTS('lib/chat.ts',x=>x==='./richieste'?richieste:x==='./restaurant'?model:require(x));
+const deps=n=>n.endsWith('lib/richieste')?richieste:n.endsWith('lib/chat')?chat:n==='cloudflare:workers'?workers:n.endsWith('lib/email')?email:n.endsWith('lib/notifiche')?notifiche:n.endsWith('lib/accesso')?accesso:n.endsWith('/sessione')?sessione:n.endsWith('guest-inbox')?inbox:n.endsWith('lib/ginepro')?ginepro:n.endsWith('lib/restaurant')?model:require(n);
 const chiedi=importTS('app/api/accesso/route.ts',deps);
 const entra=importTS('app/api/accesso/entra/route.ts',deps);
 const esci=importTS('app/api/accesso/esci/route.ts',deps);

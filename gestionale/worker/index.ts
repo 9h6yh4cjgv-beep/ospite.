@@ -1,8 +1,9 @@
 import handler from "vinext/server/fetch-handler";
 import {purgeExpired} from "../lib/accesso";
+import {pulisciContatori} from "../lib/chat";
 
 // Punto d'ingresso del Worker: il gestore di vinext per pagine e rotte (senza i connettori
-// di ChatGPT Sites) e la pulizia notturna di sessioni e link scaduti
+// di ChatGPT Sites) e la pulizia notturna di sessioni, link e contatori della chat scaduti
 // (orario in `triggers.crons` di wrangler.jsonc).
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
@@ -12,7 +13,8 @@ const worker = {
     if (!env.DB) return;
     const removed = await purgeExpired(env.DB);
     // Solo conteggi nel registro, mai email o token.
-    console.info(`[pulizia] link tolti: ${removed.links}, sessioni tolte: ${removed.sessions}`);
+    const contatori = await pulisciContatori(env.DB);
+    console.info(`[pulizia] link tolti: ${removed.links}, sessioni tolte: ${removed.sessions}, contatori chat tolti: ${contatori}`);
   },
 };
 

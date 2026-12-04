@@ -50,7 +50,10 @@ const sessione=importTS('app/sessione.ts',n=>n==='cloudflare:workers'?workers:n=
 // Invio email (lib/email.ts): qui non è configurato, quindi non parte nulla.
 const email=importTS('lib/email.ts',require);
 const notifiche=importTS('lib/notifiche.ts',n=>n==='./email'?email:require(n));
-const deps=n=>n==='cloudflare:workers'?workers:n.endsWith('lib/email')?email:n.endsWith('lib/notifiche')?notifiche:n.endsWith('lib/accesso')?accesso:n.endsWith('/sessione')?sessione:n.endsWith('guest-inbox')?inbox:n.endsWith('lib/ginepro')?ginepro:n.endsWith('lib/restaurant')?model:require(n);
+// Salvataggio comune a modulo e chat (lib/richieste.ts) e chat AI (lib/chat.ts, spenta senza chiave).
+const richieste=importTS('lib/richieste.ts',require);
+const chat=importTS('lib/chat.ts',x=>x==='./richieste'?richieste:x==='./restaurant'?model:require(x));
+const deps=n=>n.endsWith('lib/richieste')?richieste:n.endsWith('lib/chat')?chat:n==='cloudflare:workers'?workers:n.endsWith('lib/email')?email:n.endsWith('lib/notifiche')?notifiche:n.endsWith('lib/accesso')?accesso:n.endsWith('/sessione')?sessione:n.endsWith('guest-inbox')?inbox:n.endsWith('lib/ginepro')?ginepro:n.endsWith('lib/restaurant')?model:require(n);
 const chiedi=importTS('app/api/accesso/route.ts',deps);
 const entra=importTS('app/api/accesso/entra/route.ts',deps);
 const esci=importTS('app/api/accesso/esci/route.ts',deps);
@@ -188,8 +191,8 @@ test('la cronologia segue la pagina: solo le richieste mostrate, al massimo 30',
 test('la migrazione 0006 lascia valide le righe già presenti',()=>{
   const vecchio=new DatabaseSync(':memory:');
   const files=readdirSync('drizzle').filter(x=>x.endsWith('.sql')).sort();
-  assert.equal(files.at(-1),'0006_cronologia_stati.sql');
-  for(const f of files.slice(0,-1))vecchio.exec(readFileSync('drizzle/'+f,'utf8'));
+  assert.ok(files.includes('0006_cronologia_stati.sql'));
+  for(const f of files.filter(x=>x<'0006'))vecchio.exec(readFileSync('drizzle/'+f,'utf8'));
   vecchio.exec("INSERT INTO venues(id,owner,name,origin,info) VALUES('v','o','L','https://l.example','')");
   vecchio.exec("INSERT INTO inquiries(id,venue_id,submitted,event_date,guests,contact,email,notes,status) VALUES('i','v','2026-11-01T10:00:00Z','2026-12-01',2,'X','x@example.invalid','','Confermata')");
   vecchio.exec("INSERT INTO activity(inquiry,changed,status) VALUES('i','2026-11-01T10:00:00Z','Da valutare'),('i','2026-11-02T10:00:00Z','Confermata')");

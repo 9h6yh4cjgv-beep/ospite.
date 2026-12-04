@@ -9,7 +9,7 @@ import {fileURLToPath} from "node:url";
 
 const SEGNAPOSTO_DB = "00000000-0000-4000-8000-000000000000";
 // Nomi che vanno solo in `wrangler secret put`, mai in `vars` di wrangler.jsonc.
-export const SEGRETI = ["OSPITE_EXCHANGE_KEY", "OSPITE_DEMO_OWNER_EMAIL", "OSPITE_DEMO_RUN", "OSPITE_EMAIL_CHIAVE"];
+export const SEGRETI = ["OSPITE_EXCHANGE_KEY", "OSPITE_DEMO_OWNER_EMAIL", "OSPITE_DEMO_RUN", "OSPITE_EMAIL_CHIAVE", "OSPITE_AI_CHIAVE"];
 const FORNITORI_EMAIL = ["resend", "brevo"];
 // Nomi che in produzione devono restare vuoti o assenti.
 const SOLO_SVILUPPO = ["OSPITE_ACCESSO_LINK_IN_CONSOLE"];
@@ -114,6 +114,11 @@ export function controlla(cartella, oggi = new Date().toISOString().slice(0, 10)
   else if (!FORNITORI_EMAIL.includes(fornitore)) errore(`OSPITE_EMAIL_FORNITORE deve essere ${FORNITORI_EMAIL.join(" oppure ")}`);
   else if (!mittenteOk) errore('OSPITE_EMAIL_MITTENTE non valido: scrivi "Ospite <avvisi@tuo-dominio>" o solo l\'indirizzo');
   else ok(`invio email con ${fornitore} da ${mittente} (ricorda \`npx wrangler secret put OSPITE_EMAIL_CHIAVE\`)`);
+
+  // Chat AI (lib/chat.ts): accesa solo con il segreto OSPITE_AI_CHIAVE, che da qui non si vede.
+  const tetto = String(vars.OSPITE_AI_TETTO_MESE ?? "").trim();
+  if (tetto && !(Number.isInteger(Number(tetto)) && Number(tetto) > 0)) errore("OSPITE_AI_TETTO_MESE deve essere un numero intero maggiore di zero (o vuoto per 1000)");
+  else ok(`chat AI: tetto di ${tetto || "1000"} messaggi al mese per locale (si accende con \`npx wrangler secret put OSPITE_AI_CHIAVE\`)`);
 
   return esiti;
 }

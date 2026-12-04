@@ -89,6 +89,9 @@ function importTS(file,resolve,extra={}){
  return exports;
 }
 const accesso=importTS('lib/accesso.ts',require);
+const model=importTS('lib/restaurant.ts',require);
+const richieste=importTS('lib/richieste.ts',require);
+const chat=importTS('lib/chat.ts',x=>x==='./richieste'?richieste:x==='./restaurant'?model:require(x));
 const conta=t=>sqlite.prepare('SELECT COUNT(*) AS n FROM '+t).get().n;
 
 test('la pulizia toglie sessioni scadute e link vecchi, e lascia quelli che servono al limite orario',async()=>{
@@ -114,7 +117,7 @@ test('la pulizia toglie sessioni scadute e link vecchi, e lascia quelli che serv
 test('il Worker espone la pulizia programmata, registra solo conteggi e senza database non fa nulla',async()=>{
  const registro=[];
  const fetchHandler={fetch:()=>new Response('pagina')};
- const worker=importTS('worker/index.ts',n=>n==='vinext/server/fetch-handler'?{__esModule:true,default:fetchHandler}:n==='../lib/accesso'?accesso:require(n),{console:{info:m=>registro.push(m)},Response}).default;
+ const worker=importTS('worker/index.ts',n=>n==='vinext/server/fetch-handler'?{__esModule:true,default:fetchHandler}:n==='../lib/accesso'?accesso:n==='../lib/chat'?chat:require(n),{console:{info:m=>registro.push(m)},Response}).default;
  assert.equal(await (await worker.fetch(new Request('https://x.example/'),{},{})).text(),'pagina');
  await worker.scheduled({},{},{});
  assert.equal(registro.length,0);
@@ -126,8 +129,13 @@ test('il Worker espone la pulizia programmata, registra solo conteggi e senza da
  link.run('l-vecchio-2020','gestore@example.invalid','/gestione','r','2020-01-01T00:00:00Z','2020-01-01T00:15:00Z');
  link.run('l-appena-chiesto','gestore@example.invalid','/gestione','r',new Date(adesso-600_000).toISOString(),new Date(adesso+300_000).toISOString());
  sqlite.prepare('INSERT INTO sessions(token_hash,manager_id,created,expires) VALUES(?,?,?,?)').run('s-appena-scaduta','m1','2020-01-01T00:00:00Z','2020-01-31T00:00:00Z');
+ // Contatori della chat AI: quello dell'ora passata va via, quello del mese in corso resta.
+ const contatore=sqlite.prepare('INSERT INTO chat_contatori(chiave,conteggio,scade) VALUES(?,?,?)');
+ contatore.run('ip:vecchio:2020-01-01T10',3,'2020-01-01T11:00:00.000Z');
+ contatore.run('locale:v:mese-in-corso',7,new Date(adesso+86400_000).toISOString());
  await worker.scheduled({},{DB:db},{});
- assert.deepEqual(registro,['[pulizia] link tolti: 1, sessioni tolte: 1']);
+ assert.deepEqual(registro,['[pulizia] link tolti: 1, sessioni tolte: 1, contatori chat tolti: 1']);
+ assert.equal(conta('chat_contatori'),1);
  assert.equal(conta('login_links'),1);
  assert.ok(!/@|[0-9a-f]{32}/.test(registro.join(' ')),'nel registro niente email né token');
  const conf=fs.readFileSync('wrangler.jsonc','utf8');
