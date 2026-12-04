@@ -231,6 +231,18 @@ Scelte:
 
 Test: 9 nuovi in `tests/chat.test.cjs` con AI finta e fornitore email finto: chat spenta senza chiave; conversazione completa (chiave, modello, informazioni del locale, strumento, richiesta salvata, riferimento aggiunto dal server, un avviso senza dati del cliente, richiesta nel pannello, registro pulito); reinvio con stesso riferimento e un solo avviso; dati non validi con i campi da correggere; origini rifiutate, Prove e isolamento tra locali; messaggi non validi rifiutati prima dell'AI; tetti per IP e per locale; AI giù o lenta. Provato che falliscono togliendo il riferimento aggiunto, il controllo dei reinvii sull'avviso, il controllo d'origine, i tetti, la conversazione nella ricevuta, l'impronta dell'IP e scrivendo l'errore completo nel registro. I test esistenti del modulo passano invariati sul nuovo `lib/richieste.ts`. Prova del pulsante in Chromium (Playwright, 390 px, server e AI finti): due turni, errore con messaggio rimesso nel campo, stessa conversazione, nessuno scorrimento orizzontale.
 
+## 9h. Gestionale sul telefono a 390 px (4 dicembre)
+
+Nuovo controllo `gestionale/strumenti/telefono/schermate.mjs` (anche in `scripts/verifica.sh`): mostra in Chromium le pagine vere di `app/` a 390 × 844 con sessione, ambiente e API finti e dati fittizi, e per 16 schermate (ingresso, accesso con errore e link inviato, conferma, primo accesso, pannello, richiesta aperta, impostazioni, ricerca per riferimento, Prove vuote, errore di caricamento, Ginepro e area riservata) controlla: nessuno scorrimento orizzontale né elementi fuori schermo, comandi alti almeno 44 px (i link dentro una frase sono esclusi, come prevede WCAG 2.5.8), testo dei campi almeno 16 px (sotto, Safari su iPhone ingrandisce la pagina), nessun errore in console. Con una cartella come argomento salva gli screenshot: quelli di oggi sono in `docs/telefono/`.
+
+Prima delle correzioni: 0 schermate su 16 a posto. Nessuno scorrimento orizzontale, ma comandi troppo piccoli per il dito: logo 38 px, menu 42 px, link «Esplora la demo», «Anteprima interna», «Prova sul sito del locale», «Come importare…» e «Apri il tuo locale» tra 20 e 25 px. Inoltre, guardando le immagini: nel pannello il logo toccava il bordo alto quando l'intestazione va a capo, l'elenco delle richieste arrivava solo dopo tutta l'agenda e la data dell'evento era scritta 2026-12-04.
+
+Correzioni: pulsanti e menu alti almeno 44 px, logo e link isolati con la stessa altezza, margine sopra e sotto l'intestazione. Scelte: l'elenco delle richieste viene prima dell'agenda (su tutti gli schermi, perché è la cosa che il gestore apre più spesso); la data dell'evento è scritta «ven 4 dic», con l'anno solo se non è quello in corso; l'area dimostrativa riservata ha l'intestazione con il logo come le altre pagine. Dopo: 16 schermate su 16 a posto.
+
+Provato che il controllo se ne accorge: togliendo le correzioni tornano 0 su 16; togliendo l'a capo nei paragrafi del pannello segnala «scorrimento orizzontale: larga 446 px su 390».
+
+Limiti: è un test simulato in Chromium, non Safari né un telefono vero; il campo «Mese» mostra il mese in inglese perché Chromium senza interfaccia non usa la lingua italiana per quel controllo (su iPhone in italiano va visto dal vivo). La sessione, il database e le API sono finti, quindi non prova il caricamento vero.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).

@@ -9,3 +9,9 @@
 .month-grid small{display:inline-block;background:#e0ead2;color:#20392f;border-radius:1rem;padding:0 .3rem;font-weight:700}
 .booking-list{padding:0;list-style:none}.booking-list li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;border-top:1px solid #d2d6c9;overflow-wrap:anywhere}
 @media(max-width:27rem){.month-grid{gap:.15rem}.month-grid>button{flex-direction:column;gap:0}.month-grid small{line-height:1.1}}
+
+/* Telefono: ogni comando alto almeno 44 px, la misura consigliata per il dito (strumenti/telefono/schermate.mjs). */
+button,select{min-height:2.75rem}
+header{padding:.5rem 0}
+.brand,header a,.actions a,a.link{display:inline-flex;align-items:center;min-height:2.75rem}
+@media(max-width:35rem){header .identity{gap:.6rem}.desk>.row>h2{margin-bottom:0}}

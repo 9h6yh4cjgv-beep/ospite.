@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-04 · gestionale comodo sul telefono a 390 px
+- Tipo: sviluppo (con test simulato in Chromium)
+- Versione: branch `sviluppo`
+- Risultato osservato: nuovo controllo `gestionale/strumenti/telefono/schermate.mjs`, ora anche in `scripts/verifica.sh`: mostra le pagine vere del gestionale a 390 px con sessione e API finte e controlla 16 schermate (scorrimento orizzontale, comandi alti almeno 44 px, testo dei campi almeno 16 px, errori in console). Prima: 0 su 16, nessuno scorrimento orizzontale ma logo, menu e link isolati troppo piccoli per il dito; nelle immagini anche il logo attaccato al bordo, l'elenco delle richieste sotto tutta l'agenda e date come 2026-12-04. Corretti: comandi a 44 px, margine nell'intestazione, elenco prima dell'agenda, data «ven 4 dic», intestazione anche nell'area riservata. Dopo: 16 su 16. Screenshot in `docs/telefono/`. Dettagli in `docs/gestionale.md` sezione 9h.
+- Evidenza: partenza `scripts/verifica.sh` → `7 passati, 0 falliti, 0 saltati`. Dopo → `8 passati, 0 falliti, 0 saltati` (nuovo controllo «schermate gestionale a 390 px»; i 56 test di `gestionale/` passano invariati). Provato che il controllo fallisce togliendo le correzioni (0 su 16) e togliendo l'a capo nei paragrafi («larga 446 px su 390»). Il pacchetto per il browser è compilato con esbuild dalle pagine vere (controllo di sintassi dei .tsx cambiati); controllo completo dei tipi non eseguito (mancano le definizioni di React). Non eseguiti: Safari e telefono vero, build, prova ospitata.
+- Prossimo passo: revisione sicurezza (isolamento tra locali, limiti di frequenza, validazione, intestazioni HTTP, dati personali nei log).
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build).
+
 ## 2026-12-04 · chat AI nel pulsante del sito
 - Tipo: sviluppo (con test simulato)
 - Versione: branch `sviluppo`
