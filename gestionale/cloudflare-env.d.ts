@@ -7,5 +7,8 @@ declare namespace Cloudflare {
     OSPITE_DEMO_RUN?: string;
     OSPITE_EXCHANGE_KEY?: string;
     OSPITE_ACCESSO_LINK_IN_CONSOLE?: string;
+    OSPITE_EMAIL_FORNITORE?: string;
+    OSPITE_EMAIL_MITTENTE?: string;
+    OSPITE_EMAIL_CHIAVE?: string;
   }
 }

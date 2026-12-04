@@ -195,9 +195,27 @@ Test: 7 nuovi in `tests/cronologia.test.cjs`, con rotte vere, accesso vero con l
 
 Da sapere: come per la 0005, i file `drizzle/meta/*` non sono aggiornati (serve `drizzle-kit`, non eseguibile qui).
 
+## 9f. Invio email: link di accesso e avviso di nuova richiesta (4 dicembre)
+
+Prima il link di accesso si leggeva solo nel terminale su localhost, quindi online nessun gestore poteva entrare, e il gestore non sapeva dell'arrivo di una richiesta finché non apriva il pannello.
+
+Cosa ho aggiunto:
+- **`lib/email.ts`:** invio con fornitore configurabile, scelto con `OSPITE_EMAIL_FORNITORE` (`brevo` o `resend`), mittente in `OSPITE_EMAIL_MITTENTE`, chiave segreta in `OSPITE_EMAIL_CHIAVE` (solo `wrangler secret put`; nomi vuoti in `.env.example`). Si usano le API HTTPS dei fornitori perché un Worker non apre connessioni SMTP. Ogni invio ha un tempo massimo di 8 secondi; l'oggetto è sempre su una riga (niente a-capo che altererebbero le intestazioni); nell'HTML i testi sono protetti (`<`, `&`, virgolette). Nel registro solo fornitore ed esito, mai indirizzi, chiave o link.
+- **Link di accesso (`app/api/accesso/route.ts`):** con l'email configurata il link parte verso l'indirizzo scritto nel modulo, anche fuori da localhost; se il fornitore rifiuta, il gestore vede «invio non riuscito». Senza email resta il comportamento di prima (terminale solo su localhost).
+- **Avviso di nuova richiesta (`lib/notifiche.ts`, chiamato da `app/api/widget/[key]/route.ts`):** parte solo per richieste nuove (un reinvio dello stesso modulo non manda un secondo avviso), solo se il locale ha un gestore con account (la demo Ginepro no). Le richieste del link di prova e dell'anteprima arrivano con «Prova ·» nell'oggetto. Sul Worker l'invio parte dopo la risposta al cliente (`waitUntil`), così il cliente non aspetta il fornitore; un errore di invio non tocca mai la richiesta, che è già salvata.
+- **Controllo prima del deploy:** `OSPITE_EMAIL_CHIAVE` tra i segreti vietati in `vars`; errore se il fornitore non è `brevo`/`resend` o il mittente non è un indirizzo; avviso se l'email non è configurata; con l'email configurata ricorda di impostare la chiave.
+
+Scelte:
+- **Nell'avviso niente nome, email, telefono o note del cliente**, solo data, persone, riferimento e il pulsante «Apri il pannello». L'email passa per un fornitore esterno e resta nelle caselle (anche su telefoni condivisi); il gestore legge i dettagli nel pannello, dove serve l'accesso. Costa un tocco in più al gestore, ma riduce i dati personali in giro. Si può rivedere con i primi locali.
+- **Brevo consigliato** nella guida perché è un'azienda europea (meno passaggi per la privacy); Resend resta possibile. Limiti dei piani gratuiti non verificati in questo giro: vanno controllati sui siti prima della scelta.
+- Il limite di 120 richieste all'ora per locale vale anche per gli avvisi; il limite di 5 link all'ora per email e 20 per IP vale per i link.
+
+Test: 7 nuovi in `tests/email.test.cjs` con fornitore finto (nessuna email vera): formato di Resend e Brevo, nessun invio senza configurazione completa, oggetto con a-capo ripulito, rifiuto e rete giù senza indirizzi o chiave nel registro, link di accesso spedito fuori da localhost e poi usato davvero una sola volta, un solo avviso anche col reinvio e senza dati del cliente, prove segnate, demo senza gestore, nome del locale con `<` e `&` protetto, fornitore giù senza effetti sul cliente, `waitUntil`, controllo prima del deploy. Provato che falliscono con avviso ai reinvii, nome o note del cliente nell'avviso, oggetto non ripulito, prova non segnata, HTML non protetto, indirizzo nel registro e link di accesso non spedito.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).
+- Invio email vero: non eseguito (serve un account del fornitore e un dominio verificato); provato solo con un fornitore finto. Aspetto delle email nei programmi di posta non controllato. `waitUntil` di `cloudflare:workers` da confermare al primo deploy.
 - Cronologia nel browser vero (aspetto della scheda, telefono): non eseguita; provata solo con test simulati sulle rotte.
 - Funzionamento dal vivo su ChatGPT Sites: non riverificato in questo giro.
 - Accesso con link via email nel browser vero (pagine, cookie, reindirizzamenti di vinext): non eseguito; provato solo con test simulati sulle rotte. Il controllo completo dei tipi delle pagine con React e Next non è stato eseguito (pacchetti non installabili); `lib/accesso.ts` passa `tsc --strict` da solo.

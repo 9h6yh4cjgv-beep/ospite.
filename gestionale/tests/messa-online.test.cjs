@@ -36,12 +36,12 @@ test('così com\'è nel repository l\'unico errore è il database_id segnaposto,
  assert.equal(pkg.scripts.predeploy,'node strumenti/controllo-messa-online.mjs','npm deve lanciare il controllo prima di `npm run deploy`');
 });
 
-test('con un id D1 vero il controllo passa e avvisa che l\'email non è ancora collegata',async()=>{
+test('con un id D1 vero il controllo passa e avvisa che l\'email non è ancora configurata',async()=>{
  const {controlla}=await carica();
  const dir=copia(conIdVero);
  const esiti=controlla(dir,'2026-12-03');
  assert.deepEqual(errori(esiti),[]);
- assert.ok(esiti.some(([s,m])=>s==='AVVISO'&&/invio email non ancora collegato/.test(m)));
+ assert.ok(esiti.some(([s,m])=>s==='AVVISO'&&/invio email non configurato/.test(m)));
  assert.ok(esiti.some(([s,m])=>s==='OK'&&/pulizia programmata: 17 3 \* \* \*/.test(m)));
  const out=execFileSync(process.execPath,[strumento,'--cartella',dir,'--oggi','2026-12-03'],{encoding:'utf8'});
  assert.match(out,/PRONTO: 0 errori/);
@@ -118,9 +118,17 @@ test('il Worker espone la pulizia programmata, registra solo conteggi e senza da
  assert.equal(await (await worker.fetch(new Request('https://x.example/'),{},{})).text(),'pagina');
  await worker.scheduled({},{},{});
  assert.equal(registro.length,0);
+ // Il Worker usa l'orologio vero: i link del test precedente (date fisse) diventano vecchi col passare
+ // dei giorni, quindi si parte da una tabella vuota e da righe costruite rispetto ad adesso.
+ sqlite.exec('DELETE FROM login_links');
+ const adesso=Date.now();
+ const link=sqlite.prepare('INSERT INTO login_links(token_hash,email,return_to,requester,created,expires) VALUES(?,?,?,?,?,?)');
+ link.run('l-vecchio-2020','gestore@example.invalid','/gestione','r','2020-01-01T00:00:00Z','2020-01-01T00:15:00Z');
+ link.run('l-appena-chiesto','gestore@example.invalid','/gestione','r',new Date(adesso-600_000).toISOString(),new Date(adesso+300_000).toISOString());
  sqlite.prepare('INSERT INTO sessions(token_hash,manager_id,created,expires) VALUES(?,?,?,?)').run('s-appena-scaduta','m1','2020-01-01T00:00:00Z','2020-01-31T00:00:00Z');
  await worker.scheduled({},{DB:db},{});
- assert.deepEqual(registro,['[pulizia] link tolti: 0, sessioni tolte: 1']);
+ assert.deepEqual(registro,['[pulizia] link tolti: 1, sessioni tolte: 1']);
+ assert.equal(conta('login_links'),1);
  assert.ok(!/@|[0-9a-f]{32}/.test(registro.join(' ')),'nel registro niente email né token');
  const conf=fs.readFileSync('wrangler.jsonc','utf8');
  assert.match(conf,/"triggers": \{ "crons": \["17 3 \* \* \*"\] \}/);

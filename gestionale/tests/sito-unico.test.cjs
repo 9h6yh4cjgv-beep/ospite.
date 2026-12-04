@@ -42,7 +42,10 @@ const model=importTS('lib/restaurant.ts',require);
 const workers={env};
 const inbox=importTS('lib/guest-inbox.ts',n=>n==='cloudflare:workers'?workers:require(n));
 const ginepro=importTS('lib/ginepro.ts',n=>n==='cloudflare:workers'?workers:require(n));
-const deps=n=>n==='cloudflare:workers'?workers:n.endsWith('guest-inbox')?inbox:n.endsWith('lib/ginepro')?ginepro:n.endsWith('/sessione')?{getUser:async()=>actor}:n.endsWith('lib/restaurant')?model:require(n);
+// Invio email (lib/email.ts): qui non è configurato, quindi non parte nulla.
+const email=importTS('lib/email.ts',require);
+const notifiche=importTS('lib/notifiche.ts',n=>n==='./email'?email:require(n));
+const deps=n=>n==='cloudflare:workers'?workers:n.endsWith('lib/email')?email:n.endsWith('lib/notifiche')?notifiche:n.endsWith('guest-inbox')?inbox:n.endsWith('lib/ginepro')?ginepro:n.endsWith('/sessione')?{getUser:async()=>actor}:n.endsWith('lib/restaurant')?model:require(n);
 const manager=importTS('app/api/locale/route.ts',deps);
 const widget=importTS('app/api/widget/[key]/route.ts',deps);
 

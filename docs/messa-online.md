@@ -4,7 +4,7 @@ Guida passo passo per mettere il gestionale (`gestionale/`) su un **account Clou
 
 ## Prima di cominciare: cosa serve e quando farlo
 
-- **Quando:** il sito si può mettere online già adesso per provare le parti pubbliche (pulsante della chat per i clienti, `/demo.html`, `/prova.html`). Il **pannello del gestore** online funziona solo dopo il punto "notifica email" del piano, perché il link di accesso oggi non viene spedito (in locale si legge nel terminale). Il controllo del passo 6 lo ricorda con un avviso.
+- **Quando:** il sito si può mettere online già adesso per provare le parti pubbliche (pulsante della chat per i clienti, `/demo.html`, `/prova.html`). Il **pannello del gestore** online funziona solo con l'invio email configurato (passo 5b): il link di accesso arriva per email, e con lo stesso servizio parte l'avviso al gestore per ogni nuova richiesta. Senza email il controllo del passo 6 lo ricorda con un avviso. Il codice dell'invio è pronto dal 4 dicembre (provato solo con un fornitore finto).
 - **Costi:** il piano gratuito di Cloudflare comprende Workers, il database D1 e le attività programmate, con limiti giornalieri che per un pilota con pochi locali dovrebbero bastare. Prima di attivare, 👤 controllare i limiti aggiornati su cloudflare.com/plans/developer-platform. Nessuna carta di credito serve per il piano gratuito; se Cloudflare la chiede, fermarsi e decidere.
 - **Sul computer:** Node.js 22.13 o più recente e Git. Tutti i comandi si lanciano nella cartella `gestionale/`.
 
@@ -35,7 +35,7 @@ Il comando stampa un `database_id` (forma `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`
 ```
 npx wrangler d1 migrations apply DB --remote
 ```
-Applica le 6 migrazioni di `drizzle/` (dalla `0000` alla `0005`, quella dell'accesso dei gestori). Va rifatto solo quando arriva una migrazione nuova.
+Applica le 7 migrazioni di `drizzle/` (dalla `0000` alla `0006`, quella della cronologia degli stati). Va rifatto solo quando arriva una migrazione nuova.
 
 ### 5. Variabili
 - In `wrangler.jsonc`, sezione `vars`: `OSPITE_DEMO_SITE_URL` = indirizzo del sito dimostrativo di Trattoria Ginepro quando sarà online (vuoto per ora: il pulsante di Ginepro resta chiuso). `OSPITE_INGRESS_URL` resta **vuoto** (sito unico).
@@ -45,11 +45,23 @@ Applica le 6 migrazioni di `drizzle/` (dalla `0000` alla `0005`, quella dell'acc
   ```
   `OSPITE_EXCHANGE_KEY` serve solo con il vecchio ingresso separato: non impostarlo. `OSPITE_DEMO_RUN` serve solo per le prove automatiche su Ginepro: lo prepara l'agente quando servirà. `OSPITE_ACCESSO_LINK_IN_CONSOLE` **mai** in produzione (e comunque online viene ignorato).
 
+### 5b. 👤 Invio email (link di accesso e avvisi di nuova richiesta)
+Il gestionale manda due email: il link per entrare nel pannello e l'avviso «Nuova richiesta» al gestore del locale (con data, persone, riferimento e il pulsante per aprire il pannello; **senza** nome, recapiti e note del cliente, che restano nel pannello). Funziona con due fornitori, a scelta: **Brevo** (azienda europea, consigliato per la privacy) oppure **Resend**. Entrambi hanno un piano gratuito; 👤 controllare i limiti aggiornati sui loro siti prima di scegliere, e fermarsi se chiedono una carta.
+1. 👤 Creare l'account presso il fornitore scelto con l'email di Melis Lab/Ospite.
+2. 👤 Verificare un dominio mittente (servono il dominio e l'accesso ai suoi DNS: il fornitore indica i record da aggiungere). Senza dominio verificato le email finiscono nello spam o vengono rifiutate.
+3. 👤 Creare una chiave API con il solo permesso di inviare email.
+4. In `wrangler.jsonc`, sezione `vars`: `OSPITE_EMAIL_FORNITORE` = `brevo` oppure `resend`; `OSPITE_EMAIL_MITTENTE` = ad esempio `Ospite <avvisi@dominio-verificato>`.
+5. La chiave come segreto (mai in `wrangler.jsonc`):
+   ```
+   npx wrangler secret put OSPITE_EMAIL_CHIAVE
+   ```
+Se il fornitore rifiuta un invio, il gestore vede «invio non riuscito» su `/accesso`; la richiesta del cliente invece viene salvata comunque. Nel registro del Worker compaiono solo fornitore ed esito (es. `[email] invio non riuscito: brevo, risposta 401`), mai indirizzi o link.
+
 ### 6. Controllo prima della pubblicazione
 ```
 npm run controllo:online
 ```
-Legge solo file locali e non chiama Cloudflare. Deve finire con `PRONTO: 0 errori`. Gli avvisi (Ginepro chiuso, email non collegata) non bloccano. Lo stesso controllo parte da solo prima di `npm run deploy` e lo ferma se c'è un errore, per esempio se il `database_id` è ancora il segnaposto o se un segreto è finito in `wrangler.jsonc`.
+Legge solo file locali e non chiama Cloudflare. Deve finire con `PRONTO: 0 errori`. Gli avvisi (Ginepro chiuso, email non configurata) non bloccano; un fornitore email scritto male o un mittente non valido invece sì. La chiave dell'email non si vede da qui (sta tra i segreti di Cloudflare): il controllo ricorda di impostarla. Lo stesso controllo parte da solo prima di `npm run deploy` e lo ferma se c'è un errore, per esempio se il `database_id` è ancora il segnaposto o se un segreto è finito in `wrangler.jsonc`.
 
 ### 7. Build e pubblicazione
 ```
@@ -61,9 +73,10 @@ Alla fine wrangler stampa l'indirizzo, del tipo `https://ospite-gestionale.<nome
 ### 8. Prime verifiche (5 minuti)
 1. `https://…workers.dev/` si apre.
 2. `/ospite.js` risponde con codice JavaScript.
-3. `/demo.html` e `/prova.html` si aprono. La chat di prova vera (`/prova.html?locale=…`, con il riferimento `OSP-…` alla fine) si prova solo dopo che un gestore è entrato e ha creato il suo locale, quindi dopo il collegamento dell'email.
-4. `/accesso` mostra il modulo con l'email. Finché l'email non è collegata, dopo l'invio compare l'errore di invio: è previsto.
-5. In dash.cloudflare.com → Workers & Pages → `ospite-gestionale` → Settings → Triggers: compare l'attività programmata (Cron) `17 3 * * *`.
+3. `/demo.html` e `/prova.html` si aprono. La chat di prova vera (`/prova.html?locale=…`, con il riferimento `OSP-…` alla fine) si prova solo dopo che un gestore è entrato e ha creato il suo locale, quindi dopo la configurazione dell'email (passo 5b).
+4. `/accesso` mostra il modulo con l'email. Con l'email configurata, scrivere un indirizzo di prova nostro: deve arrivare «Il tuo link per entrare in Ospite» entro un minuto (guardare anche nello spam). Senza email configurata compare l'errore di invio: è previsto.
+5. Entrati nel pannello e creato un locale di prova, mandare una richiesta dal link di prova: all'indirizzo del gestore deve arrivare «Prova · Nuova richiesta: …» con lo stesso riferimento che vede il cliente.
+6. In dash.cloudflare.com → Workers & Pages → `ospite-gestionale` → Settings → Triggers: compare l'attività programmata (Cron) `17 3 * * *`.
 
 Scrivere l'esito in `docs/STATO.md` come **prova ospitata** (o chiedere all'agente di farlo dicendogli cosa si è visto).
 
@@ -85,9 +98,10 @@ Quando ci sarà il dominio (vedi Fase 5 del piano), 👤 portarlo su Cloudflare 
 | Configurazione del Worker, database, attività notturna, nessun segreto | `gestionale/wrangler.jsonc` | test simulato (`tests/messa-online.test.cjs`, `tests/indipendenza.test.cjs`) |
 | Pulizia notturna di sessioni e link scaduti | `gestionale/worker/index.ts`, `purgeExpired` in `gestionale/lib/accesso.ts` | test simulato su SQLite costruito dalle migrazioni |
 | Controllo prima della pubblicazione | `gestionale/strumenti/controllo-messa-online.mjs` (`npm run controllo:online`, parte da solo prima di `npm run deploy`) | test simulato con 11 configurazioni sbagliate |
+| Invio email (link di accesso, avviso di nuova richiesta) con Brevo o Resend | `gestionale/lib/email.ts`, `gestionale/lib/notifiche.ts` | test simulato con fornitore finto (`tests/email.test.cjs`): nessuna email vera inviata |
 | Nomi delle variabili | `gestionale/.env.example` | controllo automatico: tutti i nomi usati dal codice, tutti vuoti |
 
-**Non eseguiti:** `npm ci`, build, `wrangler dev`, deploy, migrazioni su D1 vero, attività programmata su Cloudflare. Tutto questo si prova la prima volta al passo 7.
+**Non eseguiti:** account del fornitore email e invio vero, `npm ci`, build, `wrangler dev`, deploy, migrazioni su D1 vero, attività programmata su Cloudflare. Tutto questo si prova la prima volta al passo 7.
 
 ## Nota tecnica per chi aggiunge migrazioni
 

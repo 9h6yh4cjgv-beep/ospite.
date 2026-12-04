@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-04 · invio email: link di accesso e avviso di nuova richiesta
+- Tipo: sviluppo (con test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: in `gestionale/` il link di accesso ora parte per email (anche online, non più solo nel terminale su localhost) e il gestore riceve «Nuova richiesta: venerdì 12 giugno 2099, 12 persone · Nome locale» con riferimento e pulsante per il pannello. Fornitore a scelta tra Brevo (consigliato, europeo) e Resend, con tre variabili; la chiave solo come segreto di Cloudflare. Un solo avviso anche se il cliente reinvia il modulo; «Prova ·» per le richieste di prova; nessun avviso per la demo senza gestore; il cliente non aspetta l'invio e un fornitore giù non tocca la richiesta. Scelta: nell'avviso niente nome, recapiti o note del cliente (restano nel pannello) per non spargere dati personali nelle caselle. Il controllo prima del deploy riconosce fornitore e mittente sbagliati e la chiave scritta in chiaro. Guida aggiornata (`docs/messa-online.md`, passo 5b). Corretto anche un test che falliva da oggi perché dipendeva dalla data (pulizia notturna, `tests/messa-online.test.cjs`). Dettagli in `docs/gestionale.md` sezione 9f.
+- Evidenza: partenza `scripts/verifica.sh` → `6 passati, 1 falliti, 0 saltati` (test della pulizia: i link del test precedente, con data fissa al 3 dicembre, diventavano vecchi rispetto all'orologio vero; ora il test parte da tabella vuota e date relative ad adesso). Dopo → `7 passati, 0 falliti, 0 saltati`; test di `gestionale/` da 40 a 47 (7 nuovi in `tests/email.test.cjs`, fornitore finto, nessuna email vera). Provato che i nuovi test falliscono con: avviso anche ai reinvii, nome o note del cliente nell'avviso, oggetto con a-capo non ripulito, prova non segnata, HTML non protetto, indirizzo nel registro, link di accesso non spedito. `tsc --strict` su `lib/email.ts` e `lib/notifiche.ts`: 0 errori; sintassi TypeScript delle due rotte cambiate: 0 errori; `npm run controllo:online` → solo l'errore atteso del segnaposto del database più l'avviso «email non configurata». Non eseguiti: invio vero (manca l'account del fornitore), aspetto delle email nei programmi di posta, build, `wrangler dev`, prova nel browser, prova ospitata.
+- Prossimo passo: chat AI del ramo Claude collegata al pulsante del gestionale (riferimento e reinvii già presenti).
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build né prova nel browser). Dopo serviranno l'account del fornitore email e un dominio, ma non bloccano i prossimi punti.
+
 ## 2026-12-04 · stati con cronologia completa
 - Tipo: sviluppo (con test simulato)
 - Versione: branch `sviluppo`

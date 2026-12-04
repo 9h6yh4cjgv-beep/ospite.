@@ -9,7 +9,8 @@ import {fileURLToPath} from "node:url";
 
 const SEGNAPOSTO_DB = "00000000-0000-4000-8000-000000000000";
 // Nomi che vanno solo in `wrangler secret put`, mai in `vars` di wrangler.jsonc.
-export const SEGRETI = ["OSPITE_EXCHANGE_KEY", "OSPITE_DEMO_OWNER_EMAIL", "OSPITE_DEMO_RUN"];
+export const SEGRETI = ["OSPITE_EXCHANGE_KEY", "OSPITE_DEMO_OWNER_EMAIL", "OSPITE_DEMO_RUN", "OSPITE_EMAIL_CHIAVE"];
+const FORNITORI_EMAIL = ["resend", "brevo"];
 // Nomi che in produzione devono restare vuoti o assenti.
 const SOLO_SVILUPPO = ["OSPITE_ACCESSO_LINK_IN_CONSOLE"];
 
@@ -104,8 +105,15 @@ export function controlla(cartella, oggi = new Date().toISOString().slice(0, 10)
   if (servono.length) errore(`.gitignore non esclude: ${servono.join(", ")}`);
   else ok(".gitignore esclude .env, .dev.vars e lo stato locale di wrangler");
 
-  // L'accesso del gestore online funziona solo quando l'invio email è collegato (punto "notifica email" del piano).
-  if (!/OSPITE_EMAIL_/.test(tipi)) avviso("invio email non ancora collegato: online il gestore non riceve il link di accesso (si possono provare solo le parti pubbliche)");
+  // L'accesso del gestore online funziona solo con l'invio email (lib/email.ts). La chiave non si vede da qui:
+  // sta tra i segreti di Cloudflare, quindi si ricorda soltanto.
+  const fornitore = String(vars.OSPITE_EMAIL_FORNITORE ?? "").trim().toLowerCase();
+  const mittente = String(vars.OSPITE_EMAIL_MITTENTE ?? "").trim();
+  const mittenteOk = /^([^<>\r\n]*<)?[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+>?$/.test(mittente) && (mittente.includes("<") === mittente.endsWith(">"));
+  if (!fornitore && !mittente) avviso("invio email non configurato (OSPITE_EMAIL_FORNITORE e OSPITE_EMAIL_MITTENTE vuoti): online il gestore non riceve il link di accesso né gli avvisi (guida, passo 5b)");
+  else if (!FORNITORI_EMAIL.includes(fornitore)) errore(`OSPITE_EMAIL_FORNITORE deve essere ${FORNITORI_EMAIL.join(" oppure ")}`);
+  else if (!mittenteOk) errore('OSPITE_EMAIL_MITTENTE non valido: scrivi "Ospite <avvisi@tuo-dominio>" o solo l\'indirizzo');
+  else ok(`invio email con ${fornitore} da ${mittente} (ricorda \`npx wrangler secret put OSPITE_EMAIL_CHIAVE\`)`);
 
   return esiti;
 }

@@ -1,5 +1,5 @@
 // Configurazione del Worker del gestionale sul nostro account Cloudflare.
-// Nessun segreto qui: OSPITE_EXCHANGE_KEY, OSPITE_DEMO_OWNER_EMAIL e OSPITE_DEMO_RUN
+// Nessun segreto qui: OSPITE_EXCHANGE_KEY, OSPITE_DEMO_OWNER_EMAIL, OSPITE_DEMO_RUN e OSPITE_EMAIL_CHIAVE
 // si impostano con `wrangler secret put <NOME>` (in locale: file .env, vedi .env.example).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -22,6 +22,10 @@
     // Vuoto (consigliato) = sito unico: pulsante e /api/widget stanno qui. Solo per il vecchio ingresso separato.
     "OSPITE_INGRESS_URL": "",
     // Indirizzo del sito dimostrativo Trattoria Ginepro.
-    "OSPITE_DEMO_SITE_URL": ""
+    "OSPITE_DEMO_SITE_URL": "",
+    // Invio email: "resend" oppure "brevo" (la chiave con `wrangler secret put OSPITE_EMAIL_CHIAVE`).
+    "OSPITE_EMAIL_FORNITORE": "",
+    // Mittente su un dominio verificato presso il fornitore, es. "Ospite <avvisi@esempio.it>".
+    "OSPITE_EMAIL_MITTENTE": ""
   }
 }

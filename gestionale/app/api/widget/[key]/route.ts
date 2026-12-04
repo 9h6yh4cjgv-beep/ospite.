@@ -1,9 +1,18 @@
 import {env} from "cloudflare:workers";
+import * as cloudflare from "cloudflare:workers";
 import {booking,json,readInput} from "../../../../lib/restaurant";
+import {avvisaGestore} from "../../../../lib/notifiche";
 
 export const dynamic="force-dynamic";
 type Context={params:Promise<{key:string}>};
 type Venue={id:string,name:string,origin:string,info:string};
+// L'avviso al gestore parte dopo la risposta al cliente (waitUntil del Worker), così il cliente non aspetta il fornitore email.
+// Dove waitUntil non c'è (test, vecchi runtime) si aspetta l'invio, che comunque non fa mai fallire la richiesta.
+function dopoLaRisposta(lavoro:Promise<unknown>):Promise<unknown> {
+  const waitUntil=(cloudflare as {waitUntil?:(p:Promise<unknown>)=>void}).waitUntil;
+  if(typeof waitUntil==="function"){waitUntil(lavoro);return Promise.resolve();}
+  return lavoro;
+}
 async function handle(request:Request,ctx:Context) {
   const {key}=await ctx.params;
   if(!/^[0-9a-f-]{36}$/i.test(key))return json({error:"Widget non trovato."},404);
@@ -40,6 +49,7 @@ async function handle(request:Request,ctx:Context) {
   ]);
   const reference=lookup.results[0]?.id;
   if(!reference)return json({error:"Invio non disponibile ora. Riprova più tardi."},429,cors);
+  if(saved.meta.changes)await dopoLaRisposta(avvisaGestore(db,env,{venueId:venue.id,locale:venue.name,riferimento:reference,data:v.eventDate,ospiti:v.guests,prova:isTest},self));
   return json({received:true,reference},saved.meta.changes?201:200,cors);
 }
 export const GET=handle;
