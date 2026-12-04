@@ -33,5 +33,8 @@ export const activity = sqliteTable("activity", {
   id: integer("id").primaryKey({autoIncrement:true}),
   inquiry: text("inquiry").notNull().references(()=>inquiries.id),
   changed: text("changed").notNull(),
-  status: text("status").notNull()
+  status: text("status").notNull(),
+  // Stato di partenza e gestore che ha fatto il cambio; NULL per l'arrivo della richiesta (migrazione 0006).
+  previous: text("previous"),
+  managerId: text("manager_id")
 }, table => [index("activity_inquiry").on(table.inquiry)]);

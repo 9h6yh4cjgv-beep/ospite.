@@ -46,7 +46,7 @@ Gestionale (D1, migrazioni `drizzle/0000`–`0004`):
 
 - `venues`: un locale per account (`owner` è unico) con nome, dominio, informazioni, numero di revisione, servizio calendario acceso o spento.
 - `inquiries`: le richieste. Campi: data di arrivo, data dell'evento (solo il giorno, **non l'ora**), ospiti, nome, email, note, stato, tipo (`live`, `test`, `legacy`), dominio di provenienza, ricevuta del browser.
-- `activity`: cronologia dei cambi di stato (quando e quale stato; **non registra chi** l'ha cambiato).
+- `activity`: cronologia dei cambi di stato (quando, da quale stato a quale; dal 4 dicembre anche quale gestore, vedi sezione 9e).
 
 Ingresso: `venues` (copia di nome, dominio e informazioni, aggiornata dal gestionale) e `inbox` (richieste in attesa di ritiro).
 
@@ -170,7 +170,7 @@ Test: 9 nuovi in `gestionale/tests/accesso.test.cjs`, che usano le rotte vere co
 Da sapere:
 - I file `drizzle/meta/*` (usati solo da `drizzle-kit generate`) non sono aggiornati per la migrazione 0005, perché `drizzle-kit` non si può eseguire qui. Prima di generare la prossima migrazione con `drizzle-kit`, rigenerare l'istantanea; `wrangler d1 migrations apply` invece legge solo i file `.sql` e funziona già.
 - Gli account creati con ChatGPT nel vecchio database non si spostano: contiene solo dati fittizi.
-- La cronologia non dice ancora chi ha fatto il cambio di stato; ora che ogni gestore ha un id nostro si può aggiungere.
+- ~~La cronologia non dice ancora chi ha fatto il cambio di stato~~: fatto il 4 dicembre (sezione 9e).
 
 ## 9d. Messa online su Cloudflare (3 dicembre, giro successivo)
 
@@ -180,9 +180,25 @@ Da sapere:
 
 Test: 6 nuovi in `tests/messa-online.test.cjs` (repository attuale = solo l'errore del segnaposto e deploy bloccato; con un id finto passa; 11 configurazioni sbagliate, ognuna trovata da sola; commenti JSONC; pulizia su SQLite dalle migrazioni con il limite orario ancora valido; Worker con `scheduled` e registro senza email né token). Provato che falliscono togliendo `scheduled`, `predeploy` o il cron, o rompendo la pulizia.
 
+## 9e. Stati con cronologia completa (4 dicembre)
+
+Cosa c'era già nel v11: i quattro stati (Da valutare, In lavorazione, Confermata, Archiviata), il cambio protetto da modifiche contemporanee (se lo stato è cambiato nel frattempo: «La richiesta è cambiata. Aggiorna il pannello.») e una tabella `activity` con data e nuovo stato. Mancavano lo stato di partenza, chi aveva fatto il cambio e una cronologia visibile nella scheda della richiesta.
+
+Cosa ho aggiunto:
+- **Migrazione `drizzle/0006_cronologia_stati.sql`:** due colonne in `activity`, `previous` (stato di partenza) e `manager_id` (id del gestore, non l'email). Vuote per l'arrivo di una richiesta e per le righe scritte prima. Nessun vincolo verso `managers`, così la cronologia resta leggibile anche se un gestore viene tolto.
+- **Rotta `app/api/locale/route.ts`:** ogni cambio salva stato di partenza e gestore. La risposta ha `timeline`, la cronologia di ogni richiesta della pagina mostrata (le stesse 30 righe, dalla più vecchia; massimo 300 voci), e `history` («Attività recenti») con gli stessi campi. Il gestore è `te` se è chi guarda, l'email se è un altro gestore dello stesso locale, «un altro gestore» se non esiste più.
+- **Pannello `app/gestione/dashboard.tsx`:** nella scheda di ogni richiesta c'è «Cronologia», per esempio «3 dic, 10:00 · Ricevuta · Da valutare», «3 dic, 11:20 · Da valutare → In lavorazione · da te». Le «Attività recenti» usano la stessa forma.
+
+Scelta: **i passaggi restano liberi** (da qualunque stato a qualunque altro, anche riaprire un'archiviata). Il percorso tipico è Da valutare → In lavorazione → Confermata o Archiviata, ma un ristoratore che sbaglia a toccare deve poter tornare indietro subito; vietare passaggi creerebbe richieste bloccate. Ora ogni ripensamento resta scritto in cronologia, che era il motivo per cui servivano regole.
+
+Test: 7 nuovi in `tests/cronologia.test.cjs`, con rotte vere, accesso vero con link e SQLite dalle migrazioni: passaggi con stato di partenza e gestore (e nel database solo l'id), stessa cronologia cercando per riferimento, cambio su stato vecchio o uguale rifiutato senza righe in più, riapertura di un'archiviata, isolamento tra due locali anche col riferimento, email di un altro gestore e gestore tolto, cronologia limitata alla pagina (31 richieste, due pagine, una vecchia ritrovata col riferimento), migrazione 0006 su dati vecchi. Provato che falliscono se il cambio non salva stato di partenza e gestore o se la cronologia non segue la pagina.
+
+Da sapere: come per la 0005, i file `drizzle/meta/*` non sono aggiornati (serve `drizzle-kit`, non eseguibile qui).
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).
+- Cronologia nel browser vero (aspetto della scheda, telefono): non eseguita; provata solo con test simulati sulle rotte.
 - Funzionamento dal vivo su ChatGPT Sites: non riverificato in questo giro.
 - Accesso con link via email nel browser vero (pagine, cookie, reindirizzamenti di vinext): non eseguito; provato solo con test simulati sulle rotte. Il controllo completo dei tipi delle pagine con React e Next non è stato eseguito (pacchetti non installabili); `lib/accesso.ts` passa `tsc --strict` da solo.
 - Che vinext beta funzioni su un account Cloudflare normale fuori da Sites: da provare al primo deploy; se non funziona, il ripiego è OpenNext per Cloudflare.

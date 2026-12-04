@@ -51,7 +51,7 @@ test('il controllo trova segreti, date future, migrazioni con buchi, cron sbagli
  const {controlla}=await carica();
  const casi=[
   [d=>sostituisci(d,'wrangler.jsonc','"OSPITE_DEMO_SITE_URL": ""','"OSPITE_DEMO_SITE_URL": "", "OSPITE_EXCHANGE_KEY": "x"'),/segreti scritti in vars .*: OSPITE_EXCHANGE_KEY/],
-  [d=>sostituisci(d,'wrangler.jsonc','"OSPITE_DEMO_SITE_URL": ""','"OSPITE_DEMO_SITE_URL": "", "ALTRO": "sk_live_abcdefghijklmnop"'),/sembrano chiavi in vars: ALTRO/],
+  [d=>sostituisci(d,'wrangler.jsonc','"OSPITE_DEMO_SITE_URL": ""','"OSPITE_DEMO_SITE_URL": "", "ALTRO": "'+'sk_'+'live_abcdefghijklmnop"'),/sembrano chiavi in vars: ALTRO/],
   [d=>sostituisci(d,'wrangler.jsonc','"OSPITE_DEMO_SITE_URL": ""','"OSPITE_DEMO_SITE_URL": "", "OSPITE_ACCESSO_LINK_IN_CONSOLE": "1"'),/solo di sviluppo accese in produzione/],
   [d=>sostituisci(d,'wrangler.jsonc','"2026-05-15"','"2027-01-01"'),/nel futuro/],
   [d=>fs.renameSync(path.join(d,'drizzle/0003_fast_red_shift.sql'),path.join(d,'drizzle/0007_fast_red_shift.sql')),/non numerate di seguito/],

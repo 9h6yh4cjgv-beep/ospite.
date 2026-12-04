@@ -3,8 +3,11 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import Agenda from "./agenda";
 type Venue={id:string;name:string;origin:string;info:string;calendar_export:number};
 type Lead={id:string;submitted_origin:string|null;submitted:string;event_date:string;guests:number;email:string;contact:string;notes:string;status:string};
-type Report={reference?:string;period?:string;guestOrigin?:string;ingress?:"direct"|"ready"|"offline"|"more";channel?:string;venue:Venue|null;stats?:{total:number;open:number;confirmed:number};rows?:Lead[];history?:{changed:string;status:string;contact:string}[]};
+type Report={reference?:string;period?:string;guestOrigin?:string;ingress?:"direct"|"ready"|"offline"|"more";channel?:string;venue:Venue|null;stats?:{total:number;open:number;confirmed:number};rows?:Lead[];history?:(Step&{contact:string})[];timeline?:(Step&{inquiry:string})[]};
+type Step={changed:string;status:string;previous:string|null;actor:string|null};
 const options=["Da valutare","In lavorazione","Confermata","Archiviata"];
+// "Ricevuta · Da valutare" per l'arrivo, "In lavorazione → Confermata · da te" per un cambio.
+const step=(a:Step)=>(a.previous?a.previous+" → "+a.status:"Ricevuta · "+a.status)+(a.actor?" · da "+a.actor:"");
 const date=(value:string)=>new Date(value).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 export default function Dashboard({account,demo=false}:{account:string;demo?:boolean}){
   const [report,setReport]=useState<Report|null>(null),[days,setDays]=useState("30"),[offset,setOffset]=useState(0);
@@ -70,9 +73,9 @@ export default function Dashboard({account,demo=false}:{account:string;demo?:boo
           <div className="actions"><button type="submit">Cerca riferimento</button>{reference&&<button type="button" onClick={()=>{setReference("");setDraft("");setOffset(0);}}>Torna all’elenco</button>}</div>
         </form>
         {!report?.rows?.length&&<p role="status">{reference?"Nessuna richiesta con questo riferimento nella vista selezionata.":"Non ci sono richieste in questo periodo."}</p>}
-        {report?.rows?.map(r=><details key={r.id} open={reference?true:undefined}><summary><strong>{r.contact}</strong><span>{r.guests} ospiti · {r.event_date} · {r.status}</span></summary><p>Riferimento richiesta <code>{r.id}</code></p><p>Ricevuta il {date(r.submitted)} · {r.email}</p>{r.submitted_origin&&<p>Provenienza: {r.submitted_origin}</p>}{r.notes&&<p>{r.notes}</p>}<label>Stato <select disabled={busy} value={r.status} onChange={e=>save("PATCH",{id:r.id,status:e.target.value,previous:r.status})}>{options.map(o=><option key={o}>{o}</option>)}</select></label></details>)}
+        {report?.rows?.map(r=><details key={r.id} open={reference?true:undefined}><summary><strong>{r.contact}</strong><span>{r.guests} ospiti · {r.event_date} · {r.status}</span></summary><p>Riferimento richiesta <code>{r.id}</code></p><p>Ricevuta il {date(r.submitted)} · {r.email}</p>{r.submitted_origin&&<p>Provenienza: {r.submitted_origin}</p>}{r.notes&&<p>{r.notes}</p>}<label>Stato <select disabled={busy} value={r.status} onChange={e=>save("PATCH",{id:r.id,status:e.target.value,previous:r.status})}>{options.map(o=><option key={o}>{o}</option>)}</select></label>{(()=>{const steps=report?.timeline?.filter(a=>a.inquiry===r.id)??[];return steps.length?<><h3>Cronologia</h3><ol className="timeline">{steps.map((a,i)=><li key={i}><time dateTime={a.changed}>{date(a.changed)}</time> · {step(a)}</li>)}</ol></>:null;})()}</details>)}
         {!reference&&(offset>0||(report?.stats?.total??0)>offset+30)&&<div className="actions"><button disabled={offset===0} onClick={()=>setOffset(offset-30)}>Precedenti</button><button disabled={(report?.stats?.total??0)<=offset+30} onClick={()=>setOffset(offset+30)}>Successive</button></div>}
-      </section><section className="panel"><h2>{reference?"Ultime 20 attività della richiesta":"Attività recenti"}</h2>{report?.history?.length?<ul>{report.history.map((a,i)=><li key={i}>{date(a.changed)} · {a.contact} · {a.status}</li>)}</ul>:<p>{reference?"Nessuna attività per questo riferimento nella vista selezionata.":"Qui compariranno le richieste ricevute e i cambi di stato."}</p>}</section></>}
+      </section><section className="panel"><h2>{reference?"Ultime 20 attività della richiesta":"Attività recenti"}</h2>{report?.history?.length?<ul>{report.history.map((a,i)=><li key={i}>{date(a.changed)} · {a.contact} · {step(a)}</li>)}</ul>:<p>{reference?"Nessuna attività per questo riferimento nella vista selezionata.":"Qui compariranno le richieste ricevute e i cambi di stato."}</p>}</section></>}
       <section className="panel"><h2>Servizi del locale</h2>
         <div className="row"><strong id="calendar-export-name">Esportazione calendario</strong>
           <button type="button" role="switch" aria-labelledby="calendar-export-name" aria-checked={v.calendar_export===1} disabled={busy}

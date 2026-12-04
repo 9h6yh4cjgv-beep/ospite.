@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-04 · stati con cronologia completa
+- Tipo: sviluppo (con test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: il v11 aveva già i quattro stati e il cambio protetto da modifiche contemporanee, ma la cronologia segnava solo data e nuovo stato. Ora in `gestionale/` ogni cambio salva anche lo stato di partenza e quale gestore l'ha fatto (migrazione 0006, solo l'id nel database), e ogni scheda del pannello ha la sua «Cronologia» (es. «Da valutare → In lavorazione · da te»); le «Attività recenti» usano la stessa forma. Scelta: passaggi liberi, anche riaprire un'archiviata, perché chi sbaglia a toccare deve poter tornare indietro; il ripensamento resta scritto. Corretto anche un falso allarme di `scripts/verifica.sh`: una chiave finta in un test del giro precedente faceva fallire il controllo dei segreti. Dettagli in `docs/gestionale.md` sezione 9e.
+- Evidenza: partenza `scripts/verifica.sh` → `6 passati, 1 falliti, 0 saltati` (controllo segreti, chiave finta `sk_live_…` in `tests/messa-online.test.cjs`; ora la stringa è composta a pezzi). Dopo → `7 passati, 0 falliti, 0 saltati`; test di `gestionale/` da 33 a 40 (7 nuovi in `tests/cronologia.test.cjs`). Provato che i nuovi test falliscono se il cambio non salva stato di partenza e gestore (2 falliti) o se la cronologia non segue la pagina (5 falliti). Sintassi TypeScript dei 3 file cambiati: 0 errori; `npm run controllo:online` vede 7 migrazioni di seguito (resta solo l'errore atteso del segnaposto del database). Non eseguiti: build, `wrangler dev`, prova nel browser, controllo completo dei tipi, migrazione su D1 vero, prova ospitata.
+- Prossimo passo: notifica email al gestore per ogni nuova richiesta e invio del link di accesso, con fornitore configurabile e test simulato dell'invio.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build né prova nel browser).
+
 ## 2026-12-03 · messa online su Cloudflare: guida, pulizia notturna, controllo prima del deploy
 - Tipo: sviluppo (con test simulato)
 - Versione: branch `sviluppo`
