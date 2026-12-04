@@ -1,13 +1,15 @@
 import handler from "vinext/server/fetch-handler";
 import {purgeExpired} from "../lib/accesso";
 import {pulisciContatori} from "../lib/chat";
+import {conIntestazioni} from "../lib/sicurezza";
 
 // Punto d'ingresso del Worker: il gestore di vinext per pagine e rotte (senza i connettori
 // di ChatGPT Sites) e la pulizia notturna di sessioni, link e contatori della chat scaduti
 // (orario in `triggers.crons` di wrangler.jsonc).
 const worker = {
-  fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
-    return handler.fetch(request, env, ctx);
+  // Ogni risposta esce con le intestazioni di sicurezza (lib/sicurezza.ts).
+  async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
+    return conIntestazioni(await handler.fetch(request, env, ctx));
   },
   async scheduled(_controller: ScheduledController, env: Cloudflare.Env, _ctx: ExecutionContext) {
     if (!env.DB) return;

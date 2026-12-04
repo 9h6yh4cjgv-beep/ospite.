@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-04 · revisione di sicurezza del gestionale
+- Tipo: sviluppo (con test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: letto tutto il codice lato server di `gestionale/` sui cinque punti del piano. Isolamento tra locali, validazione degli input e registro senza dati personali erano già a posto. Due problemi corretti: (1) il modulo del pulsante aveva solo il tetto di 120 richieste all'ora per locale, quindi una sola persona poteva bloccare i clienti veri e mandare al gestore 120 email di avviso all'ora: ora massimo 20 invii all'ora per indirizzo IP (salvato solo come impronta), oltre risposta «Troppi invii…» senza salvataggio né avviso; (2) nessuna intestazione HTTP di sicurezza, il pannello si poteva incorniciare in un altro sito: ora ogni risposta ha `frame-ancestors 'none'`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, HSTS, `Permissions-Policy` (`lib/sicurezza.ts`, e `public/_headers` per i file statici). Scelte e rischi rimasti (impronta IP senza chiave segreta, niente CSP completa sugli script finché non si prova nel browser vero) in `docs/gestionale.md` sezione 9i; aggiunto al piano il punto dell'impronta con chiave.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`. Dopo → `8 passati, 0 falliti, 0 saltati`; test di `gestionale/` da 56 a 61 (5 nuovi in `tests/sicurezza.test.cjs`; il test della cronologia ora manda le sue 32 richieste da indirizzi diversi, come clienti diversi; il test del Worker controlla anche le intestazioni). Provato che i nuovi test falliscono con 5 guasti messi apposta (senza tetto per IP, Worker senza intestazioni, senza copia della risposta, IP in chiaro, `_headers` incompleto). `tsc --strict` su `lib/sicurezza.ts` e `lib/richieste.ts`: 0 errori. `npm view zod version` ancora fermo dopo 20 s. Non eseguiti: build, `wrangler dev`, intestazioni su Cloudflare vero, pannello nel browser vero con le nuove regole, prova ospitata.
+- Prossimo passo: testi italiani e accessibilità (contrasto, etichette, tastiera) su tutte le schermate.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build).
+
 ## 2026-12-04 · gestionale comodo sul telefono a 390 px
 - Tipo: sviluppo (con test simulato in Chromium)
 - Versione: branch `sviluppo`

@@ -106,10 +106,13 @@ async function gestore(email,locale,origin){
   utente.venue=(await come(utente)).venue;
   return utente;
 }
+let clienti=0;
+// Ogni richiesta arriva da un cliente diverso (indirizzo IP diverso): il modulo accetta al massimo 20 invii all'ora per indirizzo.
 async function richiesta(venue,origin,contact,submittedDaysAgo=0){
   cookieCorrente=null;
+  const ip='198.51.100.'+(++clienti%250);
   const id=crypto.randomUUID();
-  const r=await widget.POST(new Request(base+'/api/widget/'+venue.id,{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({id,contact,email:'cliente@example.invalid',eventDate:'2099-06-12',guests:6,notes:''})}),{params:Promise.resolve({key:venue.id})});
+  const r=await widget.POST(new Request(base+'/api/widget/'+venue.id,{method:'POST',headers:{origin,'content-type':'application/json','cf-connecting-ip':ip},body:JSON.stringify({id,contact,email:'cliente@example.invalid',eventDate:'2099-06-12',guests:6,notes:''})}),{params:Promise.resolve({key:venue.id})});
   assert.equal(r.status,201);
   const {reference}=await r.json();
   if(submittedDaysAgo)sqlite.prepare('UPDATE inquiries SET submitted=? WHERE id=?').run(new Date(Date.now()-submittedDaysAgo*86400000).toISOString(),reference);

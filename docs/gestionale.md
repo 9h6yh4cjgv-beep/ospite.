@@ -243,6 +243,30 @@ Provato che il controllo se ne accorge: togliendo le correzioni tornano 0 su 16;
 
 Limiti: è un test simulato in Chromium, non Safari né un telefono vero; il campo «Mese» mostra il mese in inglese perché Chromium senza interfaccia non usa la lingua italiana per quel controllo (su iPhone in italiano va visto dal vivo). La sessione, il database e le API sono finti, quindi non prova il caricamento vero.
 
+## 9i. Revisione di sicurezza (4 dicembre)
+
+Letto tutto il codice lato server di `gestionale/` (rotte in `app/api/`, `app/sessione.ts`, `lib/`, `worker/index.ts`) sui cinque punti del piano.
+
+| Punto | Cosa ho trovato | Esito |
+|---|---|---|
+| Isolamento tra locali | Ogni lettura e scrittura del pannello parte dal locale del gestore collegato (`venues.owner`) e filtra per `venue_id`: elenco, ricerca per riferimento, agenda, cronologia, cambio di stato, impostazioni. Un id di un altro locale dà «La richiesta è cambiata» (409) senza toccare nulla. Ginepro solo per l'email dimostrativa o la prova automatica a tempo. Le richieste nuove ricevono un id diverso se la ricevuta del browser coincide con una richiesta di un altro locale. Già coperto dai test di `accesso.test.cjs` e `cronologia.test.cjs`. | a posto, nessuna modifica |
+| Limiti di frequenza | Accesso: 5 link all'ora per email e 20 per IP. Chat: 30 messaggi all'ora per IP e tetto mensile per locale. **Modulo del pulsante: solo 120 richieste all'ora per locale, nessun limite per persona.** Una sola persona poteva riempire il tetto del locale (i clienti veri ricevevano «Riprova più tardi») e far arrivare al gestore 120 email di avviso all'ora. | **corretto**: massimo 20 invii all'ora per indirizzo IP, su tutti i locali insieme; oltre, risposta 429 «Troppi invii da questa connessione…», niente salvataggio e niente avviso |
+| Validazione degli input | Tutti gli ingressi passano da zod con lunghezze massime (nome 120, note 1200, email 254, ospiti 1–10.000, data non passata, dominio solo HTTPS senza percorso); corpo JSON letto con un tetto in byte (12 KB, 24 KB per la chat); id e riferimenti controllati come UUID; query SQL sempre con parametri; `return_to` accetta solo percorsi interni; oggetto delle email su una riga sola e HTML protetto. | a posto, nessuna modifica |
+| Intestazioni HTTP | **Nessuna intestazione di sicurezza.** Il pannello si poteva mettere dentro un iframe di un altro sito (rischio di clic ingannevoli sui pulsanti di stato). | **corretto**: ogni risposta del Worker esce con `frame-ancestors 'none'` e `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, HSTS di un anno, `Permissions-Policy` e `Cross-Origin-Opener-Policy` (`lib/sicurezza.ts`); le stesse regole in `public/_headers` per i file statici. Le intestazioni messe da una rotta (CORS del pulsante, `Cache-Control`) restano. |
+| Dati personali nel registro | Il registro riceve solo codici ed esiti: fornitore email e stato HTTP, `ai-<stato>` per la chat, conteggi della pulizia notturna. Il link di accesso si stampa solo su localhost con una variabile apposta. IP salvati solo come impronta; il token del link sta dopo il `#`, quindi non esce mai come Referer. | a posto; ora c'è un test che fa passare una richiesta dal ramo di errore dell'email e controlla che nel registro non ci siano IP, nome, email, note o chiave |
+
+Scelte:
+- Tetto di 20 per IP e non più basso: dietro la stessa connessione possono esserci più persone (wifi di un ufficio, rete mobile); 20 richieste di gruppo all'ora da un solo indirizzo restano tante per un uso normale e sono un sesto del tetto del locale. Conta anche i reinvii e le prove, perché il parametro `?test=1` lo può aggiungere chiunque. I contatori stanno nella stessa tabella a scadenza della chat (`chat_contatori`, chiave `modulo-ip:<impronta>:<ora>`), pulita ogni notte: nessuna migrazione nuova.
+- Niente Content-Security-Policy completa sugli script: le pagine di vinext usano script in linea e una politica non provata in un browser vero rischierebbe di rompere il pannello. Da valutare al primo deploy, guardando la console.
+- HSTS senza `includeSubDomains` perché il dominio definitivo non è deciso.
+
+Rischi rimasti (bassi, annotati per dopo):
+- L'impronta SHA-256 di un indirizzo IPv4 senza segreto si può risalire provando tutti gli indirizzi. Le righe durano al massimo un giorno (contatori a fine ora o mese, link di accesso), ma una impronta con chiave segreta sarebbe meglio: servirebbe un segreto in più da impostare al deploy.
+- Fuori da Cloudflare (sviluppo locale) l'intestazione `cf-connecting-ip` manca e tutti finiscono nello stesso contatore «sconosciuto»: va bene in locale, non va messo dietro un altro proxy senza cambiarlo.
+- Chiunque conosca l'id del locale e falsifichi l'intestazione `Origin` con un programma (non un browser) può comunque mandare richieste: ora al massimo 20 all'ora per indirizzo. Un CAPTCHA (es. Cloudflare Turnstile) è il passo successivo se servirà.
+
+Test: `gestionale/tests/sicurezza.test.cjs` (5 nuovi, 61 in `gestionale/`). Il test della cronologia che manda 32 richieste ora le fa arrivare da indirizzi diversi, come clienti diversi. Provato che i nuovi test falliscono togliendo il tetto per IP, togliendo le intestazioni dal Worker, senza la copia della risposta (i redirect hanno intestazioni immutabili), salvando l'IP in chiaro e con `public/_headers` incompleto.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).
@@ -253,3 +277,4 @@ Limiti: è un test simulato in Chromium, non Safari né un telefono vero; il cam
 - Accesso con link via email nel browser vero (pagine, cookie, reindirizzamenti di vinext): non eseguito; provato solo con test simulati sulle rotte. Il controllo completo dei tipi delle pagine con React e Next non è stato eseguito (pacchetti non installabili); `lib/accesso.ts` passa `tsc --strict` da solo.
 - Che vinext beta funzioni su un account Cloudflare normale fuori da Sites: da provare al primo deploy; se non funziona, il ripiego è OpenNext per Cloudflare.
 - Che il plugin Cloudflare di Vite porti nel Worker finale anche la funzione `scheduled` (oltre a `fetch`) e che il Cron Trigger parta: da controllare al primo deploy (passo 8 di `docs/messa-online.md`) e con `wrangler dev --test-scheduled` in locale.
+- Intestazioni di sicurezza su Cloudflare vero: non verificate. Da controllare al primo deploy con `curl -I` su una pagina, su `/api/widget/<id>` e su `/ospite.js` (file statico, regole di `public/_headers`), e che il pannello funzioni con `frame-ancestors 'none'` e `form-action 'self'`.

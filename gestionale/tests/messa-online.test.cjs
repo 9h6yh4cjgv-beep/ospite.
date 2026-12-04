@@ -117,8 +117,10 @@ test('la pulizia toglie sessioni scadute e link vecchi, e lascia quelli che serv
 test('il Worker espone la pulizia programmata, registra solo conteggi e senza database non fa nulla',async()=>{
  const registro=[];
  const fetchHandler={fetch:()=>new Response('pagina')};
- const worker=importTS('worker/index.ts',n=>n==='vinext/server/fetch-handler'?{__esModule:true,default:fetchHandler}:n==='../lib/accesso'?accesso:n==='../lib/chat'?chat:require(n),{console:{info:m=>registro.push(m)},Response}).default;
- assert.equal(await (await worker.fetch(new Request('https://x.example/'),{},{})).text(),'pagina');
+ const worker=importTS('worker/index.ts',n=>n==='vinext/server/fetch-handler'?{__esModule:true,default:fetchHandler}:n==='../lib/accesso'?accesso:n==='../lib/chat'?chat:n==='../lib/sicurezza'?importTS('lib/sicurezza.ts',require,{Response,Object}):require(n),{console:{info:m=>registro.push(m)},Response}).default;
+ const pagina=await worker.fetch(new Request('https://x.example/'),{},{});
+ assert.equal(await pagina.text(),'pagina');
+ assert.equal(pagina.headers.get('x-frame-options'),'DENY','intestazioni di sicurezza su ogni risposta');
  await worker.scheduled({},{},{});
  assert.equal(registro.length,0);
  // Il Worker usa l'orologio vero: i link del test precedente (date fisse) diventano vecchi col passare
