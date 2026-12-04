@@ -267,6 +267,25 @@ Rischi rimasti (bassi, annotati per dopo):
 
 Test: `gestionale/tests/sicurezza.test.cjs` (5 nuovi, 61 in `gestionale/`). Il test della cronologia che manda 32 richieste ora le fa arrivare da indirizzi diversi, come clienti diversi. Provato che i nuovi test falliscono togliendo il tetto per IP, togliendo le intestazioni dal Worker, senza la copia della risposta (i redirect hanno intestazioni immutabili), salvando l'IP in chiaro e con `public/_headers` incompleto.
 
+## 9j. Testi italiani e accessibilità (4 dicembre)
+
+Il controllo delle schermate a 390 px (`gestionale/strumenti/telefono/schermate.mjs`, in `scripts/verifica.sh` come «schermate e accessibilità a 390 px») ora controlla anche l'accessibilità, su 20 schermate: le 16 del gestionale più 4 del pulsante dei clienti (`public/ospite.js`) mostrato sulla pagina di prova `public/prova.html` (chiuso, aperto, modulo, chat con AI finta). Controlli nuovi, scritti a mano perché non si possono installare strumenti come axe:
+- contrasto del testo almeno 4,5:1 (3:1 per il testo grande), calcolato sullo sfondo vero dietro ogni scritta (WCAG 1.4.3);
+- bordo dei campi almeno 3:1, perché è ciò che fa capire dove si scrive (WCAG 1.4.11);
+- ogni comando ha un nome per i lettori di schermo e ogni campo un'etichetta; i riferimenti `aria-labelledby`/`aria-describedby` puntano a id esistenti; id unici; immagini con testo alternativo;
+- pagina in italiano (`lang="it"`), zona principale `<main>`, un solo titolo h1 e nessun salto di livello nei titoli;
+- tastiera: premendo Tab si raggiunge ogni comando visibile, anche dentro il pulsante dei clienti, e il fuoco si vede sempre (contorno di almeno 2 px).
+
+Prima delle correzioni: 7 schermate su 20 a posto. Problemi trovati: bordi di campi e menu a tendina quasi invisibili (1,8–2:1) nel pannello e nel pulsante; con la tastiera, sul simbolo del calendario dentro i campi data e mese il contorno spariva (Chromium non applica `:focus-visible` al campo in quel momento); nel pulsante dei clienti comandi alti 43 px e campi 36 px; la pagina di prova senza `<main>`, con un link di 21 px e senza contorno del fuoco. Nessun problema di contrasto del testo né di etichette mancanti.
+
+Correzioni: bordo di campi e menu `#6f8073` (4,2:1 sul bianco); contorno del fuoco con `:focus-within` sui campi; nel pulsante comandi e campi alti almeno 44 px; pagina di prova con `<main>`, link alto 44 px e contorno. Dopo: 20 su 20.
+
+Testi: tolte le parole tecniche che il gestore o il cliente non conoscono. «Storico v4» → «Storico precedente»; «aggiornamento dal widget» → «dal pulsante del sito»; «nel footer» → «in fondo alla pagina (footer)»; l'interruttore del calendario dice «Attiva · premi per disattivare» invece di «Attiva · disattiva», che si poteva leggere come due comandi. Nel pulsante dei clienti «Prova del widget» → «Prova del pulsante · usa dati inventati» e «vista Prove del gestionale» → «vista «Prove» del pannello», la parola che il gestore vede davvero. La pagina di prova spiega dove si trova il pulsante («in basso a destra»).
+
+Provato che il controllo se ne accorge: le correzioni tolte danno 7 su 20 (elenco sopra); togliendo solo `min-height` e `:focus-within` dal pulsante tornano 4 schermate con errori (43 px e fuoco invisibile sul campo data); schiarendo il testo dell'ingresso a `#9aa59d` segnala «contrasto del testo 2.34:1».
+
+Limiti: è un test simulato in Chromium senza interfaccia, non un lettore di schermo vero (VoiceOver, TalkBack) né Safari; il nome accessibile è calcolato in modo approssimato; il contrasto salta le scritte su immagini di sfondo e i comandi disattivati (esclusi anche da WCAG). Campi data e mese restano in inglese («mm/dd/yyyy») solo perché Chromium senza interfaccia non usa l'italiano: su un telefono in italiano va visto dal vivo.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).
@@ -278,3 +297,4 @@ Test: `gestionale/tests/sicurezza.test.cjs` (5 nuovi, 61 in `gestionale/`). Il t
 - Che vinext beta funzioni su un account Cloudflare normale fuori da Sites: da provare al primo deploy; se non funziona, il ripiego è OpenNext per Cloudflare.
 - Che il plugin Cloudflare di Vite porti nel Worker finale anche la funzione `scheduled` (oltre a `fetch`) e che il Cron Trigger parta: da controllare al primo deploy (passo 8 di `docs/messa-online.md`) e con `wrangler dev --test-scheduled` in locale.
 - Intestazioni di sicurezza su Cloudflare vero: non verificate. Da controllare al primo deploy con `curl -I` su una pagina, su `/api/widget/<id>` e su `/ospite.js` (file statico, regole di `public/_headers`), e che il pannello funzioni con `frame-ancestors 'none'` e `form-action 'self'`.
+- Accessibilità con un lettore di schermo vero (VoiceOver su iPhone, TalkBack su Android) e in Safari: non eseguita; il controllo di `schermate.mjs` è un test simulato in Chromium (sezione 9j).

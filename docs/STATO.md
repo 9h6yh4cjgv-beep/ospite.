@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-04 · testi italiani e accessibilità
+- Tipo: sviluppo (con test simulato in Chromium)
+- Versione: branch `sviluppo`
+- Risultato osservato: il controllo delle schermate ora verifica anche l'accessibilità (contrasto del testo e dei bordi dei campi, nomi ed etichette, titoli, lingua, tastiera con Tab e fuoco visibile) e copre 20 schermate: le 16 del gestionale più 4 del pulsante dei clienti sulla pagina di prova. Prima: 7 su 20. Trovati e corretti: bordi di campi e menu quasi invisibili (circa 2:1, ora 4,2:1); contorno del fuoco che spariva sul simbolo del calendario nei campi data e mese; nel pulsante dei clienti comandi da 43 px e campi da 36 px (ora 44); pagina di prova senza `<main>` e con link piccolo. Testi senza parole tecniche: «Storico v4» → «Storico precedente», «widget» → «pulsante del sito», «footer» spiegato, interruttore del calendario «Attiva · premi per disattivare», nel pulsante «vista «Prove» del pannello». Dopo: 20 su 20. Screenshot rifatti in `docs/telefono/`. Dettagli in `docs/gestionale.md` sezione 9j.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`. Dopo → `8 passati, 0 falliti, 0 saltati` (il controllo si chiama ora «schermate e accessibilità a 390 px»); test di `gestionale/` 61 su 61 (aggiornato il testo atteso in `tests/sito-unico.test.cjs`). Provato che i controlli nuovi falliscono: senza correzioni 7 su 20; senza `min-height` e `:focus-within` nel pulsante 4 schermate con errori; testo dell'ingresso schiarito → «contrasto del testo 2.34:1». `node --check public/ospite.js` ok; le pagine `.tsx` cambiate sono compilate da esbuild nel controllo. `npm view zod version` ancora fermo dopo 20 s. Non eseguiti: lettore di schermo vero (VoiceOver, TalkBack), Safari, telefono vero, build, prova ospitata.
+- Prossimo passo: Fase 2, ricerca sui servizi esterni che creano siti demo per ristoranti (`docs/ricerca-generatori-siti.md`); la hub delle demo viene prima nel piano ma conviene sapere prima cosa offrono i generatori.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build).
+
 ## 2026-12-04 · revisione di sicurezza del gestionale
 - Tipo: sviluppo (con test simulato)
 - Versione: branch `sviluppo`

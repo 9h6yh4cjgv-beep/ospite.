@@ -135,6 +135,6 @@ test('ospite.js chiama la rotta dello stesso sito da cui è caricato e spiega il
   const js=readFileSync('public/ospite.js','utf8');
   assert.match(js,/new URL\("\/api\/widget\/" \+ key, script\.src\)/);
   assert.match(js,/ospite_prova/);
-  assert.match(js,/vista Prove del gestionale/);
+  assert.match(js,/vista «Prove» del pannello/);
   assert.ok(!/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(js.replace(/http:\/\/www\.w3\.org[^"']*/g,'')),'nessun indirizzo fisso nel pulsante');
 });

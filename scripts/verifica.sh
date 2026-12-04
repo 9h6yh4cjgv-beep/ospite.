@@ -65,9 +65,9 @@ schermate_telefono() (
 )
 if [ -f "$RADICE/gestionale/strumenti/telefono/schermate.mjs" ] &&
    node -e 'const p=(process.env.NODE_PATH||"").split(":");for(const m of ["playwright","esbuild","react-dom"])require.resolve(m,{paths:["gestionale/node_modules",...p]})' 2>/dev/null; then
-  passo "schermate gestionale a 390 px" schermate_telefono
+  passo "schermate e accessibilità a 390 px" schermate_telefono
 else
-  salta "schermate gestionale a 390 px" "playwright o esbuild assenti"
+  salta "schermate e accessibilità a 390 px" "playwright o esbuild assenti"
 fi
 
 # 3. Controllo dei tipi del ramo Claude

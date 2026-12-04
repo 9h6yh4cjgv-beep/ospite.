@@ -6,7 +6,11 @@
 //   - niente scorrimento orizzontale e nessun elemento che esce dallo schermo;
 //   - pulsanti, menu, campi e link isolati alti almeno 44 px (misura consigliata per il dito);
 //   - testo dei campi almeno 16 px (sotto, Safari su iPhone ingrandisce la pagina al tocco);
-//   - nessun errore nella console del browser.
+//   - nessun errore nella console del browser;
+//   - accessibilità (vedi accessibilita()): contrasto del testo (WCAG 1.4.3) e dei bordi dei campi (1.4.11),
+//     nome per ogni comando ed etichetta per ogni campo, titoli in ordine, lingua italiana, id unici;
+//   - tastiera: con Tab si raggiunge ogni comando visibile e il fuoco si vede (WCAG 2.1.1, 2.4.7).
+// Le ultime schermate mostrano anche il pulsante dei clienti (public/ospite.js) su public/prova.html.
 // Esce con 1 se una schermata non rispetta un controllo.
 //
 // Uso (dalla cartella gestionale/):  node strumenti/telefono/schermate.mjs [cartella-screenshot]
@@ -48,8 +52,9 @@ const server=createServer(async(req,res)=>{
   const url=new URL(req.url,"http://x");
   const nome=url.pathname.startsWith("/__telefono/")&&path.basename(url.pathname);
   if(nome&&file[nome]){res.writeHead(200,{"content-type":nome.endsWith(".css")?"text/css":"text/javascript"});return res.end(file[nome]);}
-  if(/^\/[\w.-]+\.(otf|svg|png)$/.test(url.pathname)){
-    try{const dati=await readFile(path.join(gestionale,"public",url.pathname));res.writeHead(200);return res.end(dati);}catch{}
+  if(/^\/[\w.-]+\.(otf|svg|png|html|js)$/.test(url.pathname)){
+    const tipo={html:"text/html; charset=utf-8",js:"text/javascript"}[url.pathname.split(".").pop()];
+    try{const dati=await readFile(path.join(gestionale,"public",url.pathname));res.writeHead(200,tipo?{"content-type":tipo}:{});return res.end(dati);}catch{}
   }
   res.writeHead(200,{"content-type":"text/html; charset=utf-8"});res.end(pagina);
 });
@@ -85,6 +90,9 @@ const apiPannello=q=>{
   return rapporto(q);
 };
 
+const apiPulsante=(q,metodo,url)=>url.includes("/api/chat/")?{risposta:"Abbiamo una sala per gruppi fino a 40 persone. Vuoi lasciare una richiesta per sabato?"}
+  :{name:locale.name,info:locale.info,chat:true};
+
 // ---------- schermate ----------
 const schermate=[
   {nome:"01-ingresso",url:"/"},
@@ -107,6 +115,15 @@ const schermate=[
   {nome:"14-errore-caricamento",url:"/gestione",utente:gestore,api:()=>({status:500,body:{error:"guasto"}}),pronta:"text=Caricamento non riuscito"},
   {nome:"15-ginepro",url:"/gestione/ginepro",utente:demo,demoOwner:demo.email,api:apiPannello,pronta:"text=Elenco richieste"},
   {nome:"16-ginepro-riservata",url:"/gestione/ginepro",utente:gestore,demoOwner:demo.email},
+  // Pulsante dei clienti sulla pagina di prova (la stessa che il gestore apre da «Anteprima interna»).
+  {nome:"17-pulsante-chiuso",url:"/prova.html?locale="+locale.id,api:apiPulsante,pronta:"text=Chiedi al locale"},
+  {nome:"18-pulsante-aperto",url:"/prova.html?locale="+locale.id,api:apiPulsante,pronta:"text=Chiedi al locale",
+    azione:async p=>{await p.getByRole("button",{name:"Chiedi al locale"}).click();await p.waitForSelector("text=Come possiamo aiutarti?");}},
+  {nome:"19-pulsante-modulo",url:"/prova.html?locale="+locale.id,api:apiPulsante,pronta:"text=Chiedi al locale",
+    azione:async p=>{await p.getByRole("button",{name:"Chiedi al locale"}).click();await p.getByRole("button",{name:"Gruppi ed eventi"}).click();await p.waitForSelector("text=Invia al locale");}},
+  {nome:"20-pulsante-chat",url:"/prova.html?locale="+locale.id,api:apiPulsante,pronta:"text=Chiedi al locale",
+    azione:async p=>{await p.getByRole("button",{name:"Chiedi al locale"}).click();await p.getByRole("button",{name:"Scrivi all’assistente"}).click();
+      await p.getByLabel("Il tuo messaggio").fill("Avete un tavolo per otto sabato sera?");await p.getByRole("button",{name:"Invia",exact:true}).click();await p.waitForSelector("text=Abbiamo una sala");}},
 ];
 
 // Misure fatte nella pagina: restituisce l'elenco dei problemi trovati.
@@ -121,7 +138,9 @@ function misura(){
     if(r.right>vw+0.5||r.left<-0.5)problemi.push("esce dallo schermo: "+descr(el)+" ("+Math.round(r.left)+"–"+Math.round(r.right)+" px)");
   }
   const comandi="button,select,input:not([type=hidden]),textarea,summary,a";
-  for(const el of document.querySelectorAll(comandi)){
+  // Anche i comandi dentro lo shadow DOM (pulsante dei clienti).
+  const profondi=[];(function giro(r){for(const el of r.querySelectorAll("*")){if(el.matches(comandi))profondi.push(el);if(el.shadowRoot)giro(el.shadowRoot);}})(document);
+  for(const el of profondi){
     if(!visibile(el))continue;
     // I link dentro una frase seguono la riga di testo (eccezione prevista dalle linee guida WCAG 2.5.8).
     if(el.tagName==="A"&&el.closest("p,li,small"))continue;
@@ -133,6 +152,90 @@ function misura(){
     if(visibile(el)&&parseFloat(getComputedStyle(el).fontSize)<16)problemi.push("testo del campo sotto 16 px: "+descr(el));
   }
   return [...new Set(problemi)];
+}
+
+// Controlli di accessibilità fatti nella pagina (anche dentro lo shadow DOM del pulsante dei clienti).
+// Restituisce l'elenco dei problemi trovati.
+function accessibilita(){
+  const problemi=[],tutti=[],radici=[document];
+  (function giro(r){for(const el of r.querySelectorAll("*")){tutti.push(el);if(el.shadowRoot){radici.push(el.shadowRoot);giro(el.shadowRoot);}}})(document);
+  const sopra=el=>el.parentElement??el.getRootNode().host??null;
+  const visibile=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);if(!(r.width>0&&r.height>0&&s.visibility!=="hidden"))return false;
+    for(let x=el;x;x=sopra(x)){if(x.tagName==="DETAILS"&&!x.open&&!(el.closest&&el.closest("summary")))return false;}return true;};
+  const testo=el=>(el.textContent||"").trim().replace(/\s+/g," ");
+  const descr=el=>{const t=(el.getAttribute("aria-label")||testo(el)||el.getAttribute("name")||"").slice(0,40);return el.tagName.toLowerCase()+(t?" «"+t+"»":"");};
+  const perId=(el,id)=>el.getRootNode().getElementById?.(id)??null;
+  // Nome accessibile (approssimato secondo l'ordine di accname: labelledby, label, etichetta, testo, title).
+  const nome=el=>{
+    const lb=el.getAttribute("aria-labelledby");
+    if(lb)return lb.split(/\s+/).map(id=>perId(el,id)).filter(Boolean).map(testo).join(" ").trim();
+    if(el.getAttribute("aria-label")?.trim())return el.getAttribute("aria-label").trim();
+    if(el.labels?.length)return [...el.labels].map(l=>{const c=l.cloneNode(true);c.querySelectorAll("input,select,textarea").forEach(x=>x.remove());return testo(c);}).join(" ").trim();
+    if(/^(BUTTON|A|SUMMARY)$/.test(el.tagName))return (testo(el)||[...el.querySelectorAll("img[alt]")].map(i=>i.alt).join(" ")).trim()||el.title||"";
+    return el.title||"";
+  };
+  // --- colori ---
+  const rgba=v=>{const m=/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/.exec(v);return m?[+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]:null;};
+  const sopraA=(c,f)=>[0,1,2].map(i=>c[i]*c[3]+f[i]*(1-c[3])).concat(1);
+  const lum=c=>{const [r,g,b]=c.slice(0,3).map(v=>{v/=255;return v<=0.03928?v/12.92:((v+0.055)/1.055)**2.4;});return 0.2126*r+0.7152*g+0.0722*b;};
+  const rapporto=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+0.05)/(y+0.05);};
+  // Sfondo effettivo dietro un elemento: somma gli sfondi semitrasparenti fino al primo pieno. null se c'è un'immagine.
+  const sfondo=el=>{const strati=[];
+    for(let x=el;x;x=sopra(x)){const s=getComputedStyle(x);if(s.backgroundImage!=="none")return null;const c=rgba(s.backgroundColor);if(c&&c[3]>0){strati.push(c);if(c[3]>=1)break;}}
+    return strati.reverse().reduce((f,c)=>sopraA(c,f),[255,255,255,1]);};
+  const disattivo=el=>{for(let x=el;x;x=sopra(x))if(x.matches?.(":disabled"))return true;return false;};
+  for(const el of tutti){
+    if(!/\S/.test([...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join(""))||!visibile(el)||disattivo(el))continue;
+    const s=getComputedStyle(el),fg=rgba(s.color),bg=sfondo(el);if(!fg||!bg)continue;
+    const grande=parseFloat(s.fontSize)>=24||(parseFloat(s.fontSize)>=18.66&&+s.fontWeight>=700);
+    const r=rapporto(sopraA(fg,bg),bg),minimo=grande?3:4.5;
+    if(r<minimo-0.005)problemi.push("contrasto del testo "+r.toFixed(2)+":1 (minimo "+minimo+"): "+descr(el));
+  }
+  for(const el of tutti.filter(e=>e.matches("input:not([type=hidden]),select,textarea"))){
+    if(!visibile(el)||disattivo(el))continue;
+    const s=getComputedStyle(el),bordo=rgba(s.borderTopColor),dentro=sfondo(el),fuori=sopra(el)&&sfondo(sopra(el));
+    if(!bordo||!dentro||!fuori||parseFloat(s.borderTopWidth)===0)continue;
+    const r=Math.max(rapporto(sopraA(bordo,fuori),fuori),rapporto(sopraA(bordo,dentro),dentro));
+    if(r<3-0.005)problemi.push("bordo del campo poco visibile "+r.toFixed(2)+":1 (minimo 3): "+descr(el));
+  }
+  // --- nomi, etichette, struttura ---
+  for(const el of tutti.filter(e=>e.matches("input:not([type=hidden]),select,textarea,button,a[href],summary,[role=switch]"))){
+    if(!visibile(el))continue;
+    if(!nome(el))problemi.push("comando senza nome per i lettori di schermo: "+descr(el));
+    const lb=el.getAttribute("aria-labelledby"),db=el.getAttribute("aria-describedby");
+    for(const id of [lb,db].filter(Boolean).join(" ").split(/\s+/).filter(Boolean))if(!perId(el,id))problemi.push("riferimento aria a un id che non esiste: «"+id+"»");
+  }
+  for(const el of tutti.filter(e=>e.tagName==="IMG"&&!e.hasAttribute("alt")))problemi.push("immagine senza testo alternativo: "+el.src);
+  for(const el of tutti.filter(e=>+e.getAttribute("tabindex")>0))problemi.push("tabindex positivo cambia l'ordine della tastiera: "+descr(el));
+  for(const r of radici){const visti=new Set();for(const el of r.querySelectorAll("[id]")){if(visti.has(el.id))problemi.push("id ripetuto: «"+el.id+"»");visti.add(el.id);}}
+  if(document.documentElement.lang!=="it")problemi.push("lingua della pagina non italiana: lang=«"+document.documentElement.lang+"»");
+  if(!document.querySelector("main"))problemi.push("manca la zona principale (<main>)");
+  const titoli=[...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter(visibile);
+  const h1=titoli.filter(h=>h.tagName==="H1").length;
+  if(h1>1)problemi.push("titoli principali (h1) nella pagina: "+h1+", ne serve uno solo");
+  titoli.reduce((prima,h)=>{const n=+h.tagName[1];if(n>prima+1)problemi.push("salto di livello nei titoli: da h"+prima+" a "+descr(h));return n;},0);
+  return [...new Set(problemi)];
+}
+
+// Tastiera: elementi raggiungibili con Tab (anche nello shadow DOM), nell'ordine del documento.
+function raggiungibili(){
+  const out=[];
+  const sopra=el=>el.parentElement??el.getRootNode().host??null;
+  const visibile=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);if(!(r.width>0&&r.height>0&&s.visibility!=="hidden"))return false;
+    for(let x=el;x;x=sopra(x)){if(x.tagName==="DETAILS"&&!x.open&&!el.closest("summary"))return false;}return true;};
+  (function giro(r){for(const el of r.querySelectorAll("*")){
+    if(el.matches('a[href],button:not(:disabled),input:not([type=hidden]):not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"])')&&visibile(el)){
+      el.dataset.tastiera=String(out.length);out.push((el.getAttribute("aria-label")||el.textContent||el.name||el.tagName).trim().replace(/\s+/g," ").slice(0,40)||el.tagName.toLowerCase());}
+    if(el.shadowRoot)giro(el.shadowRoot);}})(document);
+  return out;
+}
+// Elemento con il fuoco (anche dentro lo shadow DOM) e se il fuoco si vede: contorno di almeno 2 px o ombra.
+function fuoco(){
+  let el=document.activeElement;while(el?.shadowRoot?.activeElement)el=el.shadowRoot.activeElement;
+  if(!el||el===document.body)return null;
+  const s=getComputedStyle(el);
+  const contorno=s.outlineStyle!=="none"&&parseFloat(s.outlineWidth)>=2;
+  return {indice:el.dataset.tastiera??null,descr:el.tagName.toLowerCase()+" «"+(el.getAttribute("aria-label")||el.textContent||el.name||"").trim().replace(/\s+/g," ").slice(0,40)+"»",visibile:contorno||s.boxShadow!=="none"};
 }
 
 const browser=await chromium.launch();
@@ -147,9 +250,9 @@ for(const s of schermate){
   await p.addInitScript(sc=>{globalThis.__scenario=sc;},{utente:s.utente??null,demoOwner:s.demoOwner});
   await p.route("**/api/**",async route=>{
     const req=route.request(),q=new URL(req.url()).searchParams;
-    const out=s.api?s.api(q,req.method()):{status:404,body:{}};
+    const out=s.api?s.api(q,req.method(),req.url()):{status:404,body:{}};
     const {status=200,body=out}=out&&out.status?out:{body:out};
-    await route.fulfill({status,contentType:"application/json",body:JSON.stringify(req.method()==="GET"?body:{})});
+    await route.fulfill({status,contentType:"application/json",body:JSON.stringify(req.method()==="GET"||req.url().includes("/api/chat/")?body:{})});
   });
   let problemi=[];
   try{
@@ -158,6 +261,19 @@ for(const s of schermate){
     if(s.azione)await s.azione(p);
     await p.evaluate(()=>document.fonts.ready);
     problemi=await p.evaluate(misura);
+    problemi.push(...await p.evaluate(accessibilita));
+    // Tastiera: Tab da cima a fondo, senza cambiare la schermata (lo screenshot si fa dopo, in cima).
+    const elenco=await p.evaluate(raggiungibili),visti=new Set();
+    await p.evaluate(()=>{let e=document.activeElement;while(e?.shadowRoot?.activeElement)e=e.shadowRoot.activeElement;e?.blur?.();window.scrollTo(0,0);});
+    // I campi data e mese prendono più Tab (giorno, mese, anno, calendario): margine abbondante.
+    for(let i=0;i<elenco.length+15;i++){
+      await p.keyboard.press("Tab");
+      const f=await p.evaluate(fuoco);if(!f)continue;
+      if(f.indice!==null)visti.add(f.indice);
+      if(!f.visibile)problemi.push("fuoco della tastiera invisibile su "+f.descr);
+    }
+    elenco.forEach((d,i)=>{if(!visti.has(String(i)))problemi.push("non raggiungibile con Tab: «"+d+"»");});
+    await p.evaluate(()=>{document.activeElement?.blur?.();window.scrollTo(0,0);});
     // Gli errori di rete simulati apposta (schermata 14) non contano.
     problemi.push(...console_.filter(t=>!(s.nome.includes("errore")&&/500/.test(t))).map(t=>"errore nella console: "+t));
     if(cartellaFoto)await p.screenshot({path:path.join(cartellaFoto,s.nome+".jpg"),fullPage:true,type:"jpeg",quality:72});
@@ -167,5 +283,5 @@ for(const s of schermate){
   else console.log("OK  "+s.nome);
 }
 await browser.close();server.close();
-console.log("\n"+(schermate.length-errori)+" schermate su "+schermate.length+" a posto a 390 px"+(cartellaFoto?" · screenshot in "+cartellaFoto:""));
+console.log("\n"+(schermate.length-errori)+" schermate su "+schermate.length+" a posto a 390 px (telefono, accessibilità, tastiera)"+(cartellaFoto?" · screenshot in "+cartellaFoto:""));
 process.exit(errori?1:0);

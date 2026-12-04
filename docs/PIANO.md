@@ -30,7 +30,7 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 - [F] Chiave API di Anthropic con limite di spesa mensile (`docs/messa-online.md`, passo 5c): serve per provare la chat vera. Non blocca gli altri punti.
 - [x] (4 dicembre: 16 schermate a 390 px senza problemi in Chromium, controllo in `scripts/verifica.sh`, screenshot in `docs/telefono/`; telefono vero non provato, vedi `docs/gestionale.md` sezione 9h) Telefono: gestionale comodo a 390 px; controllo con screenshot Playwright di ogni schermata.
 - [x] (4 dicembre: tetto di 20 invii all'ora per IP sul modulo e intestazioni di sicurezza su ogni risposta, 5 test nuovi, 61 in `gestionale/`; isolamento, validazione e registro già a posto; vedi `docs/gestionale.md` sezione 9i) Revisione sicurezza: isolamento tra locali, limiti di frequenza, validazione degli input, intestazioni HTTP, nessun dato personale nei log. Test per ogni correzione.
-- [ ] Testi italiani e accessibilità (contrasto, etichette, tastiera) rivisti su tutte le schermate.
+- [x] (4 dicembre: 20 schermate, gestionale e pulsante dei clienti, con controlli di contrasto, etichette, titoli e tastiera in `scripts/verifica.sh`; da 7 a 20 su 20; lettore di schermo vero non provato, vedi `docs/gestionale.md` sezione 9j) Testi italiani e accessibilità (contrasto, etichette, tastiera) rivisti su tutte le schermate.
 - [ ] Impronta degli indirizzi IP con una chiave segreta (oggi SHA-256 semplice, risalibile per IPv4; rischio basso, righe che durano al massimo un giorno). Dopo il primo deploy.
 - [F] Prova sul telefono con account A e B (era fissata per il 6 dicembre).
 - [ ] Registrare in STATO.md i risultati della prova A/B appena ci sono.

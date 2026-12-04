@@ -59,10 +59,10 @@ export default function Dashboard({account,demo=false}:{account:string;demo?:boo
         <div className="actions"><button className="button" disabled={busy}>Salva locale</button>{v&&<button type="button" onClick={()=>setSettings(false)}>Annulla</button>}</div>
       </form></section>}
     {v&&!settings&&<><div className="row"><h1>{v.name}</h1>{!demo&&<button onClick={()=>setSettings(true)}>Impostazioni</button>}</div>
-      {report.ingress==="offline"&&<p role="status">Ultimo aggiornamento dal widget non riuscito. Qui vedi le richieste già archiviate. Premi Aggiorna per riprovare.</p>}
+      {report.ingress==="offline"&&<p role="status">Ultimo aggiornamento dal pulsante del sito non riuscito. Qui vedi le richieste già archiviate. Premi Aggiorna per riprovare.</p>}
       {report.ingress==="more"&&<p role="status">Sono arrivate altre richieste. Premi Aggiorna per completare la ricezione.</p>}
       <div className="row"><h2>Richieste</h2><div className="actions"><select aria-label="Tipo di richieste" value={channel} onChange={e=>{setChannel(e.target.value);setOffset(0);}}>
-        <option value="live">Dal sito del locale</option><option value="test">Prove</option><option value="legacy">Storico v4</option>
+        <option value="live">Dal sito del locale</option><option value="test">Prove</option><option value="legacy">Storico precedente</option>
       </select><select aria-label="Periodo" value={days} onChange={e=>{setDays(e.target.value);setOffset(0);}}><option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option><option value="all">Dall’inizio</option></select><button onClick={load}>Aggiorna</button></div></div>
       {channel==="legacy"&&<p>La versione precedente non registrava la provenienza di queste richieste.</p>}
       {report.channel!==channel||report.period!==days||report.reference!==reference?<p role="status">Caricamento delle richieste…</p>:<><div className="metrics">{([["Ricevute",report?.stats?.total],["Da seguire",report?.stats?.open],["Confermate",report?.stats?.confirmed]]).map(([label,n])=><div key={label}><span>{label}</span><strong>{n}</strong></div>)}</div>
@@ -84,10 +84,10 @@ export default function Dashboard({account,demo=false}:{account:string;demo?:boo
       <section className="panel"><h2>Servizi del locale</h2>
         <div className="row"><strong id="calendar-export-name">Esportazione calendario</strong>
           <button type="button" role="switch" aria-labelledby="calendar-export-name" aria-checked={v.calendar_export===1} disabled={busy}
-            onClick={()=>save("PATCH",{service:"calendar-export",enabled:v.calendar_export!==1})}>{v.calendar_export===1?"Attiva · disattiva":"Disattivata · attiva"}</button></div>
+            onClick={()=>save("PATCH",{service:"calendar-export",enabled:v.calendar_export!==1})}>{v.calendar_export===1?"Attiva · premi per disattivare":"Disattivata · premi per attivare"}</button></div>
         <p>Scarica una conferma dall’agenda come evento di giornata intera con data e numero di ospiti. La copia importata va aggiornata a mano se cambia la prenotazione.</p>
         {v.calendar_export===1&&<a className="link" href="https://support.google.com/calendar/answer/37118?hl=it" target="_blank" rel="noopener noreferrer">Come importare il file in Google Calendar</a>}
       </section>
-      {!demo&&<section className="panel"><h2>Installa l’assistente</h2><p>Incolla questo codice nel footer o nel campo per il codice personalizzato di <strong>{v.origin}</strong>, poi pubblica il sito. Per il collaudo, apri il sito con il link di prova, invia una richiesta fittizia e seleziona «Prove» nel pannello.</p><textarea aria-label="Codice da inserire nel sito" readOnly value={snippet} rows={3} onFocus={e=>e.currentTarget.select()}/><div className="actions"><button onClick={async()=>{try{await navigator.clipboard.writeText(snippet);setMsg("Codice copiato.");}catch{setMsg("Seleziona e copia il codice nel campo.");}}}>Copia codice</button><a href={"/prova.html?locale="+v.id} target="_blank" rel="noopener">Anteprima interna</a><a href={v.origin+"/?ospite_prova="+v.id} target="_blank" rel="noopener noreferrer">Prova sul sito del locale</a></div></section>}
+      {!demo&&<section className="panel"><h2>Installa l’assistente</h2><p>Incolla questo codice in fondo alla pagina (footer) o nel campo per il codice personalizzato di <strong>{v.origin}</strong>, poi pubblica il sito. Per il collaudo, apri il sito con il link di prova, invia una richiesta fittizia e seleziona «Prove» nel pannello.</p><textarea aria-label="Codice da inserire nel sito" readOnly value={snippet} rows={3} onFocus={e=>e.currentTarget.select()}/><div className="actions"><button onClick={async()=>{try{await navigator.clipboard.writeText(snippet);setMsg("Codice copiato.");}catch{setMsg("Seleziona e copia il codice nel campo.");}}}>Copia codice</button><a href={"/prova.html?locale="+v.id} target="_blank" rel="noopener">Anteprima interna</a><a href={v.origin+"/?ospite_prova="+v.id} target="_blank" rel="noopener noreferrer">Prova sul sito del locale</a></div></section>}
     </>}</div>;
 }
