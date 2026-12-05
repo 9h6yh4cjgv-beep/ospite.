@@ -22,10 +22,14 @@ test('il riferimento ha il formato OSP- seguito da 6 caratteri leggibili', () =>
   }
 });
 
-test('riferimenti diversi a ogni chiamata (nessuna collisione su 20.000)', () => {
+// Prima: 20.000 riferimenti senza nessuna collisione. Con 31^6 combinazioni la probabilità di
+// almeno una collisione è circa il 20% (paradosso del compleanno), quindi il test falliva a caso.
+// Ora: su 2.000 riferimenti al massimo una collisione (probabilità di fallimento sotto 1 su 100.000).
+// I doppioni veri li ferma comunque il database (indice unico).
+test('riferimenti casuali quasi sempre diversi (al massimo 1 collisione su 2.000)', () => {
   const seen = new Set();
-  for (let i = 0; i < 20000; i++) seen.add(makeReference());
-  assert.equal(seen.size, 20000);
+  for (let i = 0; i < 2000; i++) seen.add(makeReference());
+  assert.ok(seen.size >= 1999, `collisioni: ${2000 - seen.size}`);
 });
 
 test('il generatore casuale è sostituibile (deterministico nei test)', () => {

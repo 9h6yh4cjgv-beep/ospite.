@@ -1,0 +1,49 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "plugins": [],
+    "typeRoots": [
+      "/opt/npm-tools/node_modules/@types"
+    ],
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@/*": [
+        "../../*"
+      ],
+      "next": [
+        "./next.d.ts"
+      ],
+      "next/server": [
+        "./next-server.d.ts"
+      ],
+      "next/navigation": [
+        "./next-navigation.d.ts"
+      ],
+      "next/script": [
+        "./next-script.d.ts"
+      ],
+      "react": [
+        "./react.d.ts"
+      ],
+      "react/jsx-runtime": [
+        "./react-jsx-runtime.d.ts"
+      ],
+      "@supabase/supabase-js": [
+        "./supabase.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "../../app/**/*.ts",
+    "../../app/**/*.tsx",
+    "../../lib/**/*.ts",
+    "./*.d.ts"
+  ],
+  "exclude": [
+    "../../node_modules",
+    "../../sorgenti-v11"
+  ]
+}

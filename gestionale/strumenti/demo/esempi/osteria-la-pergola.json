@@ -1,0 +1,36 @@
+{
+  "slug": "osteria-la-pergola",
+  "stile": "osteria",
+  "fittizio": true,
+  "nome": "Osteria La Pergola",
+  "tipo": "Osteria",
+  "citta": "Colle Esempio",
+  "motto": "Vino sfuso, piatti della nonna e una pergola d'uva sopra i tavoli.",
+  "descrizione": "Da tre generazioni apriamo la porta a chi passa dal colle. In cucina si fa poco e bene: paste ripiene chiuse a mano, sughi lenti la domenica, verdure dell'orto dietro casa. D'estate si mangia sotto la pergola, d'inverno vicino alla stufa. Per feste e cene di gruppo abbiamo una sala per 30 persone.",
+  "indirizzo": "Piazza della Fontana 3, 00000 Colle Esempio",
+  "valuta": "EUR",
+  "orari": [
+    {"giorni": "Mercoledì – domenica", "ore": "12:30–14:30 · 19:30–22:30"},
+    {"giorni": "Lunedì e martedì", "ore": "Chiuso"}
+  ],
+  "menu": [
+    {"titolo": "Per cominciare", "piatti": [
+      {"nome": "Crostini di fegatini", "descrizione": "Come li faceva la nonna, con vin santo.", "prezzo": 7},
+      {"nome": "Pecorino e baccelli", "descrizione": "In stagione, con olio nuovo.", "prezzo": 9}
+    ]},
+    {"titolo": "Paste fatte in casa", "piatti": [
+      {"nome": "Tortelli di patate al ragù", "prezzo": 12},
+      {"nome": "Pici all'aglione", "descrizione": "Pomodoro, aglione della valle e pangrattato.", "prezzo": 11}
+    ]},
+    {"titolo": "Dalla cucina", "piatti": [
+      {"nome": "Peposo all'imprunetana", "descrizione": "Manzo cotto nel vino rosso per sei ore.", "prezzo": 16},
+      {"nome": "Trippa in umido", "prezzo": 13}
+    ]},
+    {"titolo": "Dolci", "piatti": [
+      {"nome": "Cantucci e vin santo", "prezzo": 6},
+      {"nome": "Torta della nonna", "prezzo": 5.5}
+    ]}
+  ],
+  "colori": {"sfondo": "#f6efe1", "testo": "#2b211b", "accento": "#7a2e1f"},
+  "ospite": {"locale": "0d3f5a7e-2b1c-4e8a-9f6d-5c4b3a291807", "script": "/ospite.js"}
+}

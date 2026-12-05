@@ -12,34 +12,42 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 
 ## Fase 0 · Banco di prova (prima di partire a pieno ritmo)
 
-- [ ] Script unico `scripts/verifica.sh`: test del ramo Claude (`npm test`), 9 test v11 (con `NODE_PATH` sui pacchetti già presenti se `npm install` fallisce), controllo dei tipi con definizioni minime versionate in `scripts/tipi-minimi/`, `node --check` sui JS, impronte di `sorgenti-v11/`. Esce con errore se qualcosa fallisce. Ogni giro lo lancia prima e dopo il lavoro e non fa push se peggiora.
-- [ ] Prova di build: se l'ambiente installa pacchetti, `npm ci` e build di gestionale, ingresso e ramo Claude; altrimenti "non eseguita" in STATO.md.
+- [x] Script unico `scripts/verifica.sh` (3 dicembre, 6 controlli verdi; i tipi con definizioni minime non controllano l'uso delle librerie): test del ramo Claude (`npm test`), 9 test v11 (con `NODE_PATH` sui pacchetti già presenti se `npm install` fallisce), controllo dei tipi con definizioni minime versionate in `scripts/tipi-minimi/`, `node --check` sui JS, impronte di `sorgenti-v11/`. Esce con errore se qualcosa fallisce. Ogni giro lo lancia prima e dopo il lavoro e non fa push se peggiora.
+- [ ] Prova di build: se l'ambiente installa pacchetti, `npm ci` e build di gestionale, ingresso e ramo Claude; altrimenti "non eseguita" in STATO.md. (3 dicembre: ancora non eseguita, `npm view` scade senza rete.)
 
 ## Fase 1 · Gestionale (prima priorità)
 
-- [ ] `docs/gestionale.md`: mappa del v11 in italiano semplice (cosa fa, schermate, dati, rotte, test) e elenco preciso delle dipendenze da ChatGPT Sites da sostituire.
-- [ ] Login proprio del gestore (link via email o password) al posto dell'identità ChatGPT, con test: due gestori, ognuno vede e modifica solo il proprio locale.
-- [ ] Hosting indipendente: configurazione Cloudflare Workers + D1 per un nostro account, con guida passo passo in `docs/messa-online.md`. Nessuna spesa o account creato dall'agente.
-- [ ] Stati con cronologia "Da valutare → In lavorazione → Confermata / Archiviata": verificare cosa ha già il v11, completare, test.
-- [ ] Notifica email al gestore per ogni nuova richiesta (fornitore configurabile, chiave solo in `.env.example` come nome vuoto), test simulato dell'invio.
-- [ ] Chat AI del ramo Claude collegata all'ingresso v11 (riferimento e reinvii sono già fatti nel ramo Claude).
-- [ ] Telefono: gestionale comodo a 390 px; controllo con screenshot Playwright di ogni schermata.
-- [ ] Revisione sicurezza: isolamento tra locali, limiti di frequenza, validazione degli input, intestazioni HTTP, nessun dato personale nei log. Test per ogni correzione.
-- [ ] Testi italiani e accessibilità (contrasto, etichette, tastiera) rivisti su tutte le schermate.
+- [x] `docs/gestionale.md` (3 dicembre): mappa del v11 in italiano semplice (cosa fa, schermate, dati, rotte, test) e elenco preciso delle 9 dipendenze da ChatGPT Sites. Decisioni: accesso con link via email, un solo sito al posto di gestionale + ingresso, lavoro in una nuova cartella `gestionale/`.
+- [x] (3 dicembre: 13 test verdi, build non eseguita, vedi `docs/gestionale.md` sezione 9) Cartella `gestionale/` alla radice: copia del v11 ripulita dalle parti di ChatGPT Sites che non servono (plugin di build, connettori, `hosting.json`, indirizzi `*.chatgpt.site` in variabili; righe 3–7 della tabella in `docs/gestionale.md`), 9 test ancora verdi e aggiunti a `scripts/verifica.sh`.
+- [x] (3 dicembre: 18 test verdi, build non eseguita, vedi `docs/gestionale.md` sezione 9b) Un solo sito: rotte pubbliche dell'ingresso (`ospite.js`, `/api/widget`) dentro `gestionale/`, con reinvii e riferimenti conservati e test.
+- [x] (3 dicembre: 9 test nuovi, 27 in tutto in `gestionale/`; email non ancora collegata, vedi `docs/gestionale.md` sezione 9c) Login proprio del gestore (link via email o password) al posto dell'identità ChatGPT, con test: due gestori, ognuno vede e modifica solo il proprio locale.
+- [x] (3 dicembre: configurazione, pulizia notturna e controllo prima del deploy con 6 test nuovi, 33 in `gestionale/`; deploy non eseguito, manca l'account) Hosting indipendente: configurazione Cloudflare Workers + D1 per un nostro account, con guida passo passo in `docs/messa-online.md`. Nessuna spesa o account creato dall'agente.
+- [F] Account Cloudflare (gratuito) e primo deploy seguendo `docs/messa-online.md` (passi 1–8).
+- [F] Account del fornitore email (Brevo consigliato, o Resend), dominio mittente verificato e chiave API (`docs/messa-online.md`, passo 5b). Serve un dominio: si lega alla Fase 5.
+- [x] (4 dicembre: stato di partenza e gestore in cronologia, cronologia in ogni scheda, 7 test nuovi, 40 in `gestionale/`; vedi `docs/gestionale.md` sezione 9e) Stati con cronologia "Da valutare → In lavorazione → Confermata / Archiviata": verificare cosa ha già il v11, completare, test.
+- [x] (4 dicembre: Brevo o Resend, 7 test nuovi con fornitore finto, 47 in `gestionale/`; nessuna email vera inviata, vedi `docs/gestionale.md` sezione 9f) Notifica email al gestore per ogni nuova richiesta e invio del link di accesso (oggi solo nel terminale su localhost) con lo stesso servizio (fornitore configurabile, chiave solo in `.env.example` come nome vuoto), test simulato dell'invio.
+- [x] (4 dicembre: «Scrivi all'assistente» nel pulsante, stesso salvataggio del modulo, tetti di costo, 9 test nuovi con AI finta, 56 in `gestionale/`; AI vera non provata, vedi `docs/gestionale.md` sezione 9g) Chat AI del ramo Claude collegata all'ingresso v11 (riferimento e reinvii sono già fatti nel ramo Claude).
+- [F] Chiave API di Anthropic con limite di spesa mensile (`docs/messa-online.md`, passo 5c): serve per provare la chat vera. Non blocca gli altri punti.
+- [x] (4 dicembre: 16 schermate a 390 px senza problemi in Chromium, controllo in `scripts/verifica.sh`, screenshot in `docs/telefono/`; telefono vero non provato, vedi `docs/gestionale.md` sezione 9h) Telefono: gestionale comodo a 390 px; controllo con screenshot Playwright di ogni schermata.
+- [x] (4 dicembre: tetto di 20 invii all'ora per IP sul modulo e intestazioni di sicurezza su ogni risposta, 5 test nuovi, 61 in `gestionale/`; isolamento, validazione e registro già a posto; vedi `docs/gestionale.md` sezione 9i) Revisione sicurezza: isolamento tra locali, limiti di frequenza, validazione degli input, intestazioni HTTP, nessun dato personale nei log. Test per ogni correzione.
+- [x] (4 dicembre: 20 schermate, gestionale e pulsante dei clienti, con controlli di contrasto, etichette, titoli e tastiera in `scripts/verifica.sh`; da 7 a 20 su 20; lettore di schermo vero non provato, vedi `docs/gestionale.md` sezione 9j) Testi italiani e accessibilità (contrasto, etichette, tastiera) rivisti su tutte le schermate.
+- [ ] Impronta degli indirizzi IP con una chiave segreta (oggi SHA-256 semplice, risalibile per IPv4; rischio basso, righe che durano al massimo un giorno). Dopo il primo deploy.
 - [F] Prova sul telefono con account A e B (era fissata per il 6 dicembre).
 - [ ] Registrare in STATO.md i risultati della prova A/B appena ci sono.
 
 ## Fase 2 · Vetrina e demo
 
-- [ ] Hub delle demo rifatta: Federico la trova troppo semplice e stilizzata. Prima tre direzioni visive diverse e più particolari (screenshot in `docs/bozze/hub-demo/`), poi si realizza la più forte.
-- [ ] `docs/ricerca-generatori-siti.md`: servizi esterni che creano siti demo per ristoranti a basso costo (prezzo, qualità, esportazione del codice, API, condizioni d'uso), per spendere pochi token sulle demo.
-- [ ] Generatore di demo: da nome, città e menu fittizio (o pubblico) produce un mini sito con Ospite già dentro, pronto da mandare a chi ci chiede il servizio.
+- [x] (5 dicembre: stili `osteria`, `notte`, `mercato` nel generatore, screenshot a 1280 e 390 px in `docs/bozze/hub-demo/`, schermate 23–25 a posto; scelta `mercato`) Hub delle demo, prima parte: tre direzioni visive diverse e più particolari, come varianti del modello del generatore.
+- [x] (5 dicembre: `strumenti/demo/hub.mjs` scrive `public/demo.html` e le 4 demo in `public/demo/<slug>/`, 6 test, schermata 26 a posto; dal vivo non provata) Hub delle demo rifatta nella direzione scelta (`mercato`, vedi `docs/bozze/hub-demo/README.md`) al posto di `gestionale/public/demo.html`, con le tre demo d'esempio come vetrine.
+- [x] (5 dicembre: 10 servizi confrontati; decisione: demo generate da un nostro modello statico, nessun servizio esterno per ogni demo, nessuna spesa) `docs/ricerca-generatori-siti.md`: servizi esterni che creano siti demo per ristoranti a basso costo (prezzo, qualità, esportazione del codice, API, condizioni d'uso), per spendere pochi token sulle demo.
+- [x] (5 dicembre: `strumenti/demo/genera.mjs` da file JSON a pagina statica con il pulsante di Ospite, 7 test, schermate 21–22 nel controllo a 390 px; uno stile, solo italiano, pulsante provato con risposte finte; vedi `docs/demo.md`) Generatore di demo: da nome, città e menu fittizio (o pubblico) produce un mini sito con Ospite già dentro, pronto da mandare a chi ci chiede il servizio.
+- [ ] Generatore di demo in inglese (testi fissi della pagina) per le prove a Cambridge.
 - [ ] Sito di Ospite: cosa fa, prezzi, richiesta del servizio in due passaggi, privacy.
 
 ## Fase 3 · Prezzi e offerta
 
-- [ ] `docs/ricerca-prezzi.md`: ricerca di mercato approfondita su prezzi di siti per ristoranti, assistenti di prenotazione e chat, canoni e concorrenti in Italia e Regno Unito, con fonti. (Avviata il 2 dicembre come attività separata.)
-- [ ] Listino abbordabile proposto: sito (ipotesi di Federico €249), attivazione dell'assistente (ipotesi €100), canone mensile; conti di costo e di rientro per cliente.
+- [x] `docs/ricerca-prezzi.md` (prima versione, 2 dicembre): ricerca di mercato approfondita su prezzi di siti per ristoranti, assistenti di prenotazione e chat, canoni e concorrenti in Italia e Regno Unito, con fonti. Da approfondire con le domande ai primi locali e il costo reale dell'AI.
+- [x] Listino abbordabile proposto (in `docs/ricerca-prezzi.md`, sezione 7): sito (ipotesi di Federico €249), attivazione dell'assistente (ipotesi €100), canone mensile; conti di costo e di rientro per cliente.
 - [F] Federico decide i prezzi.
 
 ## Fase 4 · Vendita automatizzata (bozze finché Federico non approva il sistema)
