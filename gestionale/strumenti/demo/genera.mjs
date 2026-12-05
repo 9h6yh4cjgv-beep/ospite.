@@ -6,7 +6,8 @@
 //   - una sola pagina HTML con CSS dentro, nessun pacchetto, nessun font o servizio esterno;
 //   - testi sempre protetti (niente HTML dai dati), colori controllati per il contrasto WCAG;
 //   - pagina marcata noindex e con l'avviso «demo con dati di esempio»;
-//   - ospitata nel Worker (public/demo/<slug>/): le richieste dal pulsante finiscono in «Prove».
+//   - ospitata nel Worker (public/demo/<slug>/): le richieste dal pulsante finiscono in «Prove»;
+//   - quattro stili («classico», «osteria», «notte», «mercato») con gli stessi contenuti, vedi docs/demo.md.
 //
 // Uso (dalla cartella gestionale/):
 //   node strumenti/demo/genera.mjs strumenti/demo/esempi/trattoria-del-borgo.json [cartella]
@@ -16,7 +17,7 @@ import {readFile,writeFile,mkdir} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import path from "node:path";
 
-export const STILI=["classico"];
+export const STILI=["classico","osteria","notte","mercato"];
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COLORE=/^#[0-9a-f]{6}$/i;
@@ -68,44 +69,37 @@ export function controllaDati(d){
   return e;
 }
 
-// ---------- pagina ----------
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+// ---------- stili ----------
+// «classico» è il modello di partenza. Gli altri tre sono le direzioni visive della hub delle demo
+// (docs/bozze/hub-demo/): stessi contenuti e stessa struttura (titoli, sezioni, pulsante di Ospite),
+// cambiano palette, caratteri, impaginazione e decorazioni. Solo caratteri di sistema e disegni in CSS/SVG
+// scritti qui: nessuna immagine o font esterno. Le decorazioni non stanno mai dietro al testo (il controllo
+// del contrasto le salterebbe) e sono aria-hidden.
+const CARATTERI={
+  classico:{titoli:'"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif',corpo:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'},
+  osteria:{titoli:'"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","TeX Gyre Pagella",Georgia,serif',corpo:'"Iowan Old Style","Palatino Linotype",Palatino,"TeX Gyre Pagella",Georgia,serif'},
+  notte:{titoli:'Didot,"Bodoni 72","Bodoni MT","Noto Serif Display","Crimson Text",Georgia,serif',corpo:'"Avenir Next",Avenir,"Segoe UI",Montserrat,system-ui,sans-serif'},
+  mercato:{titoli:'"Arial Black","Archivo Black","Helvetica Neue",Arial,system-ui,sans-serif',corpo:'"Helvetica Neue",Arial,"Segoe UI",Roboto,system-ui,sans-serif'},
+};
 
-export function generaDemo(d){
-  const errori=controllaDati(d);
-  if(errori.length)throw Object.assign(new Error("dati della demo non validi:\n- "+errori.join("\n- ")),{errori});
-  const {sfondo,testo:inchiostro,accento}=d.colori;
+// Palette per stile, sempre derivata dai tre colori controllati in controllaDati.
+function tavolozza(stile,c){
+  let sfondo=c.sfondo,testo=c.testo,accento=c.accento,suAccento="#ffffff";
+  if(stile==="notte"){
+    // Sfondo scuro: si scambiano sfondo e testo (il contrasto resta ≥ 7:1) e si schiarisce l'accento
+    // finché non è leggibile sul fondo scuro; sui pulsanti il testo diventa scuro.
+    [sfondo,testo]=[c.testo,c.sfondo];
+    for(let t=0;t<=1.0001;t+=0.05){const a=mescola(c.accento,c.sfondo,t);if(contrasto(a,sfondo)>=6){accento=a;break;}}
+    suAccento=sfondo;
+  }
+  const tenue=mescola(sfondo,accento,stile==="notte"?0.1:0.07);
   // Testo secondario: il più chiaro tra le miscele che resta almeno 4.5:1 sullo sfondo tenue.
-  const tenue=mescola(sfondo,accento,0.07);
-  let secondario=inchiostro;
-  for(const t of [0.45,0.4,0.35,0.3,0.25,0.2,0.15,0.1]){const c=mescola(inchiostro,sfondo,t);if(contrasto(c,tenue)>=4.6&&contrasto(c,sfondo)>=4.6){secondario=c;break;}}
-  const linea=mescola(sfondo,inchiostro,0.18);
-  const prezzo=new Intl.NumberFormat("it-IT",{style:"currency",currency:d.valuta??"EUR"});
-  const script=d.ospite.script??"/ospite.js";
-  const titolo=d.nome+" · "+d.tipo+" a "+d.citta;
+  let secondario=testo;
+  for(const t of [0.45,0.4,0.35,0.3,0.25,0.2,0.15,0.1]){const x=mescola(testo,sfondo,t);if(contrasto(x,tenue)>=4.6&&contrasto(x,sfondo)>=4.6){secondario=x;break;}}
+  return {sfondo,testo,accento,suAccento,tenue,secondario,linea:mescola(sfondo,testo,0.18)};
+}
 
-  const menu=d.menu.map((s,i)=>`
-      <section class="sezione" aria-labelledby="menu-${i}">
-        <h3 id="menu-${i}">${esc(s.titolo)}</h3>
-        <ul class="piatti">${s.piatti.map(p=>`
-          <li><div class="riga"><span class="piatto">${esc(p.nome)}</span><span class="punti" aria-hidden="true"></span><span class="prezzo">${esc(prezzo.format(p.prezzo))}</span></div>${p.descrizione?`<p>${esc(p.descrizione)}</p>`:""}</li>`).join("")}
-        </ul>
-      </section>`).join("");
-  const orari=d.orari.map(o=>`<div><dt>${esc(o.giorni)}</dt><dd>${esc(o.ore)}</dd></div>`).join("");
-
-  return `<!doctype html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>${esc(titolo)}</title>
-<meta name="description" content="${esc(d.motto)}">
-<meta name="generator" content="Ospite · generatore di demo (stile ${esc(d.stile??"classico")})">
-<style>
-:root{--sfondo:${sfondo};--tenue:${tenue};--testo:${inchiostro};--secondario:${secondario};--accento:${accento};--linea:${linea};
-  --titoli:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--corpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box}
+const CSS_BASE=`*{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--sfondo);color:var(--testo);font:17px/1.6 var(--corpo);padding-bottom:96px}
@@ -123,7 +117,7 @@ main{max-width:1080px;margin:0 auto;padding:0 max(16px,5vw)}
 h1{margin:0;font:500 clamp(42px,9vw,84px)/1.02 var(--titoli);letter-spacing:-.02em;overflow-wrap:anywhere}
 .motto{margin:18px 0 0;font:italic clamp(20px,3.2vw,27px)/1.35 var(--titoli);color:var(--secondario);max-width:30ch}
 .azioni{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--accento);color:#fff;text-decoration:none;font-weight:600;border:2px solid var(--accento)}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--accento);color:var(--su-accento);text-decoration:none;font-weight:600;border:2px solid var(--accento)}
 .cta.secondaria{background:transparent;color:var(--testo);border-color:var(--linea)}
 h2{margin:0 0 8px;font:500 clamp(30px,5vw,44px)/1.1 var(--titoli)}
 .blocco{padding:clamp(44px,8vw,80px) 0;border-bottom:1px solid var(--linea)}
@@ -146,21 +140,170 @@ dt{font-weight:500}dd{margin:0 0 0 auto;text-align:right;color:var(--secondario)
 address{font-style:normal}
 .scheda p{margin:0 0 12px}
 footer{max-width:1080px;margin:0 auto;padding:32px max(16px,5vw) 24px;font-size:14px;color:var(--secondario)}
-footer p{margin:0 0 6px}
+footer p{margin:0 0 6px}`;
+
+const CSS_STILE={
+  classico:"",
+  // Osteria: carta e inchiostro. Impaginazione centrata come un menu stampato, filetti doppi,
+  // fregi, un timbro rotondo con tipo e città, il menu dentro una cornice.
+  osteria:`
+header{justify-content:center;flex-direction:column;border-bottom:3px double var(--testo);padding-top:16px}
+.marchio{font-size:24px;letter-spacing:.06em;text-transform:uppercase}
+nav ul{justify-content:center}
+nav a{font-style:italic;font-size:16px}
+.apertura{text-align:center;position:relative;padding-top:clamp(40px,8vw,88px);border-bottom:3px double var(--testo)}
+.timbro{display:block;width:132px;height:132px;margin:0 auto 22px;color:var(--accento)}
+.timbro svg{width:100%;height:100%;display:block}
+.timbro text{fill:currentColor;font:600 11.5px/1 var(--corpo);letter-spacing:.2em;text-transform:uppercase}
+.timbro circle{fill:none;stroke:currentColor}
+.occhiello{font-style:italic;text-transform:none;letter-spacing:.02em;font-size:17px;font-weight:400}
+h1{font-weight:400;font-style:italic;letter-spacing:-.01em}
+.motto{margin-inline:auto;font-style:normal;max-width:34ch}
+.fregio{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px auto 0;color:var(--accento);max-width:320px}
+.fregio::before,.fregio::after{content:"";flex:1;border-top:1px solid currentColor}
+.fregio span{font-size:15px;letter-spacing:.5em;padding-left:.5em}
+.azioni{justify-content:center}
+.cta{border-radius:2px;letter-spacing:.08em;text-transform:uppercase;font-size:14px;font-family:var(--corpo)}
+.cta.secondaria{border-color:var(--testo)}
+h2{text-align:center;font-style:italic;font-weight:400}
+.blocco{border-bottom:1px solid var(--linea)}
+.blocco>p{margin-inline:auto;text-align:center}
+.storia p{font-size:20px;line-height:1.7;text-align:left;margin-inline:auto}
+.storia p::first-letter{float:left;font:400 3.6em/.8 var(--titoli);color:var(--accento);padding:.06em .08em 0 0}
+.menu{border:3px double var(--testo);padding:clamp(12px,4vw,36px);background:var(--tenue)}
+.sezione h3{text-align:center;font:italic 400 24px/1.3 var(--titoli);letter-spacing:0;text-transform:none;color:var(--accento);margin:18px 0 8px}
+.piatti li{border-top:0;padding:9px 0}
+.piatto{font-weight:400}
+.piatti p{font-style:italic}
+.scheda{border-radius:0;border:1px solid var(--testo);background:transparent;text-align:center}
+.scheda h3{font-style:italic;font-weight:400}
+footer{text-align:center;font-style:italic}`,
+  // Notte: fondo scuro, accento schiarito, caratteri ad alto contrasto, sezioni numerate,
+  // apertura alta come una locandina, menu a due colonne con prezzi nel colore d'accento.
+  notte:`
+body{counter-reset:sezione;letter-spacing:.01em}
+header{border-bottom-color:var(--linea)}
+.marchio{font-weight:400;letter-spacing:.32em;text-transform:uppercase;font-size:16px}
+nav a{text-transform:uppercase;letter-spacing:.16em;font-size:13px}
+.apertura{min-height:min(78vh,720px);display:flex;flex-direction:column;justify-content:flex-end;position:relative;border-bottom:0}
+.apertura{overflow:hidden}
+.alone{position:absolute;inset:6% 0 auto auto;width:min(62vw,440px);aspect-ratio:1;border-radius:50%;border:1px solid var(--accento);opacity:.55;pointer-events:none}
+.alone::after{content:"";position:absolute;inset:14%;border-radius:50%;border:1px solid var(--accento);opacity:.6}
+.occhiello{letter-spacing:.32em;font-weight:500;font-size:12px;position:relative}
+h1{font-weight:400;font-size:clamp(48px,11vw,112px);line-height:.98;letter-spacing:-.01em;position:relative}
+.motto{font-style:italic;max-width:26ch;position:relative}
+.azioni{position:relative}
+.cta{border-radius:0;text-transform:uppercase;letter-spacing:.18em;font-size:13px;padding:0 26px}
+.cta.secondaria{border-color:var(--testo)}
+.filetto{height:1px;background:var(--accento);width:96px;margin:38px 0 0;position:relative}
+h2{font-weight:400}
+h2::before{counter-increment:sezione;content:"0" counter(sezione);display:block;font:500 12px/1 var(--corpo);letter-spacing:.3em;color:var(--accento);margin-bottom:14px}
+.blocco{border-bottom-color:var(--linea)}
+.storia p{font:italic 400 clamp(22px,3.4vw,30px)/1.45 var(--titoli);max-width:34ch}
+.menu{gap:8px 72px}
+.sezione h3{font:italic 400 28px/1.2 var(--titoli);letter-spacing:0;text-transform:none;margin:28px 0 10px}
+.piatti li{border-top-color:var(--linea)}
+.piatto{font:500 15px/1.4 var(--corpo);text-transform:uppercase;letter-spacing:.12em}
+.punti{border-bottom-style:solid;opacity:.6}
+.prezzo{color:var(--accento)}
+.scheda{border-radius:0;background:transparent;border:1px solid var(--linea)}
+.scheda h3{font-style:italic;font-weight:400}
+footer{letter-spacing:.08em}`,
+  // Mercato: colori pieni e caratteri pesanti. Apertura a tutta larghezza nel colore d'accento,
+  // bollino ruotato, striscia a quadretti da tovaglia, sezioni del menu come cartellini con ombra piena.
+  mercato:`
+html{overflow-x:clip}
+header{border-bottom:3px solid var(--testo)}
+.marchio{font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+nav a{font-weight:700;color:var(--testo)}
+.apertura{background:var(--accento);color:#fff;box-shadow:0 0 0 100vmax var(--accento);clip-path:inset(0 -100vmax);position:relative;border-bottom:0;padding-bottom:clamp(56px,9vw,96px)}
+.apertura .occhiello{color:#fff;letter-spacing:.2em;font-weight:700}
+h1{font-weight:900;text-transform:uppercase;font-size:clamp(46px,11vw,108px);line-height:.92;letter-spacing:-.03em;max-width:11ch}
+.apertura .motto{color:#fff;font:700 clamp(19px,3vw,24px)/1.35 var(--corpo);max-width:28ch}
+.bollino{position:absolute;right:max(0px,2vw);top:50%;width:112px;height:112px;margin-top:-56px;border-radius:50%;background:var(--testo);color:var(--sfondo);display:grid;place-items:center;text-align:center;font:900 13px/1.15 var(--titoli);text-transform:uppercase;transform:rotate(12deg);padding:12px}
+@media (max-width:760px){.bollino{position:static;margin:0 0 22px;width:92px;height:92px;font-size:11.5px}}
+.apertura .cta{background:#fff;color:var(--accento);border-color:#fff;border-radius:10px;font-weight:800;box-shadow:4px 4px 0 var(--testo)}
+.apertura .cta.secondaria{background:transparent;color:#fff;border-color:#fff;box-shadow:none}
+.apertura a:focus-visible{outline-color:#fff}
+.tovaglia{height:28px;margin:0 calc(50% - 50vw);background-color:var(--sfondo);background-image:linear-gradient(90deg,var(--quadretti) 50%,transparent 50%),linear-gradient(var(--quadretti) 50%,transparent 50%);background-size:28px 28px;border-bottom:3px solid var(--testo)}
+h2{font-weight:900;text-transform:uppercase;letter-spacing:-.02em}
+.blocco{border-bottom:3px solid var(--testo)}
+.storia p{font-size:21px;font-weight:500}
+.menu{gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.sezione{background:var(--tenue);border:3px solid var(--testo);border-radius:16px;padding:0 18px 10px;box-shadow:6px 6px 0 var(--testo)}
+.sezione h3{display:inline-block;margin:-16px 0 8px;padding:6px 14px;background:var(--accento);color:#fff;border:3px solid var(--testo);border-radius:999px;font:900 14px/1.3 var(--titoli);letter-spacing:.08em}
+.piatti li:first-child{border-top:0}
+.piatto{font:800 18px/1.3 var(--corpo)}
+.prezzo{font-weight:900}
+.punti{border-bottom-style:dashed}
+.scheda{border:3px solid var(--testo);border-radius:16px;box-shadow:6px 6px 0 var(--testo)}
+.scheda h3{font:900 22px/1.2 var(--titoli);text-transform:uppercase}
+.cta{font-weight:800}`,
+};
+
+// Parti di markup in più per stile, tutte decorative (aria-hidden).
+function decorazioni(stile,d){
+  if(stile==="osteria"){
+    const giro=(d.tipo+" · "+d.citta+" · ").toUpperCase();
+    // Il testo gira due volte se è corto, così il timbro è sempre pieno.
+    const anello=giro.length<26?giro+giro:giro;
+    return {primaTitolo:`<span class="timbro" aria-hidden="true"><svg viewBox="0 0 132 132" focusable="false"><defs><path id="giro-timbro" d="M66 66m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0"/></defs><circle cx="66" cy="66" r="64" stroke-width="1.5"/><circle cx="66" cy="66" r="38" stroke-width="1"/><text><textPath href="#giro-timbro" textLength="312" lengthAdjust="spacingAndGlyphs">${esc(anello)}</textPath></text><text x="66" y="73" text-anchor="middle" style="font-size:22px;letter-spacing:0">✦</text></svg></span>`,
+      dopoMotto:`<div class="fregio" aria-hidden="true"><span>✦✦✦</span></div>`,dopoApertura:""};
+  }
+  if(stile==="notte")return {primaTitolo:`<span class="alone" aria-hidden="true"></span>`,dopoMotto:"",dopoAzioni:`<div class="filetto" aria-hidden="true"></div>`,dopoApertura:""};
+  if(stile==="mercato")return {primaTitolo:`<span class="bollino" aria-hidden="true">★<br>${esc(d.tipo)}<br>★</span>`,dopoMotto:"",dopoApertura:`<div class="tovaglia" aria-hidden="true"></div>`};
+  return {primaTitolo:"",dopoMotto:"",dopoApertura:""};
+}
+
+// ---------- pagina ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+
+export function generaDemo(d){
+  const errori=controllaDati(d);
+  if(errori.length)throw Object.assign(new Error("dati della demo non validi:\n- "+errori.join("\n- ")),{errori});
+  const stile=d.stile??"classico";
+  const t=tavolozza(stile,d.colori),f=CARATTERI[stile],dec=decorazioni(stile,d);
+  const prezzo=new Intl.NumberFormat("it-IT",{style:"currency",currency:d.valuta??"EUR"});
+  const script=d.ospite.script??"/ospite.js";
+  const titolo=d.nome+" · "+d.tipo+" a "+d.citta;
+
+  const menu=d.menu.map((s,i)=>`
+      <section class="sezione" aria-labelledby="menu-${i}">
+        <h3 id="menu-${i}">${esc(s.titolo)}</h3>
+        <ul class="piatti">${s.piatti.map(p=>`
+          <li><div class="riga"><span class="piatto">${esc(p.nome)}</span><span class="punti" aria-hidden="true"></span><span class="prezzo">${esc(prezzo.format(p.prezzo))}</span></div>${p.descrizione?`<p>${esc(p.descrizione)}</p>`:""}</li>`).join("")}
+        </ul>
+      </section>`).join("");
+  const orari=d.orari.map(o=>`<div><dt>${esc(o.giorni)}</dt><dd>${esc(o.ore)}</dd></div>`).join("");
+
+  return `<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>${esc(titolo)}</title>
+<meta name="description" content="${esc(d.motto)}">
+<meta name="generator" content="Ospite · generatore di demo (stile ${esc(stile)})">
+<meta name="theme-color" content="${stile==="mercato"?t.accento:t.sfondo}">
+<style>
+:root{--sfondo:${t.sfondo};--tenue:${t.tenue};--testo:${t.testo};--secondario:${t.secondario};--accento:${t.accento};--su-accento:${t.suAccento};--linea:${t.linea};--quadretti:${mescola(t.sfondo,t.accento,0.35)}cc;
+  --titoli:${f.titoli};--corpo:${f.corpo}}
+${CSS_BASE}${CSS_STILE[stile]}
 </style>
 </head>
-<body>
+<body class="stile-${esc(stile)}">
 ${d.fittizio?`<p class="avviso">Demo preparata da Ospite con dati di esempio: locale, piatti e prezzi sono inventati.</p>\n`:""}<header>
   <a class="marchio" href="#inizio">${esc(d.nome)}</a>
   <nav aria-label="Sezioni della pagina"><ul><li><a href="#storia">Chi siamo</a></li><li><a href="#menu">Menu</a></li><li><a href="#contatti">Orari e contatti</a></li></ul></nav>
 </header>
 <main id="inizio">
   <section class="apertura" aria-labelledby="titolo">
-    <p class="occhiello">${esc(d.tipo)} · ${esc(d.citta)}</p>
+    ${dec.primaTitolo}<p class="occhiello">${esc(d.tipo)} · ${esc(d.citta)}</p>
     <h1 id="titolo">${esc(d.nome)}</h1>
-    <p class="motto">${esc(d.motto)}</p>
-    <div class="azioni"><a class="cta" href="#contatti" data-apri-ospite>Prenota o chiedi al locale</a><a class="cta secondaria" href="#menu">Guarda il menu</a></div>
-  </section>
+    <p class="motto">${esc(d.motto)}</p>${dec.dopoMotto}
+    <div class="azioni"><a class="cta" href="#contatti" data-apri-ospite>Prenota o chiedi al locale</a><a class="cta secondaria" href="#menu">Guarda il menu</a></div>${dec.dopoAzioni??""}
+  </section>${dec.dopoApertura}
   <section class="blocco storia" id="storia" aria-labelledby="t-storia">
     <h2 id="t-storia">Chi siamo</h2>
     <p>${esc(d.descrizione)}</p>

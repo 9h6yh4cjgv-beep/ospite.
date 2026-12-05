@@ -1,0 +1,37 @@
+{
+  "slug": "pizzeria-forno-matto",
+  "stile": "mercato",
+  "fittizio": true,
+  "nome": "Forno Matto",
+  "tipo": "Pizzeria",
+  "citta": "Quartiere Esempio",
+  "motto": "Impasto di 48 ore, forno a legna e tavolate rumorose.",
+  "descrizione": "Pizza napoletana fatta come si deve, ma senza prendersi troppo sul serio. Farine macinate a pietra, pomodoro di una cooperativa del sud, mozzarella che arriva tre volte a settimana. Feste di compleanno e squadre di calcetto sono le benvenute: abbiamo tavoli lunghi fino a 24 persone.",
+  "indirizzo": "Via dei Forni 21, 00000 Quartiere Esempio",
+  "valuta": "EUR",
+  "orari": [
+    {"giorni": "Tutti i giorni", "ore": "18:30–23:30"},
+    {"giorni": "Sabato e domenica", "ore": "anche 12:00–15:00"}
+  ],
+  "menu": [
+    {"titolo": "Le classiche", "piatti": [
+      {"nome": "Margherita", "descrizione": "Pomodoro, fior di latte, basilico.", "prezzo": 7},
+      {"nome": "Marinara", "descrizione": "Pomodoro, aglio, origano.", "prezzo": 6},
+      {"nome": "Diavola", "descrizione": "Salame piccante e olio al peperoncino.", "prezzo": 9}
+    ]},
+    {"titolo": "Le matte", "piatti": [
+      {"nome": "Friarielli e salsiccia", "prezzo": 11},
+      {"nome": "Zucca e provola", "descrizione": "Crema di zucca, provola affumicata, noci.", "prezzo": 10.5}
+    ]},
+    {"titolo": "Fritti", "piatti": [
+      {"nome": "Frittatina di pasta", "prezzo": 4},
+      {"nome": "Montanarine", "descrizione": "Tre pizzette fritte al pomodoro.", "prezzo": 6}
+    ]},
+    {"titolo": "Da bere", "piatti": [
+      {"nome": "Birra artigianale alla spina", "prezzo": 5.5},
+      {"nome": "Limonata fatta da noi", "prezzo": 3.5}
+    ]}
+  ],
+  "colori": {"sfondo": "#fff8ec", "testo": "#1d1a17", "accento": "#b3261e"},
+  "ospite": {"locale": "0d3f5a7e-2b1c-4e8a-9f6d-5c4b3a291807", "script": "/ospite.js"}
+}

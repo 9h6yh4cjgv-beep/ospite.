@@ -37,7 +37,8 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 
 ## Fase 2 · Vetrina e demo
 
-- [ ] Hub delle demo rifatta: Federico la trova troppo semplice e stilizzata. Prima tre direzioni visive diverse e più particolari (screenshot in `docs/bozze/hub-demo/`), poi si realizza la più forte. Le tre direzioni diventano tre varianti del modello del generatore (vedi `docs/ricerca-generatori-siti.md`, sezione 4).
+- [x] (5 dicembre: stili `osteria`, `notte`, `mercato` nel generatore, screenshot a 1280 e 390 px in `docs/bozze/hub-demo/`, schermate 23–25 a posto; scelta `mercato`) Hub delle demo, prima parte: tre direzioni visive diverse e più particolari, come varianti del modello del generatore.
+- [ ] Hub delle demo rifatta nella direzione scelta (`mercato`, vedi `docs/bozze/hub-demo/README.md`) al posto di `gestionale/public/demo.html`, con le tre demo d'esempio come vetrine.
 - [x] (5 dicembre: 10 servizi confrontati; decisione: demo generate da un nostro modello statico, nessun servizio esterno per ogni demo, nessuna spesa) `docs/ricerca-generatori-siti.md`: servizi esterni che creano siti demo per ristoranti a basso costo (prezzo, qualità, esportazione del codice, API, condizioni d'uso), per spendere pochi token sulle demo.
 - [x] (5 dicembre: `strumenti/demo/genera.mjs` da file JSON a pagina statica con il pulsante di Ospite, 7 test, schermate 21–22 nel controllo a 390 px; uno stile, solo italiano, pulsante provato con risposte finte; vedi `docs/demo.md`) Generatore di demo: da nome, città e menu fittizio (o pubblico) produce un mini sito con Ospite già dentro, pronto da mandare a chi ci chiede il servizio.
 - [ ] Generatore di demo in inglese (testi fissi della pagina) per le prove a Cambridge.

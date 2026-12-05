@@ -48,13 +48,19 @@ const pagina='<!doctype html><html lang="it"><head><meta charset="utf-8"><meta n
   '<title>Ospite · Area ristoratore</title><link rel="stylesheet" href="/__telefono/entrata.css"></head>'+
   '<body><div id="radice"></div><script type="module" src="/__telefono/entrata.js"></script></body></html>';
 
-// Demo generata dal generatore (strumenti/demo/genera.mjs) con i dati di esempio, servita in memoria.
+// Demo generate dal generatore (strumenti/demo/genera.mjs) con i dati di esempio, servite in memoria:
+// /demo/esempio/ è lo stile «classico», /demo/<slug>/ gli altri esempi (uno per stile).
 const {generaDemo}=await import("../demo/genera.mjs");
-const demoEsempio=generaDemo(JSON.parse(await readFile(path.join(qui,"../demo/esempi/trattoria-del-borgo.json"),"utf8")));
+const esempiDemo=path.join(qui,"../demo/esempi");
+const demoEsempio=generaDemo(JSON.parse(await readFile(path.join(esempiDemo,"trattoria-del-borgo.json"),"utf8")));
+const demoPerSlug={};
+for(const f of ["osteria-la-pergola","ristorante-ardesia","pizzeria-forno-matto"])demoPerSlug[f]=generaDemo(JSON.parse(await readFile(path.join(esempiDemo,f+".json"),"utf8")));
 
 const server=createServer(async(req,res)=>{
   const url=new URL(req.url,"http://x");
   if(url.pathname==="/demo/esempio/"){res.writeHead(200,{"content-type":"text/html; charset=utf-8"});return res.end(demoEsempio);}
+  const slug=/^\/demo\/([a-z0-9-]+)\/$/.exec(url.pathname)?.[1];
+  if(slug&&demoPerSlug[slug]){res.writeHead(200,{"content-type":"text/html; charset=utf-8"});return res.end(demoPerSlug[slug]);}
   const nome=url.pathname.startsWith("/__telefono/")&&path.basename(url.pathname);
   if(nome&&file[nome]){res.writeHead(200,{"content-type":nome.endsWith(".css")?"text/css":"text/javascript"});return res.end(file[nome]);}
   if(/^\/[\w.-]+\.(otf|svg|png|html|js)$/.test(url.pathname)){
@@ -133,6 +139,10 @@ const schermate=[
   {nome:"21-demo-generata",url:"/demo/esempio/",api:apiPulsante,pronta:"text=Chiedi al locale"},
   {nome:"22-demo-cta-apre-pulsante",url:"/demo/esempio/",api:apiPulsante,pronta:"text=Chiedi al locale",
     azione:async p=>{await p.getByRole("link",{name:"Prenota o chiedi al locale"}).click();await p.waitForSelector("text=Come possiamo aiutarti?");}},
+  // Le tre direzioni visive della hub delle demo (stili «osteria», «notte», «mercato»), docs/bozze/hub-demo/.
+  {nome:"23-demo-stile-osteria",url:"/demo/osteria-la-pergola/",api:apiPulsante,pronta:"text=Chiedi al locale"},
+  {nome:"24-demo-stile-notte",url:"/demo/ristorante-ardesia/",api:apiPulsante,pronta:"text=Chiedi al locale"},
+  {nome:"25-demo-stile-mercato",url:"/demo/pizzeria-forno-matto/",api:apiPulsante,pronta:"text=Chiedi al locale"},
 ];
 
 // Misure fatte nella pagina: restituisce l'elenco dei problemi trovati.

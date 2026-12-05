@@ -10,6 +10,17 @@ Serve a preparare in pochi minuti un mini sito di prova per un ristorante, con i
    Il sito viene scritto in `public/demo/<slug>/index.html`, quindi dopo il deploy si apre su `https://<indirizzo del gestionale>/demo/<slug>/`.
 3. Se i dati non vanno bene il comando si ferma e dice cosa correggere (campo mancante, prezzo non numerico, colori poco leggibili…).
 
+## Stili
+
+Campo `stile` nel file di dati (se manca: `classico`). Stessi contenuti, aspetto diverso; esempi fittizi in `gestionale/strumenti/demo/esempi/`:
+
+- `classico` (Trattoria del Borgo): sobrio, crema e serif.
+- `osteria` (Osteria La Pergola): carta e inchiostro, centrato, timbro e cornice del menu.
+- `notte` (Ardesia): fondo scuro, accento schiarito in automatico, sezioni numerate.
+- `mercato` (Forno Matto): apertura a colori pieni, bollino, quadretti da tovaglia, cartellini del menu.
+
+Confronto e screenshot in `docs/bozze/hub-demo/`.
+
 ## Regole che il generatore fa rispettare
 
 - `fittizio` va scritto sempre: `true` per dati inventati (compare in cima «Demo preparata da Ospite con dati di esempio»), `false` solo quando il locale ha dato il permesso scritto di usare i suoi dati veri.
@@ -25,12 +36,11 @@ Screenshot a 390 px: `docs/telefono/21-demo-generata.jpg` e `docs/telefono/22-de
 
 ## Come è controllato
 
-- `gestionale/tests/demo-generatore.test.cjs` (7 test): dati di esempio validi, pulsante incluso, nessuna risorsa esterna, testi protetti, errori leggibili, contrasto, riga di comando.
-- Le schermate 21 e 22 del controllo a 390 px (`scripts/verifica.sh`): niente scorrimento orizzontale, comandi da 44 px, contrasto, etichette, titoli, tastiera; la 22 prova che il pulsante «Prenota o chiedi al locale» apre l'assistente.
+- `gestionale/tests/demo-generatore.test.cjs` (9 test, 2 sugli stili): dati di esempio validi, pulsante incluso, nessuna risorsa esterna, testi protetti, errori leggibili, contrasto, riga di comando.
+- Le schermate 21–25 del controllo a 390 px (`scripts/verifica.sh`): niente scorrimento orizzontale, comandi da 44 px, contrasto, etichette, titoli, tastiera; la 22 prova che il pulsante «Prenota o chiedi al locale» apre l'assistente.
 
 ## Limiti di oggi
 
-- Uno stile solo («classico»). Le tre direzioni visive della hub diventeranno altri valori di `stile`.
 - Solo italiano; per Cambridge serve la versione inglese dei testi fissi (la valuta GBP c'è già).
 - Niente foto né mappa: si aggiungeranno solo con immagini con diritti chiari.
 - Il locale di prova va creato nel gestionale vero: finché non c'è un deploy il pulsante della demo non può rispondere (provato solo con risposte finte, test simulato).

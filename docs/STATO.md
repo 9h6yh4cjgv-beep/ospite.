@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-05 · hub delle demo: tre direzioni visive
+- Tipo: sviluppo (con test simulato in Chromium)
+- Versione: branch `sviluppo`
+- Risultato osservato: il generatore di demo ha tre stili nuovi oltre a «classico»: `osteria` (carta e inchiostro, centrato, timbro rotondo, capolettera, menu in cornice), `notte` (fondo scuro, accento schiarito in automatico finché resta leggibile, sezioni numerate, menu a due colonne), `mercato` (apertura a colori pieni a tutta larghezza, bollino ruotato, striscia a quadretti da tovaglia, cartellini del menu con ombra piena). Stessi contenuti e struttura, decorazioni solo CSS/SVG nascoste ai lettori di schermo, nessuna risorsa esterna. Un esempio fittizio per stile (Osteria La Pergola, Ardesia, Forno Matto). Screenshot a 1280 e 390 px e confronto in `docs/bozze/hub-demo/`. Scelta per la hub: `mercato`, la più lontana dall'attuale che Federico trovava troppo semplice e la più riconoscibile sul telefono; le altre restano stili per le demo dei locali. Ho inteso «hub» come la pagina vetrina `gestionale/public/demo.html`. Corretti dopo aver guardato gli screenshot: capolettera su testo centrato, bollino troppo pieno sul telefono, cerchio decorativo che usciva dallo schermo e copriva i pulsanti.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`. Dopo → `8 passati, 0 falliti, 0 saltati`; test di `gestionale/` da 68 a 70 (2 nuovi in `tests/demo-generatore.test.cjs`: struttura e decorazioni nascoste in ogni stile, contrasto dello stile notte con quattro accenti); controllo a 390 px da 22 a 25 schermate, tutte a posto. Provato che i test nuovi falliscono con due guasti messi apposta (bollino senza `aria-hidden`, accento non schiarito). `node --check` ok. `npm view zod version` ancora fermo dopo 20 s: build non eseguita. Non eseguiti: Safari, telefono vero, caratteri veri di iPhone/Mac/Windows (screenshot con i sostituti di Linux), lettore di schermo, prova ospitata.
+- Prossimo passo: rifare la hub (`gestionale/public/demo.html`) nella direzione `mercato`, con le tre demo d'esempio come vetrine.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build).
+
 ## 2026-12-05 · generatore di demo
 - Tipo: sviluppo (con test simulato in Chromium)
 - Versione: branch `sviluppo`

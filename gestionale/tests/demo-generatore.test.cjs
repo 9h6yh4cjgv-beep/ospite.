@@ -80,3 +80,38 @@ test('riga di comando: scrive <cartella>/<slug>/index.html, esce con 1 su dati s
     assert.ok(!existsSync(join(temp,'..','fuori')));
   }finally{rmSync(temp,{recursive:true,force:true});}
 });
+
+// Stili della hub delle demo (docs/bozze/hub-demo/): un esempio per stile, palette sempre leggibile.
+test('ogni stile genera una pagina valida dal suo esempio, con la stessa struttura',async()=>{
+  const {STILI,controllaDati,generaDemo}=await gen();
+  assert.deepEqual(STILI,['classico','osteria','notte','mercato']);
+  const esempi={classico:'trattoria-del-borgo',osteria:'osteria-la-pergola',notte:'ristorante-ardesia',mercato:'pizzeria-forno-matto'};
+  for(const stile of STILI){
+    const d=JSON.parse(readFileSync('strumenti/demo/esempi/'+esempi[stile]+'.json','utf8'));
+    assert.equal(d.stile,stile);assert.equal(d.fittizio,true);
+    assert.deepEqual(controllaDati(d),[],stile);
+    const html=generaDemo(d);
+    assert.match(html,new RegExp('stile '+stile+'\\)'));
+    assert.match(html,new RegExp('<body class="stile-'+stile+'">'));
+    for(const id of ['titolo','t-storia','t-menu','t-contatti'])assert.equal(html.split('id="'+id+'"').length,2,stile+' '+id);
+    assert.match(html,/data-apri-ospite/);
+    assert.doesNotMatch(html,/https?:\/\/|@import|<link |<img /,stile);
+    // Le decorazioni non si leggono ad alta voce.
+    for(const m of html.matchAll(/class="(timbro|fregio|alone|filetto|bollino|tovaglia)"([^>]*)>/g))assert.match(m[2],/aria-hidden="true"/,stile+' '+m[1]);
+  }
+});
+
+test('stile «notte»: fondo scuro e accento schiarito restano leggibili',async()=>{
+  const {generaDemo,contrasto}=await gen();
+  const d=esempio();d.stile='notte';
+  for(const accento of ['#8a3b20','#1f4e8a','#5a1f6e','#0d5c3a']){
+    d.colori.accento=accento;
+    const html=generaDemo(d);
+    const v=k=>new RegExp('--'+k+':(#[0-9a-f]{6})').exec(html)[1];
+    assert.equal(v('sfondo'),d.colori.testo,'fondo scuro');
+    assert.ok(contrasto(v('testo'),v('sfondo'))>=7);
+    assert.ok(contrasto(v('accento'),v('sfondo'))>=6,accento+' accento sul fondo');
+    assert.ok(contrasto(v('su-accento'),v('accento'))>=6,accento+' testo dei pulsanti');
+    assert.ok(contrasto(v('secondario'),v('sfondo'))>=4.5);
+  }
+});
