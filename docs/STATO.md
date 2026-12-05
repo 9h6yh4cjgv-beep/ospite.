@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-05 · generatore di demo
+- Tipo: sviluppo (con test simulato in Chromium)
+- Versione: branch `sviluppo`
+- Risultato osservato: nuovo `gestionale/strumenti/demo/genera.mjs`: da un file JSON (nome, tipo, città, frase, descrizione, indirizzo, orari, menu con prezzi, tre colori, id del locale di prova) scrive `public/demo/<slug>/index.html`, una pagina sola senza pacchetti né risorse esterne, con il pulsante di Ospite dentro; «Prenota o chiedi al locale» apre direttamente il pulsante. Il generatore rifiuta dati incompleti e colori poco leggibili, protegge i testi, mette noindex e l'avviso «dati di esempio» quando `fittizio` è vero. Esempio fittizio: Trattoria del Borgo. Ospitata nel Worker, le richieste dalla demo finiscono in «Prove». Scelta: fatto prima della hub (che nel piano viene prima) perché le tre direzioni della hub sono varianti di questo modello (`stile`). Guida in `docs/demo.md`; aggiunto al piano il punto della versione inglese per Cambridge.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`. Dopo → `8 passati, 0 falliti, 0 saltati`; test di `gestionale/` da 61 a 68 (7 nuovi in `tests/demo-generatore.test.cjs`); controllo a 390 px da 20 a 22 schermate, tutte a posto (screenshot `docs/telefono/21-…` e `22-…`). Provato che i controlli falliscono con guasti messi apposta: protezione dei testi tolta (2 test falliti), controllo del contrasto tolto (1), noindex tolto (1), testo secondario chiaro e link bassi (schermate 21 e 22 «contrasto del testo 1.75:1»). Corretto dopo aver guardato lo screenshot: orari che andavano a capo a metà. `node --check` ok. `npm view zod version` ancora fermo dopo 20 s: build non eseguita. Non eseguiti: pulsante della demo contro il gestionale vero (serve il deploy e un locale di prova), Safari, telefono vero, prova ospitata.
+- Prossimo passo: hub delle demo con tre direzioni visive come tre valori di `stile` del generatore, screenshot in `docs/bozze/hub-demo/`.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build).
+
 ## 2026-12-05 · ricerca sui generatori di siti per le demo
 - Tipo: sviluppo (ricerca)
 - Versione: branch `sviluppo`

@@ -1,0 +1,39 @@
+{
+  "slug": "trattoria-del-borgo",
+  "stile": "classico",
+  "fittizio": true,
+  "nome": "Trattoria del Borgo",
+  "tipo": "Trattoria",
+  "citta": "Borgo Esempio",
+  "motto": "Cucina di casa, pasta tirata a mano e il vino della collina accanto.",
+  "descrizione": "Siamo una trattoria di famiglia nel centro del borgo. Ogni mattina tiriamo la pasta a mano e scegliamo le verdure al mercato; la sera accendiamo la brace. Accogliamo volentieri compleanni, cene di lavoro e gruppi fino a 40 persone nella sala del camino.",
+  "indirizzo": "Via dell'Esempio 12, 00000 Borgo Esempio",
+  "valuta": "EUR",
+  "orari": [
+    {"giorni": "Martedì – venerdì", "ore": "12:00–14:30 · 19:00–22:30"},
+    {"giorni": "Sabato e domenica", "ore": "12:00–15:00 · 19:00–23:00"},
+    {"giorni": "Lunedì", "ore": "Chiuso"}
+  ],
+  "menu": [
+    {"titolo": "Antipasti", "piatti": [
+      {"nome": "Tagliere del borgo", "descrizione": "Salumi e formaggi della valle, miele di castagno, pane caldo.", "prezzo": 14},
+      {"nome": "Fiori di zucca ripieni", "descrizione": "Ricotta, limone e menta, in pastella leggera.", "prezzo": 9.5},
+      {"nome": "Polpette al sugo della nonna", "prezzo": 8}
+    ]},
+    {"titolo": "Primi", "piatti": [
+      {"nome": "Tagliatelle al ragù bianco", "descrizione": "Pasta tirata a mano, ragù di vitello e salvia.", "prezzo": 13},
+      {"nome": "Ravioli di patate e pecorino", "descrizione": "Burro nocciola e timo.", "prezzo": 12.5},
+      {"nome": "Zuppa dell'orto", "descrizione": "Verdure del giorno e crostini all'olio.", "prezzo": 10}
+    ]},
+    {"titolo": "Secondi", "piatti": [
+      {"nome": "Tagliata alla brace", "descrizione": "Rosmarino, sale grosso e patate al forno.", "prezzo": 22},
+      {"nome": "Coniglio alla cacciatora", "descrizione": "Olive, pomodoro e polenta morbida.", "prezzo": 17}
+    ]},
+    {"titolo": "Dolci", "piatti": [
+      {"nome": "Torta di nocciole", "descrizione": "Con crema allo zabaione.", "prezzo": 6},
+      {"nome": "Panna cotta ai frutti di bosco", "prezzo": 6}
+    ]}
+  ],
+  "colori": {"sfondo": "#f8f4ec", "testo": "#2a2420", "accento": "#8a3b20"},
+  "ospite": {"locale": "0d3f5a7e-2b1c-4e8a-9f6d-5c4b3a291807", "script": "/ospite.js"}
+}
