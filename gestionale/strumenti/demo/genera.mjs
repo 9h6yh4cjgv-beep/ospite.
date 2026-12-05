@@ -83,7 +83,7 @@ const CARATTERI={
 };
 
 // Palette per stile, sempre derivata dai tre colori controllati in controllaDati.
-function tavolozza(stile,c){
+export function tavolozza(stile,c){
   let sfondo=c.sfondo,testo=c.testo,accento=c.accento,suAccento="#ffffff";
   if(stile==="notte"){
     // Sfondo scuro: si scambiano sfondo e testo (il contrasto resta ≥ 7:1) e si schiarisce l'accento

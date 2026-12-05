@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-05 · hub delle demo rifatta in stile «mercato»
+- Tipo: sviluppo (con test simulato in Chromium)
+- Versione: branch `sviluppo`
+- Risultato osservato: nuovo `gestionale/strumenti/demo/hub.mjs` che scrive `public/demo.html` e le 4 demo d'esempio in `public/demo/<slug>/` (prima esistevano solo in memoria nei test: dopo il deploy i link non avrebbero portato a niente). La hub è in stile `mercato` con i colori di Ospite: apertura terracotta «Meno messaggi. Più ospiti.», «Come funziona» in tre cartellini, una vetrina per ogni esempio con anteprima nei colori e nel carattere della demo (prima `mercato`), «Cosa provare» da cliente e da ristoratore. Nessuno script, nessun font o servizio esterno (la vecchia caricava Google Fonts), nessun cookie, avviso «dati inventati» in cima. Scelta: tolta la vecchia hub «La Corte» con chat simulata e pannello finto nel browser (resta nella storia di git), perché le demo generate hanno il pulsante vero di Ospite che scrive nella vista «Prove»; prezzi non mostrati finché Federico non decide. Screenshot in `docs/bozze/hub-demo/4-hub-*.jpg`; guida aggiornata in `docs/demo.md`.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`. Dopo → `8 passati, 0 falliti, 0 saltati`; test di `gestionale/` da 70 a 76 (6 nuovi in `tests/demo-hub.test.cjs`: file in `public/` uguali a quelli generati, un link per esempio verso una demo che esiste, niente risorse esterne né script, testi protetti, anteprime nascoste ai lettori di schermo, errore leggibile con un esempio rotto; 1 test saltato come prima). Controllo a 390 px da 25 a 26 schermate (nuova 26 «hub-demo»), tutte a posto. Provato che i controlli falliscono con guasti messi apposta: hub modificata a mano (1 test), anteprima senza `aria-hidden` (2), testo secondario chiaro (schermata 26 «contrasto 2.26:1»). Guardati gli screenshot a 1280 e 390 px. `npm view zod version` ancora fermo dopo 20 s: build non eseguita. Non eseguiti: hub e demo servite da Cloudflare vero (in particolare `/demo/<slug>/` → `index.html`), Safari, telefono vero, lettore di schermo, prova ospitata.
+- Prossimo passo: generatore di demo in inglese per le prove a Cambridge (i punti prima nel piano aspettano il deploy o Federico).
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build).
+
 ## 2026-12-05 · hub delle demo: tre direzioni visive
 - Tipo: sviluppo (con test simulato in Chromium)
 - Versione: branch `sviluppo`

@@ -33,7 +33,7 @@ Conseguenza importante: **le richieste arrivano nel gestionale solo quando qualc
 | `/` (gestionale) | tutti | benvenuto, "Accedi con ChatGPT" o "Apri il tuo pannello", link alla demo |
 | `/gestione` | ristoratore con accesso | se il locale non c'è: modulo "Configura il tuo locale" (nome, dominio HTTPS, informazioni). Poi il pannello: tre contatori (Ricevute, Da seguire, Confermate), agenda del mese, elenco richieste con ricerca per riferimento, cronologia recente, interruttore "Esportazione calendario", codice da incollare nel sito e link di prova |
 | `/gestione/ginepro` | solo l'email impostata in `OSPITE_DEMO_OWNER_EMAIL` | lo stesso pannello sul locale finto Trattoria Ginepro, sola lettura delle impostazioni |
-| `/demo.html` | tutti | vetrina commerciale con chat simulata (nessuna AI) e pannello finto nel browser |
+| `/demo.html` | tutti | hub delle demo in stile «mercato» (dal 5 dicembre, scritta da `strumenti/demo/hub.mjs`): come funziona e vetrine delle demo in `/demo/<slug>/`; nessuno script né risorsa esterna |
 | `/prova.html?locale=<id>` | ristoratore | pagina interna per provare il pulsante; le richieste finiscono in "Prove" |
 | `/pilota/` | chi fa il pilota | guida in inglese con video di 24 secondi per la prova a due dispositivi |
 | `/` (ingresso) | tutti | una frase che rimanda al sito del ristorante |

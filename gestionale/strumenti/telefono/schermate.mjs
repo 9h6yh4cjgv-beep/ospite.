@@ -143,6 +143,8 @@ const schermate=[
   {nome:"23-demo-stile-osteria",url:"/demo/osteria-la-pergola/",api:apiPulsante,pronta:"text=Chiedi al locale"},
   {nome:"24-demo-stile-notte",url:"/demo/ristorante-ardesia/",api:apiPulsante,pronta:"text=Chiedi al locale"},
   {nome:"25-demo-stile-mercato",url:"/demo/pizzeria-forno-matto/",api:apiPulsante,pronta:"text=Chiedi al locale"},
+  // Hub delle demo (public/demo.html, scritta da strumenti/demo/hub.mjs) nello stile «mercato».
+  {nome:"26-hub-demo",url:"/demo.html",pronta:"text=Le demo"},
 ];
 
 // Misure fatte nella pagina: restituisce l'elenco dei problemi trovati.

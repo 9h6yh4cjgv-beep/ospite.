@@ -10,6 +10,10 @@ Serve a preparare in pochi minuti un mini sito di prova per un ristorante, con i
    Il sito viene scritto in `public/demo/<slug>/index.html`, quindi dopo il deploy si apre su `https://<indirizzo del gestionale>/demo/<slug>/`.
 3. Se i dati non vanno bene il comando si ferma e dice cosa correggere (campo mancante, prezzo non numerico, colori poco leggibili…).
 
+## Hub e demo pubblicate
+
+`node strumenti/demo/hub.mjs` (dalla cartella `gestionale/`) rigenera insieme `public/demo.html` (la hub, una vetrina per ogni file in `esempi/`) e tutte le demo in `public/demo/<slug>/`. Dopo aver cambiato il generatore o un esempio va rilanciato: il test `tests/demo-hub.test.cjs` fallisce se i file in `public/` non sono aggiornati. Una demo per un locale vero non va messa in `esempi/` senza il suo permesso scritto.
+
 ## Stili
 
 Campo `stile` nel file di dati (se manca: `classico`). Stessi contenuti, aspetto diverso; esempi fittizi in `gestionale/strumenti/demo/esempi/`:

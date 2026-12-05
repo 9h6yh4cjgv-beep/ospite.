@@ -14,7 +14,9 @@ I colori arrivano dal file di dati e sono controllati per il contrasto; lo stile
 
 **`mercato`.** È la più lontana da quella di oggi (crema, serif sottile, toni spenti: proprio ciò che Federico trovava troppo semplice), si riconosce al primo sguardo anche sul telefono e regge bene titoli e prezzi grandi. `osteria` è elegante ma resta vicina all'attuale; `notte` è adatta a locali serali e di fascia alta, meno al ristorante di quartiere che è il primo cliente di Ospite. Tutte e tre restano disponibili come stili per le demo dei singoli locali: si sceglie quella più vicina al carattere del locale.
 
-Prossimo passo: la hub (oggi `gestionale/public/demo.html`) rifatta in direzione `mercato`, con le tre demo d'esempio come vetrine.
+## Hub rifatta (5 dicembre, secondo giro)
+
+`gestionale/public/demo.html` ora è scritta da `gestionale/strumenti/demo/hub.mjs` in stile `mercato` con i colori di Ospite (crema, verde quasi nero, terracotta): apertura rossa con «Meno messaggi. Più ospiti.», «Come funziona» in tre cartellini, una vetrina per ogni esempio in `strumenti/demo/esempi/` (anteprima con i colori e il carattere della demo, poi «Apri la demo →»), «Cosa provare» da cliente e da ristoratore. Lo stesso comando scrive le demo in `public/demo/<slug>/`, così dopo il deploy i link portano a pagine vere. Nessuno script, nessun font o servizio esterno (la vecchia hub caricava Google Fonts), nessun cookie. La vecchia hub «La Corte» (chat simulata e pannello finto nel browser) è stata tolta: resta nella storia di git; le demo hanno il pulsante vero di Ospite. Screenshot: `4-hub-computer.jpg`, `4-hub-telefono.jpg`.
 
 ## Come rifare gli screenshot
 
