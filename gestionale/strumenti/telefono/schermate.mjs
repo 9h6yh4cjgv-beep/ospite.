@@ -150,7 +150,21 @@ const schermate=[
   {nome:"28-demo-inglese-modulo",lingua:"en",url:"/demo/casa-esempio-cambridge/",api:apiPulsante,pronta:"text=Ask the restaurant",
     azione:async p=>{await p.getByRole("link",{name:"Book or ask the restaurant"}).click();await p.waitForSelector("text=How can we help?");
       await p.getByRole("button",{name:"Groups and events"}).click();await p.waitForSelector("text=Send to the restaurant");}},
+  // Sito di Ospite (strumenti/sito/sito.mjs): servizio, richiesta in due passaggi, conferma, informativa.
+  {nome:"29-sito-servizio",url:"/servizio.html",pronta:"text=Le richieste del tuo sito"},
+  {nome:"30-richiedi-passo-1",url:"/richiedi.html",pronta:"text=Passo 1 di 2"},
+  {nome:"31-richiedi-errore-passo-1",url:"/richiedi.html",pronta:"text=Passo 1 di 2",
+    azione:async p=>{await p.getByRole("button",{name:"Avanti"}).click();await p.waitForSelector("text=Scrivi il nome del locale.");}},
+  {nome:"32-richiedi-passo-2",url:"/richiedi.html",pronta:"text=Passo 1 di 2",azione:async p=>{await compilaPasso1(p);}},
+  {nome:"33-richiedi-inviata",url:"/richiedi.html",pronta:"text=Passo 1 di 2",api:()=>({status:201,body:{ricevuta:true}}),
+    azione:async p=>{await compilaPasso1(p);await p.getByLabel("Il tuo nome").fill("Anna Finta");await p.getByLabel("Email").fill("anna.finta@example.invalid");
+      await p.getByLabel(/Ho letto/).check();await p.getByRole("button",{name:"Invia la richiesta"}).click();await p.waitForSelector("text=Richiesta ricevuta");}},
+  {nome:"34-privacy",url:"/privacy.html",pronta:"text=Informativa sulla privacy"},
 ];
+async function compilaPasso1(p){
+  await p.getByLabel("Nome del locale").fill("Trattoria Fittizia del Ponte");await p.getByLabel("Città").fill("Bologna");
+  await p.getByLabel("Tipo di locale").selectOption("Pizzeria");await p.getByRole("button",{name:"Avanti"}).click();await p.waitForSelector("text=Come ti ricontattiamo");
+}
 
 // Misure fatte nella pagina: restituisce l'elenco dei problemi trovati.
 function misura(){

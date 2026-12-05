@@ -43,7 +43,9 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 - [x] (5 dicembre: `strumenti/demo/genera.mjs` da file JSON a pagina statica con il pulsante di Ospite, 7 test, schermate 21–22 nel controllo a 390 px; uno stile, solo italiano, pulsante provato con risposte finte; vedi `docs/demo.md`) Generatore di demo: da nome, città e menu fittizio (o pubblico) produce un mini sito con Ospite già dentro, pronto da mandare a chi ci chiede il servizio.
 - [x] (5 dicembre: campo `lingua` «en», testi fissi della pagina e del pulsante di Ospite in inglese, esempio fittizio Casa Esempio a Cambridge nella hub, 3 test, schermate 27–28 a posto; messaggi del server e assistente AI ancora in italiano) Generatore di demo in inglese (testi fissi della pagina) per le prove a Cambridge.
 - [ ] Assistente AI e messaggi d'errore del server in inglese per i locali di Cambridge (lingua scelta per locale nelle impostazioni). Dopo il primo deploy, quando si può provare l'AI vera.
-- [ ] Sito di Ospite: cosa fa, prezzi, richiesta del servizio in due passaggi, privacy.
+- [x] (5 dicembre: `strumenti/sito/sito.mjs` scrive `servizio.html`, `richiedi.html`, `grazie.html`, `privacy.html`; `/api/servizio` salva in `richieste_servizio` e avvisa per email; 15 test, schermate 29–34 a posto; prezzi non mostrati, informativa in bozza; vedi `docs/sito.md`) Sito di Ospite: cosa fa, prezzi, richiesta del servizio in due passaggi, privacy.
+- [F] Informativa sulla privacy del sito verificata da un professionista e punti `[DA COMPLETARE]` riempiti (titolare, contatto, Cloudflare, fornitore email); poi `BOZZA=false` in `strumenti/sito/sito.mjs`.
+- [ ] Prezzi sul sito quando Federico li decide (sezione «Quanto costa» di `strumenti/sito/sito.mjs`).
 
 ## Fase 3 · Prezzi e offerta
 

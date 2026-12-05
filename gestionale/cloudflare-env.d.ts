@@ -13,5 +13,6 @@ declare namespace Cloudflare {
     OSPITE_AI_CHIAVE?: string;
     OSPITE_AI_MODELLO?: string;
     OSPITE_AI_TETTO_MESE?: string;
+    OSPITE_AVVISI_SERVIZIO?: string;
   }
 }

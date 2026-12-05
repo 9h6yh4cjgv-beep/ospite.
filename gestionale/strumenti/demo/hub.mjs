@@ -70,7 +70,7 @@ function vetrina(d){
       </li>`;
 }
 
-const CSS=`:root{--sfondo:#fbf6ec;--tenue:#f3e9d6;--testo:#1c2b25;--secondario:#4d5a54;--accento:#b03a22;--quadretti:#e7c3b3;
+export const CSS=`:root{--sfondo:#fbf6ec;--tenue:#f3e9d6;--testo:#1c2b25;--secondario:#4d5a54;--accento:#b03a22;--quadretti:#e7c3b3;
   --titoli:"Arial Black","Archivo Black","Helvetica Neue",Arial,system-ui,sans-serif;--corpo:"Helvetica Neue",Arial,"Segoe UI",Roboto,system-ui,sans-serif}
 @font-face{font-family:OspiteBrand;src:url("/ospite-brand.otf");font-display:swap}
 *{box-sizing:border-box}
@@ -161,7 +161,7 @@ ${CSS}
 <p class="avviso">Pagina dimostrativa: i locali, i piatti e i prezzi delle demo sono inventati.</p>
 <header>
   <a class="marchio" href="#inizio" aria-label="Ospite, inizio pagina">ospite.</a>
-  <nav aria-label="Sezioni della pagina"><ul><li><a href="#come-funziona">Come funziona</a></li><li><a href="#demo">Le demo</a></li><li><a href="/">Area ristoratore</a></li></ul></nav>
+  <nav aria-label="Sezioni della pagina"><ul><li><a href="#come-funziona">Come funziona</a></li><li><a href="#demo">Le demo</a></li><li><a href="/servizio.html">Il servizio</a></li><li><a href="/">Area ristoratore</a></li></ul></nav>
 </header>
 <main id="inizio">
   <section class="apertura" aria-labelledby="titolo">
@@ -197,6 +197,7 @@ ${CSS}
 </main>
 <footer>
   <p class="marchio-piede">ospite.</p>
+  <p><a href="/servizio.html">Il servizio</a> · <a href="/richiedi.html">Richiedi Ospite per il tuo locale</a> · <a href="/privacy.html">Privacy</a></p>
   <p>Questa pagina non usa cookie e non carica nulla da altri siti.</p>
 </footer>
 </body>

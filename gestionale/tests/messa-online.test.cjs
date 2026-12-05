@@ -81,7 +81,7 @@ for(const f of fs.readdirSync('drizzle').filter(x=>x.endsWith('.sql')).sort())sq
 function prepare(sql,args=[]){
  return {bind:(...v)=>prepare(sql,v),first:()=>sqlite.prepare(sql).get(...args),run:()=>({meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}})};
 }
-const db={prepare};
+const db={prepare,batch:statements=>statements.map(s=>s.run())};
 function importTS(file,resolve,extra={}){
  const exports={};
  const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
@@ -92,6 +92,7 @@ const accesso=importTS('lib/accesso.ts',require);
 const model=importTS('lib/restaurant.ts',require);
 const richieste=importTS('lib/richieste.ts',require);
 const chat=importTS('lib/chat.ts',x=>x==='./richieste'?richieste:x==='./restaurant'?model:require(x));
+const servizio=importTS('lib/servizio.ts',require);
 const conta=t=>sqlite.prepare('SELECT COUNT(*) AS n FROM '+t).get().n;
 
 test('la pulizia toglie sessioni scadute e link vecchi, e lascia quelli che servono al limite orario',async()=>{
@@ -117,7 +118,7 @@ test('la pulizia toglie sessioni scadute e link vecchi, e lascia quelli che serv
 test('il Worker espone la pulizia programmata, registra solo conteggi e senza database non fa nulla',async()=>{
  const registro=[];
  const fetchHandler={fetch:()=>new Response('pagina')};
- const worker=importTS('worker/index.ts',n=>n==='vinext/server/fetch-handler'?{__esModule:true,default:fetchHandler}:n==='../lib/accesso'?accesso:n==='../lib/chat'?chat:n==='../lib/sicurezza'?importTS('lib/sicurezza.ts',require,{Response,Object}):require(n),{console:{info:m=>registro.push(m)},Response}).default;
+ const worker=importTS('worker/index.ts',n=>n==='vinext/server/fetch-handler'?{__esModule:true,default:fetchHandler}:n==='../lib/accesso'?accesso:n==='../lib/chat'?chat:n==='../lib/servizio'?servizio:n==='../lib/sicurezza'?importTS('lib/sicurezza.ts',require,{Response,Object}):require(n),{console:{info:m=>registro.push(m)},Response}).default;
  const pagina=await worker.fetch(new Request('https://x.example/'),{},{});
  assert.equal(await pagina.text(),'pagina');
  assert.equal(pagina.headers.get('x-frame-options'),'DENY','intestazioni di sicurezza su ogni risposta');
@@ -135,8 +136,13 @@ test('il Worker espone la pulizia programmata, registra solo conteggi e senza da
  const contatore=sqlite.prepare('INSERT INTO chat_contatori(chiave,conteggio,scade) VALUES(?,?,?)');
  contatore.run('ip:vecchio:2020-01-01T10',3,'2020-01-01T11:00:00.000Z');
  contatore.run('locale:v:mese-in-corso',7,new Date(adesso+86400_000).toISOString());
+ // Richieste del servizio: via quella di oltre 12 mesi fa, resta quella di ieri (informativa in public/privacy.html).
+ const rs=sqlite.prepare("INSERT INTO richieste_servizio(id,creata,locale,citta,tipo,sito,nome,email,telefono,messaggio,informativa,stato) VALUES(?,?,'Locale Fittizio','Città','Pizzeria','','Nome Finto','finto@example.invalid','','','v','Nuova')");
+ rs.run('rs-vecchia',new Date(adesso-400*86400_000).toISOString());
+ rs.run('rs-recente',new Date(adesso-86400_000).toISOString());
  await worker.scheduled({},{DB:db},{});
- assert.deepEqual(registro,['[pulizia] link tolti: 1, sessioni tolte: 1, contatori chat tolti: 1']);
+ assert.deepEqual(registro,['[pulizia] link tolti: 1, sessioni tolte: 1, contatori chat tolti: 1, richieste del servizio tolte: 1']);
+ assert.deepEqual(sqlite.prepare('SELECT id FROM richieste_servizio').all().map(r=>r.id),['rs-recente']);
  assert.equal(conta('chat_contatori'),1);
  assert.equal(conta('login_links'),1);
  assert.ok(!/@|[0-9a-f]{32}/.test(registro.join(' ')),'nel registro niente email né token');

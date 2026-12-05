@@ -36,14 +36,15 @@ export const INVII_ORA_IP = 20;
 
 // Conta un invio del modulo dall'indirizzo IP e dice se è ancora entro il tetto orario (vale per tutti i locali insieme).
 // Stessa tabella a scadenza dei contatori della chat (chat_contatori, pulita ogni notte); l'IP solo come impronta.
-export async function contaInvio(db: DbRichieste, ip: string, now = new Date()): Promise<boolean> {
+// `ambito` separa i contatori di moduli diversi ("modulo" = pulsante dei clienti, "servizio" = sito di Ospite).
+export async function contaInvio(db: DbRichieste, ip: string, now = new Date(), ambito = "modulo", tetto = INVII_ORA_IP): Promise<boolean> {
   const ora = now.toISOString().slice(0, 13);
   const fineOra = new Date(Date.parse(ora + ":00:00Z") + 3600_000).toISOString();
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("modulo:" + ip));
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ambito + ":" + ip));
   const impronta = Array.from(new Uint8Array(h).slice(0, 16), n => n.toString(16).padStart(2, "0")).join("");
   const [r] = await db.batch([
     db.prepare("INSERT INTO chat_contatori(chiave,conteggio,scade) VALUES(?,1,?) ON CONFLICT(chiave) DO UPDATE SET conteggio=conteggio+1 RETURNING conteggio")
-      .bind(`modulo-ip:${impronta}:${ora}`, fineOra),
+      .bind(`${ambito}-ip:${impronta}:${ora}`, fineOra),
   ]) as unknown as {results: {conteggio: number}[]}[];
-  return Number(r.results[0]?.conteggio) <= INVII_ORA_IP;
+  return Number(r.results[0]?.conteggio) <= tetto;
 }

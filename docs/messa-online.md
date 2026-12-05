@@ -35,7 +35,7 @@ Il comando stampa un `database_id` (forma `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`
 ```
 npx wrangler d1 migrations apply DB --remote
 ```
-Applica le 7 migrazioni di `drizzle/` (dalla `0000` alla `0006`, quella della cronologia degli stati). Va rifatto solo quando arriva una migrazione nuova.
+Applica le migrazioni di `drizzle/` (dalla `0000` alla `0008`, quella delle richieste del servizio dal sito di Ospite). Va rifatto solo quando arriva una migrazione nuova.
 
 ### 5. Variabili
 - In `wrangler.jsonc`, sezione `vars`: `OSPITE_DEMO_SITE_URL` = indirizzo del sito dimostrativo di Trattoria Ginepro quando sarà online (vuoto per ora: il pulsante di Ginepro resta chiuso). `OSPITE_INGRESS_URL` resta **vuoto** (sito unico).
@@ -55,6 +55,12 @@ Il gestionale manda due email: il link per entrare nel pannello e l'avviso «Nuo
    ```
    npx wrangler secret put OSPITE_EMAIL_CHIAVE
    ```
+6. Facoltativo ma consigliato: l'indirizzo che riceve le richieste del servizio dal sito di Ospite (`/richiedi.html`), anche questo come segreto perché è un indirizzo personale:
+   ```
+   npx wrangler secret put OSPITE_AVVISI_SERVIZIO
+   ```
+   Senza, le richieste restano solo nel database (tabella `richieste_servizio`, si leggono con `npx wrangler d1 execute ospite-gestionale --remote --command "SELECT * FROM richieste_servizio ORDER BY creata DESC"`).
+
 Se il fornitore rifiuta un invio, il gestore vede «invio non riuscito» su `/accesso`; la richiesta del cliente invece viene salvata comunque. Nel registro del Worker compaiono solo fornitore ed esito (es. `[email] invio non riuscito: brevo, risposta 401`), mai indirizzi o link.
 
 ### 5c. 👤 Chat con l'assistente AI (facoltativa)

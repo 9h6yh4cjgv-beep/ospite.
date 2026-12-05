@@ -45,3 +45,20 @@ export const chatContatori = sqliteTable("chat_contatori", {
   conteggio: integer("conteggio").notNull(),
   scade: text("scade").notNull()
 }, table => [index("chat_contatori_scade").on(table.scade)]);
+
+// Richieste del servizio dal sito di Ospite (migrazione 0008, lib/servizio.ts): cancellate dopo 12 mesi.
+export const richiesteServizio = sqliteTable("richieste_servizio", {
+  id: text("id").primaryKey(),
+  creata: text("creata").notNull(),
+  locale: text("locale").notNull(),
+  citta: text("citta").notNull(),
+  tipo: text("tipo").notNull(),
+  sito: text("sito").notNull(),
+  nome: text("nome").notNull(),
+  email: text("email").notNull(),
+  telefono: text("telefono").notNull(),
+  messaggio: text("messaggio").notNull(),
+  // Versione dell'informativa letta da chi ha inviato (VERSIONE_INFORMATIVA in lib/servizio.ts).
+  informativa: text("informativa").notNull(),
+  stato: text("stato").notNull()
+}, table => [index("richieste_servizio_creata").on(table.creata)]);

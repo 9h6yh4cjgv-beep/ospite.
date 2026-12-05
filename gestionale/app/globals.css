@@ -20,3 +20,4 @@ header{padding:.5rem 0}
    contorno del fuoco anche quando la tastiera è sul pulsante del calendario dentro i campi data e mese. */
 select{border-color:#6f8073}
 input:focus-within,textarea:focus-within{outline:3px solid #977039;outline-offset:3px}
+header nav{display:flex;flex-wrap:wrap;gap:0 1.2rem}

@@ -1,5 +1,5 @@
 // Configurazione del Worker del gestionale sul nostro account Cloudflare.
-// Nessun segreto qui: OSPITE_EXCHANGE_KEY, OSPITE_DEMO_OWNER_EMAIL, OSPITE_DEMO_RUN, OSPITE_EMAIL_CHIAVE e OSPITE_AI_CHIAVE
+// Nessun segreto qui: OSPITE_EXCHANGE_KEY, OSPITE_DEMO_OWNER_EMAIL, OSPITE_DEMO_RUN, OSPITE_EMAIL_CHIAVE, OSPITE_AI_CHIAVE e OSPITE_AVVISI_SERVIZIO
 // si impostano con `wrangler secret put <NOME>` (in locale: file .env, vedi .env.example).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -16,7 +16,7 @@
       "migrations_dir": "drizzle"
     }
   ],
-  // Pulizia di sessioni, link e contatori della chat scaduti ogni notte alle 03:17 UTC (worker/index.ts, funzione scheduled).
+  // Pulizia di sessioni, link, contatori della chat e richieste del servizio scaduti ogni notte alle 03:17 UTC (worker/index.ts, funzione scheduled).
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
     // Vuoto (consigliato) = sito unico: pulsante e /api/widget stanno qui. Solo per il vecchio ingresso separato.
