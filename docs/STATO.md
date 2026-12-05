@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-05 · demo in inglese per Cambridge
+- Tipo: sviluppo (con test simulato in Chromium)
+- Versione: branch `sviluppo`
+- Risultato osservato: il generatore di demo ha il campo `lingua` (`it` predefinito, `en`). In inglese cambiano tutti i testi fissi della pagina (navigazione, pulsanti, sezioni, avviso «sample data», piè di pagina), il titolo («… in Cambridge») e i prezzi (`£14.00`). Scelta: tradotto anche il pulsante di Ospite (`public/ospite.js`, attributo `data-lingua="en"`), perché una pagina inglese con «Chiedi al locale» in italiano non sarebbe presentabile; senza l'attributo il pulsante è identico a prima, e le demo italiane già pubblicate sono uguali byte per byte. In inglese i messaggi d'errore del server diventano un messaggio generico inglese. Nuovo esempio fittizio Casa Esempio (cucina italiana a Cambridge, stile `osteria`, indirizzo inventato), pubblicato in `public/demo/casa-esempio-cambridge/` e nella hub come «Stile Osteria · in inglese». Restano in italiano: assistente AI, email e pannello del gestore; aggiunto al piano il punto per l'AI e i messaggi del server in inglese. Guida in `docs/demo.md`.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`. Dopo → `8 passati, 0 falliti, 0 saltati`; test di `gestionale/` 79 passati (3 nuovi in `tests/demo-generatore.test.cjs`: pagina inglese senza testi fissi italiani, lingua non prevista rifiutata, stesse chiavi nei due dizionari del pulsante e nessun testo fisso fuori dizionario); controllo a 390 px da 26 a 28 schermate (27 «demo-inglese», 28 il pulsante aperto dal link «Book or ask the restaurant» fino al modulo inglese), tutte a posto; il controllo della lingua della pagina ora accetta la lingua attesa per schermata. Provato che i test falliscono con guasti messi apposta (testo italiano rimasto, attributo `data-lingua` tolto, chiave mancante nel dizionario inglese: 3 test falliti). Guardato lo screenshot 28. `node --check public/ospite.js` ok. `npm view zod version` ancora fermo dopo 20 s: build non eseguita. Non eseguiti: revisione dei testi inglesi da un madrelingua, Safari, telefono vero, pulsante contro il gestionale vero, prova ospitata.
+- Prossimo passo: sito di Ospite (cosa fa, richiesta del servizio in due passaggi, privacy), senza prezzi finché Federico non decide.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build).
+
 ## 2026-12-05 · hub delle demo rifatta in stile «mercato»
 - Tipo: sviluppo (con test simulato in Chromium)
 - Versione: branch `sviluppo`

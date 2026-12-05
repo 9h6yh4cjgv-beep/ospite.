@@ -115,3 +115,44 @@ test('stile «notte»: fondo scuro e accento schiarito restano leggibili',async(
     assert.ok(contrasto(v('secondario'),v('sfondo'))>=4.5);
   }
 });
+
+// Demo in inglese per le prove a Cambridge (campo «lingua»): testi fissi della pagina e del pulsante.
+test('lingua «en»: pagina in inglese, sterline, pulsante in inglese; nessun testo fisso italiano',async()=>{
+  const {controllaDati,generaDemo,LINGUE}=await gen();
+  assert.deepEqual(LINGUE,['it','en']);
+  const d=JSON.parse(readFileSync('strumenti/demo/esempi/casa-esempio-cambridge.json','utf8'));
+  assert.equal(d.lingua,'en');assert.equal(d.fittizio,true);
+  assert.deepEqual(controllaDati(d),[]);
+  const html=generaDemo(d);
+  assert.match(html,/^<!doctype html>\n<html lang="en">/);
+  assert.match(html,/<title>Casa Esempio · Italian kitchen in Cambridge<\/title>/);
+  assert.match(html,/sample data/);
+  assert.match(html,/£14\.00/);
+  assert.match(html,/data-apri-ospite>Book or ask the restaurant</);
+  assert.match(html,/data-locale="0d3f5a7e-2b1c-4e8a-9f6d-5c4b3a291807" data-lingua="en" defer/);
+  // I testi fissi italiani non restano nella versione inglese (contenuto visibile, senza CSS e script).
+  const visibile=html.replace(/<style>[\s\S]*?<\/style>|<script>[\s\S]*?<\/script>|<meta[^>]*>/g,'');
+  for(const it of ['Chi siamo','Orari e contatti','Prenota','Guarda il menu','Dove siamo','dati di esempio','Richieste gestite',' a Cambridge'])
+    assert.ok(!visibile.includes(it),'resta in italiano: '+it);
+  // Senza «lingua» resta italiano e senza data-lingua (le demo esistenti non cambiano).
+  delete d.lingua;
+  const it=generaDemo(d);
+  assert.match(it,/<html lang="it">/);assert.doesNotMatch(it,/data-lingua/);
+  assert.match(it,/Italian kitchen a Cambridge/);
+});
+
+test('lingua non prevista rifiutata',async()=>{
+  const {controllaDati}=await gen();
+  const d=esempio();d.lingua='fr';
+  assert.match(controllaDati(d).join('\n'),/lingua: una tra it, en/);
+});
+
+test('ospite.js: stessi testi in italiano e in inglese, scelti con data-lingua',()=>{
+  const js=readFileSync('public/ospite.js','utf8');
+  const blocco=lingua=>{const m=new RegExp('lang:"'+lingua+'",([\\s\\S]*?)\\n  \\}').exec(js);assert.ok(m,lingua);return [...m[1].matchAll(/(\w+):"/g)].map(x=>x[1]).sort();};
+  assert.deepEqual(blocco('en'),blocco('it'),'stesse chiavi nelle due lingue');
+  assert.match(js,/script\.dataset\.lingua === "en"/);
+  // Nell'HTML del pulsante non restano testi fissi fuori dal dizionario.
+  const html=/ui\.innerHTML = `<style>[\s\S]*?<\/style>([\s\S]*?)`;/.exec(js)[1];
+  for(const t of html.matchAll(/>([^<>$]+)</g))assert.match(t[1],/^\s*$/,'testo fisso nel pulsante: '+t[1]);
+});

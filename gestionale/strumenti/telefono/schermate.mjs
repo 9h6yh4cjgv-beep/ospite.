@@ -54,7 +54,7 @@ const {generaDemo}=await import("../demo/genera.mjs");
 const esempiDemo=path.join(qui,"../demo/esempi");
 const demoEsempio=generaDemo(JSON.parse(await readFile(path.join(esempiDemo,"trattoria-del-borgo.json"),"utf8")));
 const demoPerSlug={};
-for(const f of ["osteria-la-pergola","ristorante-ardesia","pizzeria-forno-matto"])demoPerSlug[f]=generaDemo(JSON.parse(await readFile(path.join(esempiDemo,f+".json"),"utf8")));
+for(const f of ["osteria-la-pergola","ristorante-ardesia","pizzeria-forno-matto","casa-esempio-cambridge"])demoPerSlug[f]=generaDemo(JSON.parse(await readFile(path.join(esempiDemo,f+".json"),"utf8")));
 
 const server=createServer(async(req,res)=>{
   const url=new URL(req.url,"http://x");
@@ -145,6 +145,11 @@ const schermate=[
   {nome:"25-demo-stile-mercato",url:"/demo/pizzeria-forno-matto/",api:apiPulsante,pronta:"text=Chiedi al locale"},
   // Hub delle demo (public/demo.html, scritta da strumenti/demo/hub.mjs) nello stile «mercato».
   {nome:"26-hub-demo",url:"/demo.html",pronta:"text=Le demo"},
+  // Demo in inglese per le prove a Cambridge: testi della pagina e del pulsante in inglese (data-lingua="en").
+  {nome:"27-demo-inglese",lingua:"en",url:"/demo/casa-esempio-cambridge/",api:apiPulsante,pronta:"text=Ask the restaurant"},
+  {nome:"28-demo-inglese-modulo",lingua:"en",url:"/demo/casa-esempio-cambridge/",api:apiPulsante,pronta:"text=Ask the restaurant",
+    azione:async p=>{await p.getByRole("link",{name:"Book or ask the restaurant"}).click();await p.waitForSelector("text=How can we help?");
+      await p.getByRole("button",{name:"Groups and events"}).click();await p.waitForSelector("text=Send to the restaurant");}},
 ];
 
 // Misure fatte nella pagina: restituisce l'elenco dei problemi trovati.
@@ -177,7 +182,7 @@ function misura(){
 
 // Controlli di accessibilità fatti nella pagina (anche dentro lo shadow DOM del pulsante dei clienti).
 // Restituisce l'elenco dei problemi trovati.
-function accessibilita(){
+function accessibilita(lingua="it"){
   const problemi=[],tutti=[],radici=[document];
   (function giro(r){for(const el of r.querySelectorAll("*")){tutti.push(el);if(el.shadowRoot){radici.push(el.shadowRoot);giro(el.shadowRoot);}}})(document);
   const sopra=el=>el.parentElement??el.getRootNode().host??null;
@@ -229,7 +234,7 @@ function accessibilita(){
   for(const el of tutti.filter(e=>e.tagName==="IMG"&&!e.hasAttribute("alt")))problemi.push("immagine senza testo alternativo: "+el.src);
   for(const el of tutti.filter(e=>+e.getAttribute("tabindex")>0))problemi.push("tabindex positivo cambia l'ordine della tastiera: "+descr(el));
   for(const r of radici){const visti=new Set();for(const el of r.querySelectorAll("[id]")){if(visti.has(el.id))problemi.push("id ripetuto: «"+el.id+"»");visti.add(el.id);}}
-  if(document.documentElement.lang!=="it")problemi.push("lingua della pagina non italiana: lang=«"+document.documentElement.lang+"»");
+  if(document.documentElement.lang!==lingua)problemi.push("lingua della pagina diversa da «"+lingua+"»: lang=«"+document.documentElement.lang+"»");
   if(!document.querySelector("main"))problemi.push("manca la zona principale (<main>)");
   const titoli=[...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter(visibile);
   const h1=titoli.filter(h=>h.tagName==="H1").length;
@@ -282,7 +287,7 @@ for(const s of schermate){
     if(s.azione)await s.azione(p);
     await p.evaluate(()=>document.fonts.ready);
     problemi=await p.evaluate(misura);
-    problemi.push(...await p.evaluate(accessibilita));
+    problemi.push(...await p.evaluate(accessibilita,s.lingua??"it"));
     // Tastiera: Tab da cima a fondo, senza cambiare la schermata (lo screenshot si fa dopo, in cima).
     const elenco=await p.evaluate(raggiungibili),visti=new Set();
     await p.evaluate(()=>{let e=document.activeElement;while(e?.shadowRoot?.activeElement)e=e.shadowRoot.activeElement;e?.blur?.();window.scrollTo(0,0);});

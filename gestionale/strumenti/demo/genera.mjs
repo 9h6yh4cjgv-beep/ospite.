@@ -7,7 +7,9 @@
 //   - testi sempre protetti (niente HTML dai dati), colori controllati per il contrasto WCAG;
 //   - pagina marcata noindex e con l'avviso «demo con dati di esempio»;
 //   - ospitata nel Worker (public/demo/<slug>/): le richieste dal pulsante finiscono in «Prove»;
-//   - quattro stili («classico», «osteria», «notte», «mercato») con gli stessi contenuti, vedi docs/demo.md.
+//   - quattro stili («classico», «osteria», «notte», «mercato») con gli stessi contenuti, vedi docs/demo.md;
+//   - due lingue per i testi fissi della pagina e del pulsante («it» predefinito, «en» per le prove a Cambridge):
+//     i testi dei dati (nome, menu, orari…) si scrivono già nella lingua scelta.
 //
 // Uso (dalla cartella gestionale/):
 //   node strumenti/demo/genera.mjs strumenti/demo/esempi/trattoria-del-borgo.json [cartella]
@@ -22,6 +24,35 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COLORE=/^#[0-9a-f]{6}$/i;
 const VALUTE=["EUR","GBP"];
+export const LINGUE=["it","en"];
+
+// Testi fissi della pagina per lingua. Le funzioni ricevono i dati della demo.
+const TESTI={
+  it:{
+    locale:"it-IT",valuta:"EUR",
+    titolo:d=>d.nome+" · "+d.tipo+" a "+d.citta,
+    avviso:"Demo preparata da Ospite con dati di esempio: locale, piatti e prezzi sono inventati.",
+    navEtichetta:"Sezioni della pagina",chiSiamo:"Chi siamo",menu:"Menu",contatti:"Orari e contatti",
+    prenota:"Prenota o chiedi al locale",guardaMenu:"Guarda il menu",
+    menuNota:"Una selezione dei piatti. Il menu cambia con le stagioni.",
+    contattiNota:"Per prenotare, chiedere informazioni o organizzare una cena di gruppo usa il pulsante «Chiedi al locale» in basso a destra: rispondiamo appena possibile.",
+    orari:"Orari",dove:"Dove siamo",
+    doveNota:"Per arrivare o per esigenze particolari (passeggini, sedie a rotelle, allergie) scrivici dal pulsante.",
+    esempio:" · locale di esempio",gestite:"Richieste gestite con Ospite.",
+  },
+  en:{
+    locale:"en-GB",valuta:"GBP",
+    titolo:d=>d.nome+" · "+d.tipo+" in "+d.citta,
+    avviso:"Demo prepared by Ospite with sample data: the restaurant, dishes and prices are made up.",
+    navEtichetta:"Page sections",chiSiamo:"About us",menu:"Menu",contatti:"Opening hours and contact",
+    prenota:"Book or ask the restaurant",guardaMenu:"See the menu",
+    menuNota:"A selection of our dishes. The menu changes with the seasons.",
+    contattiNota:"To book, ask a question or plan a group dinner, use the “Ask the restaurant” button at the bottom right: we will reply as soon as we can.",
+    orari:"Opening hours",dove:"Find us",
+    doveNota:"For directions or special needs (pushchairs, wheelchairs, allergies), message us from the button.",
+    esempio:" · sample restaurant",gestite:"Requests handled with Ospite.",
+  },
+};
 
 // ---------- colori ----------
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -39,6 +70,7 @@ export function controllaDati(d){
   for(const [k,max] of [["nome",80],["citta",60],["tipo",40],["motto",120],["descrizione",600],["indirizzo",160]])
     if(!testo(d[k],max))e.push(k+": testo obbligatorio (max "+max+" caratteri)");
   if(d.stile!==undefined&&!STILI.includes(d.stile))e.push("stile: uno tra "+STILI.join(", "));
+  if(d.lingua!==undefined&&!LINGUE.includes(d.lingua))e.push("lingua: una tra "+LINGUE.join(", "));
   if(d.valuta!==undefined&&!VALUTE.includes(d.valuta))e.push("valuta: una tra "+VALUTE.join(", "));
   if(d.fittizio!==true&&d.fittizio!==false)e.push("fittizio: true per dati inventati, false solo con il permesso scritto del locale");
   if(!Array.isArray(d.orari)||d.orari.length<1||d.orari.length>10)e.push("orari: da 1 a 10 righe");
@@ -263,9 +295,10 @@ export function generaDemo(d){
   if(errori.length)throw Object.assign(new Error("dati della demo non validi:\n- "+errori.join("\n- ")),{errori});
   const stile=d.stile??"classico";
   const t=tavolozza(stile,d.colori),f=CARATTERI[stile],dec=decorazioni(stile,d);
-  const prezzo=new Intl.NumberFormat("it-IT",{style:"currency",currency:d.valuta??"EUR"});
+  const lingua=d.lingua??"it",T=TESTI[lingua];
+  const prezzo=new Intl.NumberFormat(T.locale,{style:"currency",currency:d.valuta??T.valuta});
   const script=d.ospite.script??"/ospite.js";
-  const titolo=d.nome+" · "+d.tipo+" a "+d.citta;
+  const titolo=T.titolo(d);
 
   const menu=d.menu.map((s,i)=>`
       <section class="sezione" aria-labelledby="menu-${i}">
@@ -277,7 +310,7 @@ export function generaDemo(d){
   const orari=d.orari.map(o=>`<div><dt>${esc(o.giorni)}</dt><dd>${esc(o.ore)}</dd></div>`).join("");
 
   return `<!doctype html>
-<html lang="it">
+<html lang="${lingua}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -293,39 +326,39 @@ ${CSS_BASE}${CSS_STILE[stile]}
 </style>
 </head>
 <body class="stile-${esc(stile)}">
-${d.fittizio?`<p class="avviso">Demo preparata da Ospite con dati di esempio: locale, piatti e prezzi sono inventati.</p>\n`:""}<header>
+${d.fittizio?`<p class="avviso">${T.avviso}</p>\n`:""}<header>
   <a class="marchio" href="#inizio">${esc(d.nome)}</a>
-  <nav aria-label="Sezioni della pagina"><ul><li><a href="#storia">Chi siamo</a></li><li><a href="#menu">Menu</a></li><li><a href="#contatti">Orari e contatti</a></li></ul></nav>
+  <nav aria-label="${T.navEtichetta}"><ul><li><a href="#storia">${T.chiSiamo}</a></li><li><a href="#menu">${T.menu}</a></li><li><a href="#contatti">${T.contatti}</a></li></ul></nav>
 </header>
 <main id="inizio">
   <section class="apertura" aria-labelledby="titolo">
     ${dec.primaTitolo}<p class="occhiello">${esc(d.tipo)} · ${esc(d.citta)}</p>
     <h1 id="titolo">${esc(d.nome)}</h1>
     <p class="motto">${esc(d.motto)}</p>${dec.dopoMotto}
-    <div class="azioni"><a class="cta" href="#contatti" data-apri-ospite>Prenota o chiedi al locale</a><a class="cta secondaria" href="#menu">Guarda il menu</a></div>${dec.dopoAzioni??""}
+    <div class="azioni"><a class="cta" href="#contatti" data-apri-ospite>${T.prenota}</a><a class="cta secondaria" href="#menu">${T.guardaMenu}</a></div>${dec.dopoAzioni??""}
   </section>${dec.dopoApertura}
   <section class="blocco storia" id="storia" aria-labelledby="t-storia">
-    <h2 id="t-storia">Chi siamo</h2>
+    <h2 id="t-storia">${T.chiSiamo}</h2>
     <p>${esc(d.descrizione)}</p>
   </section>
   <section class="blocco" id="menu" aria-labelledby="t-menu">
-    <h2 id="t-menu">Menu</h2>
-    <p>Una selezione dei piatti. Il menu cambia con le stagioni.</p>
+    <h2 id="t-menu">${T.menu}</h2>
+    <p>${T.menuNota}</p>
     <div class="menu">${menu}
     </div>
   </section>
   <section class="blocco" id="contatti" aria-labelledby="t-contatti">
-    <h2 id="t-contatti">Orari e contatti</h2>
-    <p>Per prenotare, chiedere informazioni o organizzare una cena di gruppo usa il pulsante «Chiedi al locale» in basso a destra: rispondiamo appena possibile.</p>
+    <h2 id="t-contatti">${T.contatti}</h2>
+    <p>${T.contattiNota}</p>
     <div class="info">
-      <div class="scheda"><h3>Orari</h3><dl>${orari}</dl></div>
-      <div class="scheda"><h3>Dove siamo</h3><address><p>${esc(d.indirizzo)}</p></address><p>Per arrivare o per esigenze particolari (passeggini, sedie a rotelle, allergie) scrivici dal pulsante.</p></div>
+      <div class="scheda"><h3>${T.orari}</h3><dl>${orari}</dl></div>
+      <div class="scheda"><h3>${T.dove}</h3><address><p>${esc(d.indirizzo)}</p></address><p>${T.doveNota}</p></div>
     </div>
   </section>
 </main>
 <footer>
-  <p>© ${esc(d.nome)}${d.fittizio?" · locale di esempio":""}</p>
-  <p>Richieste gestite con Ospite.</p>
+  <p>© ${esc(d.nome)}${d.fittizio?T.esempio:""}</p>
+  <p>${T.gestite}</p>
 </footer>
 <script>
 // «Prenota o chiedi al locale» apre il pulsante di Ospite se è già comparso; altrimenti porta ai contatti.
@@ -334,7 +367,7 @@ document.querySelector("[data-apri-ospite]").addEventListener("click",function(e
   if(!t)return;e.preventDefault();if(t.getAttribute("aria-expanded")!=="true")t.click();
 });
 </script>
-<script src="${esc(script)}" data-locale="${esc(d.ospite.locale)}" defer></script>
+<script src="${esc(script)}" data-locale="${esc(d.ospite.locale)}"${lingua==="it"?"":` data-lingua="${lingua}"`} defer></script>
 </body>
 </html>
 `;

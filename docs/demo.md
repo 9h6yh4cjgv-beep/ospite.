@@ -25,6 +25,12 @@ Campo `stile` nel file di dati (se manca: `classico`). Stessi contenuti, aspetto
 
 Confronto e screenshot in `docs/bozze/hub-demo/`.
 
+## Lingua (demo in inglese per Cambridge)
+
+Campo `lingua` nel file di dati: `it` (se manca) oppure `en`. Con `en` cambiano tutti i testi fissi della pagina (menu di navigazione, pulsanti, titoli delle sezioni, avviso «sample data», piè di pagina), il titolo diventa «… in Cambridge», i prezzi si scrivono `£14.00` (sterline se `valuta` manca) e anche il pulsante di Ospite parla inglese («Ask the restaurant», modulo, chat), perché la pagina gli passa `data-lingua="en"`. I testi del locale (nome, descrizione, menu, orari) vanno scritti già in inglese nel file di dati. Esempio fittizio: `esempi/casa-esempio-cambridge.json` (Casa Esempio, stile `osteria`), che compare nella hub come «Stile Osteria · in inglese». Screenshot a 390 px: `docs/telefono/27-demo-inglese.jpg` e `docs/telefono/28-demo-inglese-modulo.jpg`.
+
+Cosa resta in italiano anche con `en`: i messaggi d'errore del server (il pulsante mostra al loro posto un messaggio generico in inglese), le email al gestore, il pannello del gestore e le risposte dell'assistente AI (oggi le sue istruzioni sono in italiano; non provato con la chiave vera).
+
 ## Regole che il generatore fa rispettare
 
 - `fittizio` va scritto sempre: `true` per dati inventati (compare in cima «Demo preparata da Ospite con dati di esempio»), `false` solo quando il locale ha dato il permesso scritto di usare i suoi dati veri.
@@ -40,11 +46,11 @@ Screenshot a 390 px: `docs/telefono/21-demo-generata.jpg` e `docs/telefono/22-de
 
 ## Come è controllato
 
-- `gestionale/tests/demo-generatore.test.cjs` (9 test, 2 sugli stili): dati di esempio validi, pulsante incluso, nessuna risorsa esterna, testi protetti, errori leggibili, contrasto, riga di comando.
-- Le schermate 21–25 del controllo a 390 px (`scripts/verifica.sh`): niente scorrimento orizzontale, comandi da 44 px, contrasto, etichette, titoli, tastiera; la 22 prova che il pulsante «Prenota o chiedi al locale» apre l'assistente.
+- `gestionale/tests/demo-generatore.test.cjs` (12 test: 2 sugli stili, 3 sulla lingua inglese, compreso il pulsante): dati di esempio validi, pulsante incluso, nessuna risorsa esterna, testi protetti, errori leggibili, contrasto, riga di comando.
+- Le schermate 21–28 del controllo a 390 px (`scripts/verifica.sh`): niente scorrimento orizzontale, comandi da 44 px, contrasto, etichette, titoli, tastiera; la 22 prova che il pulsante «Prenota o chiedi al locale» apre l'assistente.
 
 ## Limiti di oggi
 
-- Solo italiano; per Cambridge serve la versione inglese dei testi fissi (la valuta GBP c'è già).
+- Due lingue (italiano, inglese); in inglese restano in italiano i messaggi del server e l'assistente AI (vedi sopra).
 - Niente foto né mappa: si aggiungeranno solo con immagini con diritti chiari.
 - Il locale di prova va creato nel gestionale vero: finché non c'è un deploy il pulsante della demo non può rispondere (provato solo con risposte finte, test simulato).

@@ -50,17 +50,20 @@ function vetrina(d){
   const stile=d.stile??"classico",t=tavolozza(stile,d.colori);
   const [fondo,inchiostro]=stile==="notte"?[t.sfondo,t.testo]:[t.accento,"#ffffff"];
   const piatti=d.menu.flatMap(s=>s.piatti).slice(0,3).map(p=>esc(p.nome)).join(" · ");
+  // Demo in un'altra lingua (es. inglese per Cambridge): etichetta in italiano, testi del locale marcati con lang.
+  const lingua=d.lingua??"it",lang=lingua==="it"?"":` lang="${esc(lingua)}"`;
+  const inLingua={en:" · in inglese"}[lingua]??"";
   return `
       <li class="vetrina">
-        <div class="anteprima stile-${esc(stile)}" style="--fondo:${fondo};--inchiostro:${inchiostro}" aria-hidden="true">
+        <div class="anteprima stile-${esc(stile)}"${lang} style="--fondo:${fondo};--inchiostro:${inchiostro}" aria-hidden="true">
           <span class="anteprima-tipo">${esc(d.tipo)} · ${esc(d.citta)}</span>
           <span class="anteprima-nome">${esc(d.nome)}</span>
           <span class="anteprima-piatti">${piatti}</span>
         </div>
         <div class="vetrina-testo">
-          <p class="etichetta">Stile ${esc(NOME_STILE[stile])}</p>
-          <h3>${esc(d.nome)}</h3>
-          <p>${esc(d.motto)}</p>
+          <p class="etichetta">Stile ${esc(NOME_STILE[stile])}${inLingua}</p>
+          <h3${lang}>${esc(d.nome)}</h3>
+          <p${lang}>${esc(d.motto)}</p>
           <p class="per-chi">${esc(PER_CHI[stile])}</p>
           <a class="cta piena" href="/demo/${esc(d.slug)}/">Apri la demo<span class="nascosto"> di ${esc(d.nome)}</span> →</a>
         </div>
