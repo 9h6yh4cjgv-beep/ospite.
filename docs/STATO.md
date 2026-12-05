@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-05 · ricerca sui generatori di siti per le demo
+- Tipo: sviluppo (ricerca)
+- Versione: branch `sviluppo`
+- Risultato osservato: scritto `docs/ricerca-generatori-siti.md` con 10 servizi (Lovable, Bolt, v0, Framer, Durable, 10Web, Hostinger, GoDaddy Airo, Wix, Emergent): prezzi, crediti, esportazione del codice, API, possibilità di inserire il pulsante di Ospite. Nessuno offre insieme API pubblica a prezzo noto, codice esportabile e script esterno dichiarato; quasi tutti richiedono un abbonamento per ogni sito pubblicato. Decisione: le demo le genera un nostro modello statico riempito da un file di dati, con il pulsante di Ospite dentro e ospitato nel Worker; costo per demo circa zero. Le tre direzioni visive della hub diventano varianti dello stesso modello. Hostinger (codice esportabile, prezzi bassi ma 48 mesi anticipati) resta da rivalutare per il «sito €249» quando Federico decide i prezzi. Piano aggiornato.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → stesso risultato (cambiati solo documenti). Fonti lette il 5 dicembre, elencate in fondo al documento; molte sono pagine dei venditori o recensioni, prezzi Hostinger da Black Friday forse scaduti. Non eseguiti: lettura delle condizioni d'uso, prova dei servizi (servono account), prezzi ufficiali correnti di v0, Wix e Durable. `npm view zod version` ancora fermo dopo 20 s: build ancora non eseguibile.
+- Prossimo passo: generatore di demo come modello statico (dati fittizi → mini sito con pulsante Ospite), poi le tre varianti visive per la hub.
+- Serve da Federico: attivare l'installazione dei pacchetti per le sessioni cloud (senza, nessuna build).
+
 ## 2026-12-04 · testi italiani e accessibilità
 - Tipo: sviluppo (con test simulato in Chromium)
 - Versione: branch `sviluppo`
