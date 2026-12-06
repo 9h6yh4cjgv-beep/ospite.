@@ -5,7 +5,8 @@
 // Scelte (docs/ricerca-generatori-siti.md, sezione 4; docs/demo.md):
 //   - una sola pagina HTML con CSS dentro, nessun pacchetto, nessun font o servizio esterno;
 //   - testi sempre protetti (niente HTML dai dati), colori controllati per il contrasto WCAG;
-//   - pagina marcata noindex e con l'avviso «demo con dati di esempio»;
+//   - pagina marcata noindex e con l'avviso «demo con dati di esempio»; con «per_locale» (demo per un locale vero
+//     che ha chiesto il servizio, strumenti/vendita/risposta.mjs) l'avviso dice che solo testi e menu sono di esempio;
 //   - ospitata nel Worker (public/demo/<slug>/): le richieste dal pulsante finiscono in «Prove»;
 //   - quattro stili («classico», «osteria», «notte», «mercato») con gli stessi contenuti, vedi docs/demo.md;
 //   - due lingue per i testi fissi della pagina e del pulsante («it» predefinito, «en» per le prove a Cambridge):
@@ -39,6 +40,7 @@ const TESTI={
     orari:"Orari",dove:"Dove siamo",
     doveNota:"Per arrivare o per esigenze particolari (passeggini, sedie a rotelle, allergie) scrivici dal pulsante.",
     esempio:" · locale di esempio",gestite:"Richieste gestite con Ospite.",
+    avvisoPerLocale:"Demo preparata da Ospite per questo locale: testi, piatti e prezzi sono di esempio.",esempioPerLocale:" · demo con dati di esempio",
   },
   en:{
     locale:"en-GB",valuta:"GBP",
@@ -51,6 +53,7 @@ const TESTI={
     orari:"Opening hours",dove:"Find us",
     doveNota:"For directions or special needs (pushchairs, wheelchairs, allergies), message us from the button.",
     esempio:" · sample restaurant",gestite:"Requests handled with Ospite.",
+    avvisoPerLocale:"Demo prepared by Ospite for this restaurant: texts, dishes and prices are samples.",esempioPerLocale:" · demo with sample data",
   },
 };
 
@@ -72,6 +75,7 @@ export function controllaDati(d){
   if(d.stile!==undefined&&!STILI.includes(d.stile))e.push("stile: uno tra "+STILI.join(", "));
   if(d.lingua!==undefined&&!LINGUE.includes(d.lingua))e.push("lingua: una tra "+LINGUE.join(", "));
   if(d.valuta!==undefined&&!VALUTE.includes(d.valuta))e.push("valuta: una tra "+VALUTE.join(", "));
+  if(d.per_locale!==undefined&&!(d.per_locale===true&&d.fittizio===true))e.push("per_locale: solo true, insieme a fittizio true (nome del locale vero, testi e menu di esempio)");
   if(d.fittizio!==true&&d.fittizio!==false)e.push("fittizio: true per dati inventati, false solo con il permesso scritto del locale");
   if(!Array.isArray(d.orari)||d.orari.length<1||d.orari.length>10)e.push("orari: da 1 a 10 righe");
   else d.orari.forEach((o,i)=>{if(!testo(o?.giorni,40)||!testo(o?.ore,60))e.push("orari["+i+"]: servono «giorni» (max 40) e «ore» (max 60)");});
@@ -326,7 +330,7 @@ ${CSS_BASE}${CSS_STILE[stile]}
 </style>
 </head>
 <body class="stile-${esc(stile)}">
-${d.fittizio?`<p class="avviso">${T.avviso}</p>\n`:""}<header>
+${d.fittizio?`<p class="avviso">${d.per_locale?T.avvisoPerLocale:T.avviso}</p>\n`:""}<header>
   <a class="marchio" href="#inizio">${esc(d.nome)}</a>
   <nav aria-label="${T.navEtichetta}"><ul><li><a href="#storia">${T.chiSiamo}</a></li><li><a href="#menu">${T.menu}</a></li><li><a href="#contatti">${T.contatti}</a></li></ul></nav>
 </header>
@@ -357,7 +361,7 @@ ${d.fittizio?`<p class="avviso">${T.avviso}</p>\n`:""}<header>
   </section>
 </main>
 <footer>
-  <p>© ${esc(d.nome)}${d.fittizio?T.esempio:""}</p>
+  <p>© ${esc(d.nome)}${d.fittizio?(d.per_locale?T.esempioPerLocale:T.esempio):""}</p>
   <p>${T.gestite}</p>
 </footer>
 <script>

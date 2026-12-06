@@ -1,0 +1,13 @@
+{
+  "id": "6b1e2f4a-9c3d-4e5f-8a7b-0c1d2e3f4a5b",
+  "creata": "2026-12-06T10:00:00.000Z",
+  "locale": "Trattoria Esempio da Gino",
+  "citta": "Borgo Esempio",
+  "tipo": "Trattoria o osteria",
+  "sito": "https://trattoria-esempio.example/",
+  "nome": "Mario Rossi",
+  "email": "mario.rossi@example.com",
+  "telefono": "",
+  "messaggio": "Riceviamo molte richieste per cene di gruppo il sabato. Funziona anche con WhatsApp?",
+  "stato": "Nuova"
+}

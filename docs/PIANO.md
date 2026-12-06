@@ -55,7 +55,8 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 
 ## Fase 4 · Vendita automatizzata (bozze finché Federico non approva il sistema)
 
-- [ ] Flusso "ci chiedono il servizio": modulo → demo generata → email con servizi, demo e prezzi. Testi e schema in `docs/bozze/`; invio reale solo dopo approvazione di Federico.
+- [x] (6 dicembre: `strumenti/vendita/risposta.mjs` dalla richiesta del modulo a demo sul locale + email in bozza + promemoria, fuori da git; prezzi come segnaposto finché Federico non decide; 11 test simulati; schema e testi in `docs/bozze/flusso-ci-chiedono.md`; nessuna email inviata) Flusso "ci chiedono il servizio": modulo → demo generata → email con servizi, demo e prezzi. Testi e schema in `docs/bozze/`; invio reale solo dopo approvazione di Federico.
+- [F] Federico approva testo e flusso di risposta (`docs/bozze/flusso-ci-chiedono.md`) e decide da quale indirizzo si risponde.
 - [ ] Flusso "proponiamo noi": testi in bozza e regole italiane ed europee sulle email commerciali non richieste e sulla privacy, da far verificare a un professionista.
 - [ ] Piano Instagram e prime inserzioni (bozza: profilo, primi post, budget di prova).
 

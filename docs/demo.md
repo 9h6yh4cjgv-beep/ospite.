@@ -33,6 +33,8 @@ Cosa resta in italiano anche con `en`: i messaggi d'errore del server (il pulsan
 
 ## Regole che il generatore fa rispettare
 
+- `per_locale: true` (solo insieme a `fittizio: true`): demo per un locale vero che ha chiesto il servizio, fatta da `strumenti/vendita/risposta.mjs` (vedi `docs/bozze/flusso-ci-chiedono.md`). L'avviso in cima dice che testi, piatti e prezzi sono di esempio, senza dire che il locale è inventato.
+
 - `fittizio` va scritto sempre: `true` per dati inventati (compare in cima «Demo preparata da Ospite con dati di esempio»), `false` solo quando il locale ha dato il permesso scritto di usare i suoi dati veri.
 - I colori devono essere leggibili: testo su sfondo almeno 7:1, testo bianco sul colore principale almeno 4,5:1, colore principale sullo sfondo almeno 4,5:1.
 - Nessun testo dei dati diventa codice HTML; nessun font, immagine o script preso da altri siti; la pagina chiede ai motori di ricerca di non indicizzarla.

@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-06 · flusso «ci chiedono il servizio» in bozza
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: nuovo `gestionale/strumenti/vendita/risposta.mjs`: dalla richiesta salvata dal modulo del sito prepara in `outputs/vendita/<slug>/` (escluso da git, ci sono i recapiti) la demo sul locale (nome e città veri, stile e menu di esempio per tipo di locale), l'email di risposta in testo e HTML (demo, cosa provare, cosa ricevi, prezzi, riga sulla privacy, firma «Il team di Ospite») e un `PROMEMORIA.md` con i controlli prima e dopo l'invio. Con `--pubblica` la demo va in `public/p/<slug>/` (escluso da git) con un suffisso non ricavabile dal nome. Senza listino deciso i prezzi restano `[DA COMPLETARE …]` e lo strumento dice «NON pronta da inviare»; se il ristoratore ha scritto un messaggio, la risposta va scritta a mano. Nessun invio, nessuna rete. Nel generatore di demo nuovo campo `per_locale`: l'avviso dice «testi, piatti e prezzi sono di esempio» invece di «locale inventato» (trovato guardando lo screenshot della demo). Schema, testo dell'email e note privacy in `docs/bozze/flusso-ci-chiedono.md`.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`. Dopo → `8 passati, 0 falliti, 0 saltati`; test di `gestionale/` da 94 a 105 (11 nuovi in `tests/vendita.test.cjs`), demo-hub e demo-generatore invariati (le demo pubblicate sono uguali). Provato che i test falliscono con tre guasti messi apposta (testo non protetto nell'HTML, suffisso tolto dall'indirizzo, prezzo inventato senza listino). Email e demo guardate in Chromium a 390 px: nessuno scorrimento orizzontale. `node --check` ok. `npm view` ancora fermo: build non eseguita. Non eseguiti: invio di un'email vera, lettura in Gmail/Outlook, demo servita da Cloudflare.
+- Prossimo passo: Fase 4, flusso «proponiamo noi» (testi in bozza e regole italiane ed europee sulle email commerciali non richieste, da far verificare).
+- Serve da Federico: rileggere il testo dell'email in `docs/bozze/flusso-ci-chiedono.md` e dire da quale indirizzo si risponde.
+
 ## 2026-12-05 · sito di Ospite con richiesta del servizio in due passaggi
 - Tipo: sviluppo (con test simulato in Chromium)
 - Versione: branch `sviluppo`

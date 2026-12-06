@@ -43,3 +43,6 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+
+# Bozze di risposta del flusso di vendita (recapiti di chi scrive) e demo per i locali che le chiedono
+/public/p/
