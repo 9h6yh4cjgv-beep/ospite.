@@ -59,7 +59,9 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 - [F] Federico approva testo e flusso di risposta (`docs/bozze/flusso-ci-chiedono.md`) e decide da quale indirizzo si risponde.
 - [x] (6 dicembre: `docs/bozze/flusso-proponiamo-noi.md`; in Italia niente email a freddo nemmeno tra aziende, quindi lettera di carta; a Cambridge email solo a Ltd/LLP; 5 punti aperti per il professionista; nessun contatto fatto) Flusso "proponiamo noi": testi in bozza e regole italiane ed europee sulle email commerciali non richieste e sulla privacy, da far verificare a un professionista.
 - [F] Professionista verifica `docs/bozze/flusso-proponiamo-noi.md` (punti 1–5) prima di qualsiasi lettera o email.
-- [ ] Piano Instagram e prime inserzioni (bozza: profilo, primi post, budget di prova).
+- [x] (6 dicembre: `docs/bozze/piano-instagram.md`; profilo unico senza volto, 9 primi post, prova di €70 in 14 giorni con due messaggi A/B, niente pixel né moduli Meta, regole di stop a €100 per richiesta; nessun account creato, niente pubblicato o speso) Piano Instagram e prime inserzioni (bozza: profilo, primi post, budget di prova).
+- [F] Federico approva il piano Instagram e la spesa di prova, sceglie nome utente e città, crea profilo e account pubblicitario.
+- [ ] Campo `origine` in `richieste_servizio` letto da `utm_campaign` del link, con test, per sapere da quale inserzione arriva ogni richiesta.
 
 ## Fase 5 · Marchio e azienda
 

@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-06 · piano Instagram e prime inserzioni in bozza
+- Tipo: sviluppo (documento; nessuna prova di codice)
+- Versione: branch `sviluppo`
+- Risultato osservato: nuovo `docs/bozze/piano-instagram.md`. Un solo profilo professionale senza volto, bio in italiano e inglese, 9 primi post (registrazioni dello schermo e grafiche con dati inventati), prova di inserzioni di €5 al giorno per 14 giorni (€70, metà Italia e metà Cambridge) con due messaggi A/B, obiettivo «Traffico», niente pixel di Meta né moduli dentro Instagram, link marcati verso `richiedi.html`. Regole di stop: si continua solo sotto €100 per richiesta. Dal 15 gennaio 2026 Meta ha tolto molte opzioni di targeting dettagliato, quindi pubblico ampio per luogo ed età e il messaggio fa la selezione. Scoperto che il modulo non salva la provenienza: aggiunto al piano il campo `origine`. Prova di build ancora non eseguita (`npm view next version` senza risposta in 20 s).
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Fonti: Social Media Today (17/08/2025), AdLibrary, Superads (costo per mille in Italia circa €7–15, indicativo), Influee, Vizup; pagine di Meta non lette. Nessun account creato, nulla pubblicato, nessuna spesa.
+- Prossimo passo: campo `origine` nel modulo del servizio (Fase 4), poi Fase 5 ricerca sul marchio Melis Lab.
+- Serve da Federico: approvare o cambiare la spesa di prova di €70 in `docs/bozze/piano-instagram.md`.
+
 ## 2026-12-06 · flusso «proponiamo noi» in bozza, con le regole italiane e britanniche
 - Tipo: sviluppo (documento; nessuna prova di codice)
 - Versione: branch `sviluppo`
