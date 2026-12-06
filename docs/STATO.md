@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-06 · flusso «proponiamo noi» in bozza, con le regole italiane e britanniche
+- Tipo: sviluppo (documento; nessuna prova di codice)
+- Versione: branch `sviluppo`
+- Risultato osservato: nuovo `docs/bozze/flusso-proponiamo-noi.md`. In Italia l'email promozionale a freddo non si può mandare nemmeno a un'azienda né a indirizzi pubblici o PEC, e nemmeno una prima email per chiedere il consenso (linee guida del Garante 2013, sezioni 2.2 e 2.5; sanzione di €20.000 del 2021 per PEC da INI-PEC). Proposta: lettera di carta con la demo, email solo dopo la risposta del locale. A Cambridge l'email a freddo è possibile verso Ltd/LLP (ICO, PECR), con mittente chiaro e disiscrizione; ditte individuali escluse. Due testi in bozza (lettera italiana, email inglese), flusso con lista «non contattare», controlli prima dell'invio, 5 punti aperti per il professionista. Scelta: un solo contatto per locale, niente sequenze automatiche. Prova di build ancora non eseguita (`npm view next version` scade dopo 40 s, rete per i pacchetti spenta).
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Fonti lette: pagina ICO sul B2B, linee guida del Garante (circa due terzi del testo), commento di Cybersecurity360 al provvedimento 149/2021 (il provvedimento stesso non letto). Non è un parere legale. Nessuna lettera o email inviata.
+- Prossimo passo: Fase 4, piano Instagram e prime inserzioni in bozza.
+- Serve da Federico: far verificare `docs/bozze/flusso-proponiamo-noi.md` a un professionista prima di qualsiasi contatto.
+
 ## 2026-12-06 · demo per Giovanni's Caffè and Pizzeria (Cambridge), richiesta da Federico
 - Tipo: sviluppo (test simulato in Chromium)
 - Versione: branch `sviluppo`
