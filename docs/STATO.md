@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-06 · lista di cosa serve da Federico e budget di partenza
+- Tipo: sviluppo (documento; nessuna prova di codice)
+- Versione: branch `sviluppo`
+- Risultato osservato: su richiesta di Federico, `docs/bozze/partenza-cosa-fare-e-budget.md` con i 13 passi che solo lui può fare, i link e i costi letti oggi sulle pagine ufficiali. Minimo per partire in Italia circa 380 €; Cambridge 0 € in più usando la stessa base. Voci segnate *stima*: commercialista/avvocato, contributi INPS, dominio .co.uk.
+- Evidenza: 11 ricerche web e 12 pagine di prezzi lette (fonti in fondo al documento). Nessuna spesa né account creato dall'agente.
+- Prossimo passo: quando Federico crea l'account Cloudflare, aiutarlo nel primo deploy.
+- Serve da Federico: account Cloudflare e dominio `melislab.com` (passi 1–2).
+
 ## 2026-12-06 · ricerca sul nome Melis Lab (prima versione)
 - Tipo: sviluppo (documento; nessuna prova di codice)
 - Versione: branch `sviluppo`
