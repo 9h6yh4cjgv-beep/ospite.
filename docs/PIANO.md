@@ -65,7 +65,8 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 
 ## Fase 5 · Marchio e azienda
 
-- [ ] Melis Lab come marchio dell'azienda (prodotti: Ospite, UniMate): disponibilità del nome, domini e marchi registrati simili, in `docs/ricerca-marchio.md`.
+- [x] (6 dicembre: prima versione da fonti pubbliche; nessun conflitto per Melis Lab nel software, Ospite descrittivo da non registrare da solo, UniMate già usato da UNIMATE LTD nel Regno Unito per app per studenti; registri ufficiali e domini non verificati da qui) Melis Lab come marchio dell'azienda (prodotti: Ospite, UniMate): disponibilità del nome, domini e marchi registrati simili, in `docs/ricerca-marchio.md`.
+- [F] Controllo dei domini `melislab.*` presso un registrar e ricerca sui registri ufficiali (`docs/ricerca-marchio.md`, sezione 5); acquisto del dominio (spesa).
 - [F] Forma dell'attività, fatturazione, condizioni di servizio (professionista).
 
 ## Pronto per la pubblicazione

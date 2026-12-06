@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-06 · ricerca sul nome Melis Lab (prima versione)
+- Tipo: sviluppo (documento; nessuna prova di codice)
+- Versione: branch `sviluppo`
+- Risultato osservato: scritto `docs/ricerca-marchio.md`. Melis Lab: nessun uso nel software trovato (solo laboratori universitari col cognome Melis; marchio UK "MELIS" solo per alimenti, classe 29). Ospite: parola descrittiva, TeamSystem usa "App Ospite" per hotel; proposta di usarlo sempre con "Melis Lab" senza registrarlo da solo. UniMate: esiste UNIMATE LTD nel Regno Unito con app per studenti, consiglio di cambiare nome. Non verificati: registri ufficiali (UIBM, EUIPO, UKIPO, WIPO), disponibilità dei domini (niente WHOIS da questo ambiente), marchio australiano MEL-LAB (pagina non aperta), costi di deposito (a memoria).
+- Evidenza: 7 ricerche web e 4 pagine lette, fonti in fondo al documento. `scripts/verifica.sh` prima → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Prova di build ancora non eseguita (`npm view next version` senza risposta in 20 s).
+- Prossimo passo: tutti i punti [ ] rimasti aspettano il primo deploy o Federico; il prossimo giro lavora sulla qualità (test e sicurezza del gestionale).
+- Serve da Federico: controllare se `melislab.com` è libero presso un registrar (e decidere se comprarlo).
+
 ## 2026-12-06 · campo «origine»: da quale inserzione arriva ogni richiesta
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`
