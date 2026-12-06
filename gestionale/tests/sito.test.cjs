@@ -59,7 +59,9 @@ test('finché è una bozza: noindex su ogni pagina, avviso e segnaposto nell\'in
 test('modulo in due passaggi: ogni campo ha la sua etichetta, i tipi di locale sono quelli accettati dal server',async()=>{
   const {generaRichiedi,TIPI_LOCALE}=await sito();
   const html=generaRichiedi();
-  const campi=[...html.matchAll(/<(?:input|select|textarea)[^>]*\bid="([^"]+)"/g)].map(m=>m[1]);
+  // I campi nascosti (type="hidden", la campagna) non si vedono e non hanno etichetta.
+  const campi=[...html.matchAll(/<(?:input|select|textarea)(?![^>]*type="hidden")[^>]*\bid="([^"]+)"/g)].map(m=>m[1]);
+  assert.match(html,/<input type="hidden" id="origine" name="origine" value="">/);
   assert.deepEqual(campi,['locale','citta','tipo','sito','nome','email','telefono','messaggio','sito_secondario','informativa']);
   for(const id of campi)assert.match(html,new RegExp(`<label for="${id}"`),id+' senza etichetta');
   assert.match(html,/<fieldset id="passo-1">[\s\S]*name="locale"[\s\S]*<\/fieldset>\s*<fieldset id="passo-2">[\s\S]*name="email"/);
@@ -257,4 +259,60 @@ test('pulizia: via le richieste più vecchie di 12 mesi',async()=>{
   ins.run('al-limite','2026-12-05T10:00:00.000Z');
   assert.equal(await servizio.pulisciRichiesteServizio(db,ora),1);
   assert.deepEqual(righe().map(r=>r.id),['al-limite']);
+});
+
+// ---------- origine (campagna delle inserzioni) ----------
+test('origine: la campagna del link marcato si salva con la richiesta e compare nell\'avviso',async()=>{
+  sqlite.exec('DELETE FROM richieste_servizio');inviate.length=0;
+  const r=await invia(valida({origine:' A-IT '}));
+  assert.equal(r.status,201);
+  assert.equal(righe()[0].origine,'a-it');
+  assert.match(inviate[0].textContent,/Origine: a-it/);
+  // Senza campagna: vuota nel database, «diretta» nell'avviso.
+  sqlite.exec('DELETE FROM richieste_servizio');inviate.length=0;
+  await invia(valida());
+  assert.equal(righe()[0].origine,'');
+  assert.match(inviate[0].textContent,/Origine: diretta/);
+});
+
+test('origine strana: si salva vuota e la richiesta passa lo stesso',async()=>{
+  sqlite.exec('DELETE FROM richieste_servizio');
+  for(const strana of ['<script>','a b','x'.repeat(61),'-inizio',42,{a:1},'a-it@example.invalid']){
+    const r=await invia(valida({origine:strana}));
+    assert.equal(r.status,201,String(strana));
+  }
+  assert.deepEqual(righe().map(x=>x.origine),Array(7).fill(''));
+  assert.equal(servizio.leggiOrigine('b-uk'),'b-uk');
+  assert.equal(servizio.leggiOrigine('x'.repeat(60)),'x'.repeat(60));
+});
+
+test('origine senza JavaScript: letta da utm_campaign della pagina di partenza, solo se è il nostro sito',async()=>{
+  const conReferer=(referer,corpo=valida())=>{
+    const body=new URLSearchParams(Object.entries(corpo).map(([k,v])=>[k,v===true?'si':String(v)])).toString();
+    return rotta.POST(new Request(base+'/api/servizio',{method:'POST',body,headers:{'content-type':'application/x-www-form-urlencoded','cf-connecting-ip':nuovoIp(),origin:base,referer}}));
+  };
+  sqlite.exec('DELETE FROM richieste_servizio');
+  assert.equal((await conReferer(base+'/richiedi.html?utm_source=instagram&utm_campaign=b-uk')).status,303);
+  assert.equal((await conReferer('https://altro-sito.example/richiedi.html?utm_campaign=falsa')).status,303);
+  assert.equal((await conReferer(base+'/richiedi.html?utm_campaign=%3Cb%3E')).status,303);
+  // Il campo del modulo vince sulla pagina di partenza.
+  assert.equal((await conReferer(base+'/richiedi.html?utm_campaign=b-uk',valida({origine:'a-it'}))).status,303);
+  assert.deepEqual(righe().map(x=>x.origine),['b-uk','','','a-it']);
+});
+
+test('origine nel browser: richiedi.js riempie il campo da utm_campaign della pagina o della pagina precedente del nostro sito',()=>{
+  const js=readFileSync('public/richiedi.js','utf8');
+  const prova=(cerca,referrer)=>{
+    const campo={value:''};
+    const vuoto={hidden:false,classList:{add(){}},addEventListener(){},querySelector:()=>({focus(){}})};
+    const modulo={...vuoto,elements:{origine:campo},querySelectorAll:()=>[]};
+    const document={referrer,getElementById:id=>id==='richiesta'?modulo:{...vuoto}};
+    const window={fetch(){},FormData:function(){},URLSearchParams,location:{search:cerca,origin:base}};
+    vm.runInNewContext(js,{window,document,URL,URLSearchParams});
+    return campo.value;
+  };
+  assert.equal(prova('?utm_source=instagram&utm_campaign=A-IT',''),'a-it');
+  assert.equal(prova('',base+'/servizio.html?utm_campaign=b-it'),'b-it');
+  assert.equal(prova('','https://altro-sito.example/?utm_campaign=falsa'),'');
+  assert.equal(prova('',''),'');
 });

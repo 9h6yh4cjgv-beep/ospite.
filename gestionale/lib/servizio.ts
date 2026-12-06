@@ -8,7 +8,9 @@
 //     senza salvare né avvisare;
 //   - tetti: SERVIZIO_ORA_IP invii all'ora per impronta dell'IP e SERVIZIO_GIORNO in tutto al giorno,
 //     così nessuno riempie il database o la casella di Federico;
-//   - le richieste si cancellano da sole dopo CONSERVAZIONE_MESI mesi (pulizia notturna, informativa in public/privacy.html).
+//   - le richieste si cancellano da sole dopo CONSERVAZIONE_MESI mesi (pulizia notturna, informativa in public/privacy.html);
+//   - «origine»: la campagna da cui arriva la persona (utm_campaign del link, es. «a-it»), per contare le richieste
+//     di ogni inserzione. Non è un dato personale, non blocca mai l'invio: se è strana si salva vuota.
 
 type Statement = {bind(...values: unknown[]): Statement};
 type BatchResult = {results: Record<string, unknown>[]; meta: {changes?: number}};
@@ -22,13 +24,29 @@ export const CONSERVAZIONE_MESI = 12;
 
 export type RichiestaServizio = {
   locale: string; citta: string; tipo: typeof TIPI_LOCALE[number]; sito: string;
-  nome: string; email: string; telefono: string; messaggio: string;
+  nome: string; email: string; telefono: string; messaggio: string; origine: string;
 };
 export type Lettura = {ok: true; dati: RichiestaServizio} | {ok: false; trappola: true} | {ok: false; trappola: false; campi: string[]};
 
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
 const testo = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, max + 1) : "";
 const unaRiga = (s: string) => s.replace(/\s+/g, " ");
+
+// Nome della campagna: solo lettere minuscole, cifre, «.», «_», «-», al massimo 60 caratteri; altrimenti vuoto.
+export function leggiOrigine(v: unknown): string {
+  const o = typeof v === "string" ? v.trim().toLowerCase() : "";
+  return /^[a-z0-9][a-z0-9._-]{0,59}$/.test(o) ? o : "";
+}
+
+// Senza JavaScript il campo nascosto resta vuoto: si legge utm_campaign dalla pagina da cui parte l'invio
+// (intestazione Referer, inviata intera solo tra pagine dello stesso sito), e solo se è il nostro sito.
+export function origineDaReferer(referer: string | null, sito: string): string {
+  if (!referer) return "";
+  try {
+    const u = new URL(referer);
+    return u.origin === sito ? leggiOrigine(u.searchParams.get("utm_campaign")) : "";
+  } catch { return ""; }
+}
 
 // Il sito è facoltativo: si accetta «trattoria.it» o «https://trattoria.it/menu» e si tiene solo http(s).
 function leggiSito(v: string): string | null {
@@ -59,17 +77,17 @@ export function leggiRichiestaServizio(input: unknown): Lettura {
   // Casella spuntata: dal modulo arriva "si" (senza JavaScript) oppure true (JSON).
   if (!(o.informativa === true || o.informativa === "si")) campi.push("informativa");
   if (campi.length) return {ok: false, trappola: false, campi};
-  return {ok: true, dati: {locale, citta, tipo, sito: sito ?? "", nome, email, telefono, messaggio}};
+  return {ok: true, dati: {locale, citta, tipo, sito: sito ?? "", nome, email, telefono, messaggio, origine: leggiOrigine(o.origine)}};
 }
 
 // Salva la richiesta se il tetto giornaliero lo permette. Restituisce l'id, oppure null se il tetto è pieno.
 export async function salvaRichiestaServizio(db: DbServizio, d: RichiestaServizio, now = new Date()): Promise<string | null> {
   const id = crypto.randomUUID(), stamp = now.toISOString();
   const [r] = await db.batch([
-    db.prepare(`INSERT INTO richieste_servizio(id,creata,locale,citta,tipo,sito,nome,email,telefono,messaggio,informativa,stato)
-      SELECT ?,?,?,?,?,?,?,?,?,?,?,'Nuova'
+    db.prepare(`INSERT INTO richieste_servizio(id,creata,locale,citta,tipo,sito,nome,email,telefono,messaggio,informativa,stato,origine)
+      SELECT ?,?,?,?,?,?,?,?,?,?,?,'Nuova',?
       WHERE (SELECT count(*) FROM richieste_servizio WHERE creata>?)<?`)
-      .bind(id, stamp, d.locale, d.citta, d.tipo, d.sito, d.nome, d.email, d.telefono, d.messaggio, VERSIONE_INFORMATIVA,
+      .bind(id, stamp, d.locale, d.citta, d.tipo, d.sito, d.nome, d.email, d.telefono, d.messaggio, VERSIONE_INFORMATIVA, d.origine,
         new Date(now.getTime() - 86400_000).toISOString(), SERVIZIO_GIORNO),
   ]);
   return r.meta.changes ? id : null;
@@ -90,7 +108,8 @@ const esc = (s: string) => s.replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;
 export function emailRichiestaServizio(d: RichiestaServizio, id: string): {oggetto: string; testo: string; html: string} {
   const righe: [string, string][] = [
     ["Locale", d.locale], ["Città", d.citta], ["Tipo", d.tipo], ["Sito", d.sito || "—"],
-    ["Nome", d.nome], ["Email", d.email], ["Telefono", d.telefono || "—"], ["Messaggio", d.messaggio || "—"], ["Riferimento", id],
+    ["Nome", d.nome], ["Email", d.email], ["Telefono", d.telefono || "—"], ["Messaggio", d.messaggio || "—"],
+    ["Origine", d.origine || "diretta"], ["Riferimento", id],
   ];
   return {
     oggetto: `Richiesta del servizio: ${d.locale} (${d.citta})`,

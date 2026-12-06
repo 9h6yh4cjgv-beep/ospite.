@@ -61,7 +61,7 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 - [F] Professionista verifica `docs/bozze/flusso-proponiamo-noi.md` (punti 1–5) prima di qualsiasi lettera o email.
 - [x] (6 dicembre: `docs/bozze/piano-instagram.md`; profilo unico senza volto, 9 primi post, prova di €70 in 14 giorni con due messaggi A/B, niente pixel né moduli Meta, regole di stop a €100 per richiesta; nessun account creato, niente pubblicato o speso) Piano Instagram e prime inserzioni (bozza: profilo, primi post, budget di prova).
 - [F] Federico approva il piano Instagram e la spesa di prova, sceglie nome utente e città, crea profilo e account pubblicitario.
-- [ ] Campo `origine` in `richieste_servizio` letto da `utm_campaign` del link, con test, per sapere da quale inserzione arriva ogni richiesta.
+- [x] (6 dicembre: migrazione 0009, campo nascosto riempito da `richiedi.js`, ripiego sulla pagina di partenza senza JavaScript, «Origine» nell'email di avviso, riga nell'informativa; 4 test nuovi, 108 in `gestionale/`; dal vivo non provato) Campo `origine` in `richieste_servizio` letto da `utm_campaign` del link, con test, per sapere da quale inserzione arriva ogni richiesta.
 
 ## Fase 5 · Marchio e azienda
 

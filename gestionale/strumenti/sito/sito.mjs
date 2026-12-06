@@ -201,6 +201,7 @@ export function generaRichiedi(){
         <div class="campo"><label for="email">Email</label><input type="email" id="email" name="email" required maxlength="254" autocomplete="email"></div>
         <div class="campo"><label for="telefono">Telefono <span class="nota">(facoltativo)</span></label><input type="tel" id="telefono" name="telefono" maxlength="30" autocomplete="tel"></div>
         <div class="campo"><label for="messaggio">Qualcosa da dirci? <span class="nota">(facoltativo)</span></label><textarea id="messaggio" name="messaggio" maxlength="1000"></textarea></div>
+        <input type="hidden" id="origine" name="origine" value="">
         <div class="trappola" aria-hidden="true"><label for="sito_secondario">Non compilare</label><input type="text" id="sito_secondario" name="sito_secondario" tabindex="-1" autocomplete="off"></div>
         <div class="spunta"><input type="checkbox" id="informativa" name="informativa" value="si" required><label for="informativa"><span>Ho letto l'<a href="/privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> (si apre in una nuova scheda).</span></label></div>
         <p class="nota">Usiamo questi dati solo per risponderti. Niente newsletter.</p>
@@ -244,7 +245,7 @@ export function generaPrivacy(){
     <p>Titolare del trattamento: ${DA("nome o ragione sociale, indirizzo, partita IVA")}. Per qualsiasi domanda sui tuoi dati: ${DA("indirizzo email per la privacy")}.</p>
     <h2>Quali dati e perché</h2>
     <ul>
-      <li><strong>Modulo «Richiedi il servizio».</strong> Nome del locale, città, tipo di locale, sito (se lo indichi), il tuo nome, email, telefono e messaggio (se li scrivi). Li usiamo solo per risponderti e preparare la proposta per il tuo locale. Base giuridica: misure precontrattuali richieste da te (art. 6.1.b del GDPR).</li>
+      <li><strong>Modulo «Richiedi il servizio».</strong> Nome del locale, città, tipo di locale, sito (se lo indichi), il tuo nome, email, telefono e messaggio (se li scrivi). Li usiamo solo per risponderti e preparare la proposta per il tuo locale. Base giuridica: misure precontrattuali richieste da te (art. 6.1.b del GDPR). Se arrivi da un nostro link marcato (per esempio da un'inserzione), salviamo con la richiesta anche il nome della campagna, per sapere quali annunci funzionano.</li>
       <li><strong>Protezione dagli abusi.</strong> Per limitare gli invii ripetuti teniamo un'impronta dell'indirizzo IP, non l'indirizzo in chiaro, insieme a un contatore. Si cancella entro un giorno. Base giuridica: legittimo interesse a tenere il servizio funzionante (art. 6.1.f).</li>
       <li><strong>Visita del sito.</strong> Non usiamo cookie, strumenti di statistica o pubblicità e non carichiamo caratteri o script da altri siti. Il fornitore dell'infrastruttura può registrare dati tecnici (per esempio l'indirizzo IP) per la sicurezza della rete.</li>
     </ul>

@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-06 · campo «origine»: da quale inserzione arriva ogni richiesta
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: la tabella `richieste_servizio` ha il campo `origine` (migrazione `0009`, valore vuoto per le richieste già salvate). Con un link come `richiedi.html?utm_source=instagram&utm_campaign=a-it` la richiesta si salva con `a-it` e l'email di avviso mostra «Origine: a-it» (o «diretta»). `richiedi.js` riempie un campo nascosto dall'indirizzo della pagina o dalla pagina del nostro sito da cui si arriva; senza JavaScript il server legge la pagina di partenza dell'invio, solo se è il nostro sito. Valori strani (spazi, HTML, più di 60 caratteri) diventano vuoti e la richiesta passa lo stesso. Aggiunta una frase nella bozza dell'informativa. Limite scritto in `docs/sito.md`: senza JavaScript, dopo un errore nel modulo la campagna si perde. Prova di build ancora non eseguita (`npm view next version` scade dopo 20 s).
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Test di `gestionale/` da 104 a 108 (4 nuovi in `tests/sito.test.cjs`); un test esistente adattato perché il campo nascosto non ha etichetta. Provato che il test fallisce se si toglie il controllo «solo il nostro sito». `tsc --strict` su `lib/servizio.ts` senza errori, `node --check public/richiedi.js` ok. Non eseguiti: migrazione su D1 vero, clic da un'inserzione vera.
+- Prossimo passo: Fase 5, ricerca sul marchio Melis Lab (`docs/ricerca-marchio.md`).
+- Serve da Federico: niente di nuovo (resta l'account Cloudflare per il primo deploy).
+
 ## 2026-12-06 · piano Instagram e prime inserzioni in bozza
 - Tipo: sviluppo (documento; nessuna prova di codice)
 - Versione: branch `sviluppo`

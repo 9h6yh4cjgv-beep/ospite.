@@ -2,7 +2,7 @@ import {env} from "cloudflare:workers";
 import * as cloudflare from "cloudflare:workers";
 import {json} from "../../../lib/restaurant";
 import {contaInvio} from "../../../lib/richieste";
-import {emailRichiestaServizio,leggiRichiestaServizio,salvaRichiestaServizio,SERVIZIO_ORA_IP} from "../../../lib/servizio";
+import {emailRichiestaServizio,leggiRichiestaServizio,origineDaReferer,salvaRichiestaServizio,SERVIZIO_ORA_IP} from "../../../lib/servizio";
 import {emailConfigurata,inviaEmail} from "../../../lib/email";
 
 // Richiesta del servizio dal sito di Ospite (public/richiedi.html). Due modi di arrivo:
@@ -43,6 +43,7 @@ export async function POST(request:Request) {
   // Campo trappola pieno: si risponde come se fosse andato tutto bene, senza salvare.
   if(!letta.ok&&letta.trappola)return rispondi("ricevuta",200);
   if(!letta.ok)return rispondi("campi",400,"campi" in letta?letta.campi:[]);
+  if(!letta.dati.origine)letta.dati.origine=origineDaReferer(request.headers.get("referer"),self);
   const db=env.DB!;
   if(!(await contaInvio(db,request.headers.get("cf-connecting-ip")??"sconosciuto",new Date(),"servizio",SERVIZIO_ORA_IP)))return rispondi("troppi",429);
   const id=await salvaRichiestaServizio(db,letta.dati);

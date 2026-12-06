@@ -82,7 +82,7 @@ Onestamente: con €70 si raccolgono poche richieste. Lo scopo è capire quale d
 ### Come misurare senza pixel
 
 - Ogni inserzione porta a `richiedi.html?utm_source=instagram&utm_campaign=a-it` (o `b-it`, `a-uk`, `b-uk`).
-- Oggi il modulo **non salva** da dove arriva la persona: va aggiunto un campo `origine` in `richieste_servizio` che legge `utm_campaign` (lavoro per un prossimo giro, nessun dato personale in più).
+- Il modulo salva da dove arriva la persona nel campo `origine` di `richieste_servizio` (da `utm_campaign`, fatto il 6 dicembre, vedi `docs/sito.md`); l'email di avviso lo mostra. Nessun dato personale in più.
 - I clic li conta Meta; le richieste le contiamo noi.
 
 ## 4. Regole da rispettare

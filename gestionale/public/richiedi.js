@@ -65,6 +65,20 @@
     return true;
   }
 
+  // Campagna da cui arriva la persona: utm_campaign di questa pagina, oppure della pagina del nostro sito
+  // da cui è arrivata (es. servizio.html?utm_campaign=a-it → link «Richiedi»). Il server la ricontrolla.
+  function campagna() {
+    var trovata = new URLSearchParams(window.location.search).get("utm_campaign");
+    if (!trovata && document.referrer) {
+      try {
+        var r = new URL(document.referrer);
+        if (r.origin === window.location.origin) trovata = r.searchParams.get("utm_campaign");
+      } catch (e) { trovata = null; }
+    }
+    return trovata ? trovata.trim().toLowerCase().slice(0, 60) : "";
+  }
+  if (modulo.elements.origine && window.URLSearchParams) modulo.elements.origine.value = campagna();
+
   modulo.classList.add("a-passi");
   segno.hidden = false;
   avanti.hidden = false;

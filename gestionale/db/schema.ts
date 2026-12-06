@@ -60,5 +60,7 @@ export const richiesteServizio = sqliteTable("richieste_servizio", {
   messaggio: text("messaggio").notNull(),
   // Versione dell'informativa letta da chi ha inviato (VERSIONE_INFORMATIVA in lib/servizio.ts).
   informativa: text("informativa").notNull(),
-  stato: text("stato").notNull()
+  stato: text("stato").notNull(),
+  // Campagna da cui arriva la richiesta (utm_campaign), vuota se diretta. Migrazione 0009.
+  origine: text("origine").notNull().default("")
 }, table => [index("richieste_servizio_creata").on(table.creata)]);
