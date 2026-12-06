@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-06 · demo per Giovanni's Caffè and Pizzeria (Cambridge), richiesta da Federico
+- Tipo: sviluppo (test simulato in Chromium)
+- Versione: branch `sviluppo`
+- Risultato osservato: `demo/giovannis/index.html` (generata da `demo/giovannis/genera.mjs`), sito in inglese britannico con home, menù, corsi di pizza ed eventi privati, visita. Contenuti presi dal sito ufficiale e dal menù PDF (leggibile solo in parte), Instagram bloccato. Le foto sono illustrazioni segnaposto. Pagina con `noindex`, non pubblicata.
+- Evidenza: Playwright a 390×844 e 1280×800: nessuno scorrimento orizzontale, nessun link interno rotto, «View menu» visibile nella prima schermata; percorsi riusciti: prezzo Regular della Dr Johnny (£16, non coperto dalle intestazioni), «Call about a pizza class» (tel:), «Get directions» dalla home. Ordine del Tab controllato. Non eseguiti: telefono vero, Safari, controllo dei prezzi sul PDF originale.
+- Prossimo passo: foto autorizzate e verifica dei punti in `demo/giovannis/README.md`.
+- Serve da Federico: foto di Giovanni's e permesso del locale prima di qualsiasi pubblicazione.
+
 ## 2026-12-06 · flusso «ci chiedono il servizio» in bozza
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`
