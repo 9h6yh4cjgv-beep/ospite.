@@ -45,7 +45,7 @@ export async function POST(request:Request) {
   if(!letta.ok)return rispondi("campi",400,"campi" in letta?letta.campi:[]);
   if(!letta.dati.origine)letta.dati.origine=origineDaReferer(request.headers.get("referer"),self);
   const db=env.DB!;
-  if(!(await contaInvio(db,request.headers.get("cf-connecting-ip")??"sconosciuto",new Date(),"servizio",SERVIZIO_ORA_IP)))return rispondi("troppi",429);
+  if(!(await contaInvio(db,request.headers.get("cf-connecting-ip")??"sconosciuto",new Date(),"servizio",SERVIZIO_ORA_IP,env.OSPITE_IP_CHIAVE)))return rispondi("troppi",429);
   const id=await salvaRichiestaServizio(db,letta.dati);
   if(!id)return rispondi("tecnico",503);
   const a=env.OSPITE_AVVISI_SERVIZIO?.trim();

@@ -2,7 +2,7 @@ import {env} from "cloudflare:workers";
 import * as cloudflare from "cloudflare:workers";
 import {booking,json,readInput} from "../../../../lib/restaurant";
 import {avvisaGestore} from "../../../../lib/notifiche";
-import {contaInvio,salvaRichiesta} from "../../../../lib/richieste";
+import {contaInvio,INVII_ORA_IP,salvaRichiesta} from "../../../../lib/richieste";
 import {chatAttiva} from "../../../../lib/chat";
 
 export const dynamic="force-dynamic";
@@ -31,7 +31,7 @@ async function handle(request:Request,ctx:Context) {
   if(!parsed.success)return json({error:"Controlla data, ospiti e recapito."},400,cors);
   const v=parsed.data;
   // Tetto per indirizzo IP prima di salvare (lib/richieste.ts): una sola persona non riempie il tetto del locale.
-  if(!(await contaInvio(db,request.headers.get("cf-connecting-ip")??"sconosciuto")))
+  if(!(await contaInvio(db,request.headers.get("cf-connecting-ip")??"sconosciuto",new Date(),"modulo",INVII_ORA_IP,env.OSPITE_IP_CHIAVE)))
     return json({error:"Troppi invii da questa connessione. Riprova tra un'ora o contatta il locale."},429,cors);
   const isTest = origin === self || new URL(request.url).searchParams.get("test") === "1";
   const channel = isTest ? "test" : "live";

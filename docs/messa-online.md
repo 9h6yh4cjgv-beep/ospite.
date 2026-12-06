@@ -63,6 +63,13 @@ Il gestionale manda due email: il link per entrare nel pannello e l'avviso «Nuo
 
 Se il fornitore rifiuta un invio, il gestore vede «invio non riuscito» su `/accesso`; la richiesta del cliente invece viene salvata comunque. Nel registro del Worker compaiono solo fornitore ed esito (es. `[email] invio non riuscito: brevo, risposta 401`), mai indirizzi o link.
 
+### 5b-bis. Chiave per l'impronta degli indirizzi IP (consigliata, gratuita)
+Per fermare gli abusi il gestionale conta gli invii per indirizzo IP, ma salva solo un'impronta dell'indirizzo. Con questa chiave l'impronta non si può far risalire all'indirizzo nemmeno da chi legge il database. Un solo comando, la chiave la crea il computer e non serve ricordarla:
+```
+openssl rand -hex 32 | npx wrangler secret put OSPITE_IP_CHIAVE
+```
+Senza, tutto funziona lo stesso con un'impronta più debole. Se la chiave cambia, i contatori dell'ora in corso ripartono da zero (nessun altro effetto).
+
 ### 5c. 👤 Chat con l'assistente AI (facoltativa)
 Senza questo passo il pulsante sul sito del locale offre solo «Informazioni» e il modulo «Gruppi ed eventi». Con la chiave compare anche «Scrivi all'assistente»: l'AI risponde con le informazioni scritte dal gestore e, quando il cliente conferma, crea la richiesta nel gestionale (stesso riferimento e stesso avviso del modulo).
 1. 👤 Creare un account sulla console di Anthropic e una chiave API. Comporta una spesa a consumo: 👤 impostare un limite di spesa mensile nella console prima di accendere la chat.

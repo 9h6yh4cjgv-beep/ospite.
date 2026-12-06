@@ -34,14 +34,27 @@ export async function salvaRichiesta(db: DbRichieste, venueId: string, v: DatiRi
 
 export const INVII_ORA_IP = 20;
 
+// Impronta di un indirizzo IP per i contatori (32 caratteri esadecimali).
+// Con il segreto OSPITE_IP_CHIAVE è un HMAC-SHA-256: chi legge il database non può risalire all'indirizzo
+// provando tutti gli IPv4 (circa 4 miliardi, pochi minuti per uno SHA-256 semplice). Senza chiave
+// (sviluppo locale, test) resta lo SHA-256 semplice: stessi contatori di prima, rischio basso perché le righe durano un'ora.
+export async function improntaIp(valore: string, chiave?: string): Promise<string> {
+  const dati = new TextEncoder().encode(valore);
+  const k = chiave?.trim();
+  const h = k
+    ? await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", new TextEncoder().encode(k), {name: "HMAC", hash: "SHA-256"}, false, ["sign"]), dati)
+    : await crypto.subtle.digest("SHA-256", dati);
+  return Array.from(new Uint8Array(h).slice(0, 16), n => n.toString(16).padStart(2, "0")).join("");
+}
+
 // Conta un invio del modulo dall'indirizzo IP e dice se è ancora entro il tetto orario (vale per tutti i locali insieme).
 // Stessa tabella a scadenza dei contatori della chat (chat_contatori, pulita ogni notte); l'IP solo come impronta.
 // `ambito` separa i contatori di moduli diversi ("modulo" = pulsante dei clienti, "servizio" = sito di Ospite).
-export async function contaInvio(db: DbRichieste, ip: string, now = new Date(), ambito = "modulo", tetto = INVII_ORA_IP): Promise<boolean> {
+// `chiave` è il segreto OSPITE_IP_CHIAVE (vedi improntaIp).
+export async function contaInvio(db: DbRichieste, ip: string, now = new Date(), ambito = "modulo", tetto = INVII_ORA_IP, chiave?: string): Promise<boolean> {
   const ora = now.toISOString().slice(0, 13);
   const fineOra = new Date(Date.parse(ora + ":00:00Z") + 3600_000).toISOString();
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ambito + ":" + ip));
-  const impronta = Array.from(new Uint8Array(h).slice(0, 16), n => n.toString(16).padStart(2, "0")).join("");
+  const impronta = await improntaIp(ambito + ":" + ip, chiave);
   const [r] = await db.batch([
     db.prepare("INSERT INTO chat_contatori(chiave,conteggio,scade) VALUES(?,1,?) ON CONFLICT(chiave) DO UPDATE SET conteggio=conteggio+1 RETURNING conteggio")
       .bind(`${ambito}-ip:${impronta}:${ora}`, fineOra),

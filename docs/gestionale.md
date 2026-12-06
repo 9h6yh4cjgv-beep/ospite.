@@ -262,6 +262,7 @@ Scelte:
 
 Rischi rimasti (bassi, annotati per dopo):
 - L'impronta SHA-256 di un indirizzo IPv4 senza segreto si può risalire provando tutti gli indirizzi. Le righe durano al massimo un giorno (contatori a fine ora o mese, link di accesso), ma una impronta con chiave segreta sarebbe meglio: servirebbe un segreto in più da impostare al deploy.
+  **Risolto il 6 dicembre:** con il segreto `OSPITE_IP_CHIAVE` (`docs/messa-online.md`, passo 5b-bis) l'impronta è un HMAC-SHA-256 in `lib/richieste.ts` (`improntaIp`: modulo, servizio, chat) e in `lib/accesso.ts` (`digest` con chiave: chi chiede il link). Senza chiave resta lo SHA-256 di prima, così sviluppo locale e test non cambiano. 3 test in `tests/sicurezza.test.cjs`; la rotta `/api/servizio` passa la chiave ma non ha un test proprio.
 - Fuori da Cloudflare (sviluppo locale) l'intestazione `cf-connecting-ip` manca e tutti finiscono nello stesso contatore «sconosciuto»: va bene in locale, non va messo dietro un altro proxy senza cambiarlo.
 - Chiunque conosca l'id del locale e falsifichi l'intestazione `Origin` con un programma (non un browser) può comunque mandare richieste: ora al massimo 20 all'ora per indirizzo. Un CAPTCHA (es. Cloudflare Turnstile) è il passo successivo se servirà.
 

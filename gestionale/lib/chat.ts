@@ -10,9 +10,9 @@
 // - Tetto di messaggi al mese per locale (costo dell'AI) e all'ora per indirizzo IP (abusi), in D1.
 // - Se l'AI non risponde il cliente legge un messaggio chiaro e può usare il modulo.
 import {booking} from "./restaurant";
-import {salvaRichiesta, type DbRichieste} from "./richieste";
+import {improntaIp, salvaRichiesta, type DbRichieste} from "./richieste";
 
-export type ChatEnv = {OSPITE_AI_CHIAVE?: string; OSPITE_AI_MODELLO?: string; OSPITE_AI_TETTO_MESE?: string};
+export type ChatEnv = {OSPITE_AI_CHIAVE?: string; OSPITE_AI_MODELLO?: string; OSPITE_AI_TETTO_MESE?: string; OSPITE_IP_CHIAVE?: string};
 export type Messaggio = {role: "user" | "assistant"; content: string};
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 type Statement = {bind(...values: unknown[]): Statement; first<T>(): Promise<T | null> | T | null | undefined; run(): unknown};
@@ -88,11 +88,6 @@ export async function ricevuta(conversazione: string, d: {data: string; ospiti: 
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
-async function impronta(valore: string): Promise<string> {
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(valore));
-  return Array.from(new Uint8Array(h).slice(0, 16), n => n.toString(16).padStart(2, "0")).join("");
-}
-
 // Conta un messaggio e dice se si è oltre un tetto. Contatori in D1 con scadenza; la pulizia notturna li toglie.
 export async function contaMessaggio(db: Db, env: ChatEnv, venueId: string, ip: string, now = new Date()): Promise<"ok" | "tetto-locale" | "tetto-ip"> {
   const mese = now.toISOString().slice(0, 7);
@@ -102,7 +97,7 @@ export async function contaMessaggio(db: Db, env: ChatEnv, venueId: string, ip: 
   const sql = "INSERT INTO chat_contatori(chiave,conteggio,scade) VALUES(?,1,?) ON CONFLICT(chiave) DO UPDATE SET conteggio=conteggio+1 RETURNING conteggio";
   const [locale, perIp] = await db.batch<{conteggio: number}>([
     db.prepare(sql).bind(`locale:${venueId}:${mese}`, fineMese),
-    db.prepare(sql).bind(`ip:${await impronta(ip)}:${ora}`, fineOra),
+    db.prepare(sql).bind(`ip:${await improntaIp(ip, env.OSPITE_IP_CHIAVE)}:${ora}`, fineOra),
   ]) as unknown as {results: {conteggio: number}[]}[];
   if (Number(perIp.results[0]?.conteggio) > TETTO_ORA_IP) return "tetto-ip";
   if (Number(locale.results[0]?.conteggio) > tettoMese(env)) return "tetto-locale";

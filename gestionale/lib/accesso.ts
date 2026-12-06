@@ -36,8 +36,14 @@ function randomToken(): string {
   return Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("");
 }
 
-export async function digest(value: string): Promise<string> {
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+// Con `chiave` (segreto OSPITE_IP_CHIAVE) l'impronta è un HMAC-SHA-256: serve per l'indirizzo IP di chi chiede il link,
+// che con uno SHA-256 semplice si ritroverebbe provando tutti gli IPv4. I token sono casuali e non ne hanno bisogno.
+export async function digest(value: string, chiave?: string): Promise<string> {
+  const data = new TextEncoder().encode(value);
+  const k = chiave?.trim();
+  const hash = k
+    ? await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", new TextEncoder().encode(k), {name: "HMAC", hash: "SHA-256"}, false, ["sign"]), data)
+    : await crypto.subtle.digest("SHA-256", data);
   return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, "0")).join("");
 }
 
@@ -59,12 +65,12 @@ type LinkResult = {status: "created"; token: string} | {status: "invalid" | "lim
 
 // Crea un link di accesso. Chi chiede il link è identificato solo da un'impronta (dell'indirizzo IP),
 // mai dall'indirizzo in chiaro. Le risposte all'esterno non dicono se l'email esiste già.
-export async function createLoginLink(db: Db, input: {email: unknown; returnTo?: unknown; requester: string; now?: Date}): Promise<LinkResult> {
+export async function createLoginLink(db: Db, input: {email: unknown; returnTo?: unknown; requester: string; now?: Date; chiave?: string}): Promise<LinkResult> {
   const email = normalizeEmail(input.email);
   if (!email) return {status: "invalid"};
   const now = input.now ?? new Date();
   const hourAgo = new Date(now.getTime() - 3600_000).toISOString();
-  const requester = await digest("richiedente:" + input.requester);
+  const requester = await digest("richiedente:" + input.requester, input.chiave);
   await db.prepare("DELETE FROM login_links WHERE expires<?").bind(new Date(now.getTime() - 86400_000).toISOString()).run();
   const byEmail = await db.prepare("SELECT COUNT(*) AS n FROM login_links WHERE email=? AND created>=?").bind(email, hourAgo).first<{n: number}>();
   const byRequester = await db.prepare("SELECT COUNT(*) AS n FROM login_links WHERE requester=? AND created>=?").bind(requester, hourAgo).first<{n: number}>();

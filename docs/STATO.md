@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-06 · impronta degli indirizzi IP con chiave segreta
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: con il nuovo segreto `OSPITE_IP_CHIAVE` gli indirizzi IP nei contatori anti-abuso (pulsante dei clienti, richiesta del servizio, chat AI) e di chi chiede il link di accesso si salvano come HMAC-SHA-256: chi legge il database non può più risalire all'indirizzo provando tutti gli IPv4. Senza chiave tutto resta come prima (SHA-256), quindi sviluppo locale e test invariati. Aggiunto il nome vuoto in `.env.example`, il tipo in `cloudflare-env.d.ts`, l'elenco dei segreti del controllo prima del deploy (errore se finisce in `wrangler.jsonc`) con un promemoria, e il passo 5b-bis in `docs/messa-online.md` (un comando, gratuito). Scelta: punto del piano anticipato (era «dopo il primo deploy») perché il codice non ha bisogno del deploy, solo il segreto.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Test di `gestionale/` 112 passati (3 nuovi in `tests/sicurezza.test.cjs`, confrontati con l'HMAC calcolato da Node). Provato che falliscono togliendo la chiave dalla rotta del pulsante (1 test) e da `createLoginLink` (1 test). `tsc --strict` su `lib/richieste.ts`, `lib/chat.ts`, `lib/accesso.ts`: nessun errore nelle righe nuove (restano quelli dovuti a zod senza definizioni). `node --check` sul controllo ok. Non eseguiti: test proprio della rotta `/api/servizio` con la chiave, segreto su Cloudflare vero, build (`npm view` senza risposta in 20 s).
+- Prossimo passo: tutti i punti [ ] rimasti aspettano il primo deploy o Federico; il prossimo giro continua sulla qualità (es. test della rotta `/api/servizio` con la chiave, revisione dei testi inglesi).
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-06 · lista di cosa serve da Federico e budget di partenza
 - Tipo: sviluppo (documento; nessuna prova di codice)
 - Versione: branch `sviluppo`

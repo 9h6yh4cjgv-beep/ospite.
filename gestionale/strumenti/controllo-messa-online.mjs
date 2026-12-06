@@ -9,7 +9,7 @@ import {fileURLToPath} from "node:url";
 
 const SEGNAPOSTO_DB = "00000000-0000-4000-8000-000000000000";
 // Nomi che vanno solo in `wrangler secret put`, mai in `vars` di wrangler.jsonc.
-export const SEGRETI = ["OSPITE_EXCHANGE_KEY", "OSPITE_DEMO_OWNER_EMAIL", "OSPITE_DEMO_RUN", "OSPITE_EMAIL_CHIAVE", "OSPITE_AI_CHIAVE", "OSPITE_AVVISI_SERVIZIO"];
+export const SEGRETI = ["OSPITE_EXCHANGE_KEY", "OSPITE_DEMO_OWNER_EMAIL", "OSPITE_DEMO_RUN", "OSPITE_EMAIL_CHIAVE", "OSPITE_AI_CHIAVE", "OSPITE_AVVISI_SERVIZIO", "OSPITE_IP_CHIAVE"];
 const FORNITORI_EMAIL = ["resend", "brevo"];
 // Nomi che in produzione devono restare vuoti o assenti.
 const SOLO_SVILUPPO = ["OSPITE_ACCESSO_LINK_IN_CONSOLE"];
@@ -119,6 +119,9 @@ export function controlla(cartella, oggi = new Date().toISOString().slice(0, 10)
   const tetto = String(vars.OSPITE_AI_TETTO_MESE ?? "").trim();
   if (tetto && !(Number.isInteger(Number(tetto)) && Number(tetto) > 0)) errore("OSPITE_AI_TETTO_MESE deve essere un numero intero maggiore di zero (o vuoto per 1000)");
   else ok(`chat AI: tetto di ${tetto || "1000"} messaggi al mese per locale (si accende con \`npx wrangler secret put OSPITE_AI_CHIAVE\`)`);
+
+  // Impronta degli indirizzi IP (lib/richieste.ts, lib/accesso.ts): la chiave è un segreto che da qui non si vede.
+  ok("impronta degli indirizzi IP: ricorda `openssl rand -hex 32 | npx wrangler secret put OSPITE_IP_CHIAVE` (senza, SHA-256 semplice)");
 
   // Sito di Ospite (strumenti/sito/sito.mjs): l'informativa è una bozza finché ha segnaposto da completare.
   // Solo un avviso: il primo deploy serve anche per le prove, ma il link del sito non va dato a nessuno prima.

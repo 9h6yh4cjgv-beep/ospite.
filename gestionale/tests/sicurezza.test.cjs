@@ -136,3 +136,47 @@ test('nel database e nel registro non finiscono indirizzi IP, recapiti o note de
   const contatori=JSON.stringify(sqlite.prepare('SELECT * FROM chat_contatori').all());
   assert.ok(!contatori.includes('192.0.2.44')&&!contatori.includes('203.0.113'),'IP in chiaro nei contatori');
 });
+
+// Impronta con chiave (OSPITE_IP_CHIAVE): HMAC-SHA-256 al posto dello SHA-256 semplice, che per un IPv4
+// si può far risalire all'indirizzo provando tutti i 4 miliardi di valori.
+const {createHash,createHmac}=require('node:crypto');
+const hmac=(k,v)=>createHmac('sha256',k).update(v).digest('hex');
+const sha=v=>createHash('sha256').update(v).digest('hex');
+const chiaveIp=['chiave','-ip-','finta'].join('');
+
+test('impronta degli IP: con la chiave è un HMAC, senza resta lo SHA-256 di prima',async()=>{
+  assert.equal(await richieste.improntaIp('modulo:203.0.113.7'),sha('modulo:203.0.113.7').slice(0,32),'senza chiave: contatori di prima');
+  assert.equal(await richieste.improntaIp('modulo:203.0.113.7','  '),sha('modulo:203.0.113.7').slice(0,32),'chiave vuota = nessuna chiave');
+  assert.equal(await richieste.improntaIp('modulo:203.0.113.7',chiaveIp),hmac(chiaveIp,'modulo:203.0.113.7').slice(0,32));
+  assert.notEqual(await richieste.improntaIp('modulo:203.0.113.7',chiaveIp),await richieste.improntaIp('modulo:203.0.113.7',chiaveIp+'2'),'chiavi diverse, impronte diverse');
+});
+
+test('con OSPITE_IP_CHIAVE i contatori del modulo e della chat usano l\'impronta con chiave',async()=>{
+  const v=venue('SIC5','https://sic5.example');
+  env.OSPITE_IP_CHIAVE=chiaveIp;
+  try{
+    assert.equal((await invio(v,'192.0.2.77')).status,201);
+    const ora=new Date().toISOString().slice(0,13);
+    const atteso=`modulo-ip:${hmac(chiaveIp,'modulo:192.0.2.77').slice(0,32)}:${ora}`;
+    assert.ok(sqlite.prepare('SELECT 1 FROM chat_contatori WHERE chiave=?').get(atteso),'contatore del modulo con HMAC');
+    assert.ok(!sqlite.prepare('SELECT 1 FROM chat_contatori WHERE chiave=?').get(`modulo-ip:${sha('modulo:192.0.2.77').slice(0,32)}:${ora}`),'niente SHA-256 semplice');
+    const adesso=new Date('2099-03-01T09:10:00Z');
+    assert.equal(await chat.contaMessaggio(db,env,v.id,'192.0.2.78',adesso),'ok');
+    assert.ok(sqlite.prepare('SELECT 1 FROM chat_contatori WHERE chiave=?').get(`ip:${hmac(chiaveIp,'192.0.2.78').slice(0,32)}:2099-03-01T09`),'contatore della chat con HMAC');
+    assert.ok(!JSON.stringify(sqlite.prepare('SELECT * FROM chat_contatori').all()).includes(chiaveIp),'la chiave non finisce nel database');
+  }finally{delete env.OSPITE_IP_CHIAVE;}
+});
+
+test('con la chiave anche chi chiede il link di accesso è salvato con l\'impronta HMAC',async()=>{
+  const accesso=importTS('lib/accesso.ts',require);
+  const ora=new Date('2099-04-01T08:00:00Z');
+  assert.equal((await accesso.createLoginLink(db,{email:'hmac@example.invalid',requester:'192.0.2.90',now:ora,chiave:chiaveIp})).status,'created');
+  assert.equal((await accesso.createLoginLink(db,{email:'sha@example.invalid',requester:'192.0.2.91',now:ora})).status,'created');
+  const di=e=>sqlite.prepare('SELECT requester FROM login_links WHERE email=?').get(e).requester;
+  assert.equal(di('hmac@example.invalid'),hmac(chiaveIp,'richiedente:192.0.2.90'));
+  assert.equal(di('sha@example.invalid'),sha('richiedente:192.0.2.91'),'senza chiave come prima');
+  // Il tetto per richiedente continua a contare con la chiave.
+  for(let i=1;i<accesso.LINKS_PER_REQUESTER_PER_HOUR;i++)
+    assert.equal((await accesso.createLoginLink(db,{email:`h${i}@example.invalid`,requester:'192.0.2.90',now:ora,chiave:chiaveIp})).status,'created');
+  assert.equal((await accesso.createLoginLink(db,{email:'oltre@example.invalid',requester:'192.0.2.90',now:ora,chiave:chiaveIp})).status,'limited');
+});

@@ -13,7 +13,7 @@ export async function POST(request:Request) {
   let form:FormData;
   try{form=await request.formData();}catch{return back(request,"errore=email");}
   const requester=request.headers.get("cf-connecting-ip")??"sconosciuto";
-  const result=await createLoginLink(db,{email:form.get("email"),returnTo:form.get("return_to"),requester});
+  const result=await createLoginLink(db,{email:form.get("email"),returnTo:form.get("return_to"),requester,chiave:env.OSPITE_IP_CHIAVE});
   if(result.status==="invalid")return back(request,"errore=email");
   if(result.status==="limited")return back(request,"errore=troppi");
   const delivered=await deliverLink(request,normalizeEmail(form.get("email"))!,confirmUrl(request,result.token));
