@@ -302,6 +302,14 @@ Restano in italiano: l'email di avviso al gestore, il gestionale, il messaggio �
 
 Test: `gestionale/tests/lingua.test.cjs`, 6 test simulati (AI e fornitore email finti). Provato che falliscono togliendo le istruzioni in inglese (2 test su 6).
 
+## 9l. Conservazione delle richieste dei clienti (7 dicembre)
+
+Prima le richieste dei clienti (nome, email, note) restavano nel database per sempre: contro il principio di limitazione della conservazione del GDPR (art. 5.1.e). Ora la pulizia notturna (`worker/index.ts`) chiama `pulisciRichiesteVecchie` in `lib/richieste.ts`: cancella le richieste con data di invio **e** data dell'evento più vecchie di 24 mesi (`CONSERVAZIONE_RICHIESTE_MESI`), insieme alla loro cronologia (`activity`), prove comprese. Il registro scrive solo il numero di richieste tolte.
+
+Scelta dei 24 mesi: il gestore conserva due anni di storico per i numeri e le prenotazioni fatte con molto anticipo restano fino a 24 mesi dopo l'evento. Il titolare dei dati è il ristorante: il valore va confermato dal professionista insieme all'accordo di nomina a responsabile (art. 28) e, se un locale lo chiede, si potrà rendere configurabile per locale. L'informativa del sito (`public/privacy.html`, sezione «Se hai scritto a un ristorante con Ospite») ora lo dice; versione dell'informativa `2026-12-07-bozza`.
+
+Test: `gestionale/tests/messa-online.test.cjs`, 1 test nuovo (casi al limite: evento recente con invio vecchio, stesso giorno del limite, prove, nessuna cronologia orfana, seconda passata senza effetti) e il test del Worker esteso. Provato che falliscono se la cronologia non viene cancellata. Non eseguito su D1 vero.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).

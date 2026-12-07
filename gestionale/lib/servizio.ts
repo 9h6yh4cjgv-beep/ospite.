@@ -17,7 +17,7 @@ type BatchResult = {results: Record<string, unknown>[]; meta: {changes?: number}
 export type DbServizio = {prepare(sql: string): Statement; batch(statements: Statement[]): Promise<BatchResult[]> | BatchResult[]};
 
 export const TIPI_LOCALE = ["Ristorante", "Trattoria o osteria", "Pizzeria", "Bar o bistrot", "Altro"] as const;
-export const VERSIONE_INFORMATIVA = "2026-12-05-bozza";
+export const VERSIONE_INFORMATIVA = "2026-12-07-bozza";
 export const SERVIZIO_ORA_IP = 5;
 export const SERVIZIO_GIORNO = 200;
 export const CONSERVAZIONE_MESI = 12;

@@ -32,6 +32,26 @@ export async function salvaRichiesta(db: DbRichieste, venueId: string, v: DatiRi
   return {riferimento: lookup.results[0]?.id ?? null, nuova: Boolean(saved.meta.changes)};
 }
 
+// Conservazione delle richieste dei clienti (nome, email, note): senza un limite restavano nel database per sempre.
+// Pulizia notturna (worker/index.ts): si cancellano, con la loro cronologia, le richieste con invio E data
+// dell'evento più vecchi di CONSERVAZIONE_RICHIESTE_MESI mesi. Così una prenotazione fatta con molto anticipo resta
+// fino a 24 mesi dopo l'evento, e il gestore ha due anni di storico per i numeri. Valore da far confermare al
+// professionista insieme all'accordo con il locale (art. 28 GDPR): il titolare dei dati è il ristorante.
+export const CONSERVAZIONE_RICHIESTE_MESI = 24;
+
+export async function pulisciRichiesteVecchie(db: DbRichieste, now = new Date()): Promise<number> {
+  const limite = new Date(now);
+  limite.setUTCMonth(limite.getUTCMonth() - CONSERVAZIONE_RICHIESTE_MESI);
+  const istante = limite.toISOString(), giorno = istante.slice(0, 10);
+  const vecchie = "SELECT id FROM inquiries WHERE submitted<? AND event_date<?";
+  const [, tolte] = await db.batch([
+    // Prima la cronologia (activity.inquiry punta a inquiries.id), poi le richieste.
+    db.prepare(`DELETE FROM activity WHERE inquiry IN (${vecchie})`).bind(istante, giorno),
+    db.prepare("DELETE FROM inquiries WHERE submitted<? AND event_date<?").bind(istante, giorno),
+  ]);
+  return Number(tolte.meta.changes ?? 0);
+}
+
 export const INVII_ORA_IP = 20;
 
 // Impronta di un indirizzo IP per i contatori (32 caratteri esadecimali).

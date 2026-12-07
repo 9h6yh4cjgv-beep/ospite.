@@ -119,7 +119,7 @@ Quando ci sarà il dominio (vedi Fase 5 del piano), 👤 portarlo su Cloudflare 
 | Cosa | Dove | Provato come |
 |---|---|---|
 | Configurazione del Worker, database, attività notturna, nessun segreto | `gestionale/wrangler.jsonc` | test simulato (`tests/messa-online.test.cjs`, `tests/indipendenza.test.cjs`) |
-| Pulizia notturna di sessioni e link scaduti | `gestionale/worker/index.ts`, `purgeExpired` in `gestionale/lib/accesso.ts` | test simulato su SQLite costruito dalle migrazioni |
+| Pulizia notturna di sessioni e link scaduti, richieste del servizio dopo 12 mesi, richieste dei clienti dopo 24 mesi | `gestionale/worker/index.ts`, `purgeExpired` in `gestionale/lib/accesso.ts`, `pulisciRichiesteVecchie` in `gestionale/lib/richieste.ts` | test simulato su SQLite costruito dalle migrazioni |
 | Controllo prima della pubblicazione | `gestionale/strumenti/controllo-messa-online.mjs` (`npm run controllo:online`, parte da solo prima di `npm run deploy`) | test simulato con 11 configurazioni sbagliate |
 | Invio email (link di accesso, avviso di nuova richiesta) con Brevo o Resend | `gestionale/lib/email.ts`, `gestionale/lib/notifiche.ts` | test simulato con fornitore finto (`tests/email.test.cjs`): nessuna email vera inviata |
 | Chat AI nel pulsante (risposte e creazione delle richieste), tetti di messaggi | `gestionale/lib/chat.ts`, `gestionale/app/api/chat/[key]/route.ts`, `gestionale/public/ospite.js` | test simulato con AI finta (`tests/chat.test.cjs`) e prova del pulsante in Chromium con risposte finte; nessuna chiamata vera all'AI |

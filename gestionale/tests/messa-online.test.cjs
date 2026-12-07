@@ -118,7 +118,7 @@ test('la pulizia toglie sessioni scadute e link vecchi, e lascia quelli che serv
 test('il Worker espone la pulizia programmata, registra solo conteggi e senza database non fa nulla',async()=>{
  const registro=[];
  const fetchHandler={fetch:()=>new Response('pagina')};
- const worker=importTS('worker/index.ts',n=>n==='vinext/server/fetch-handler'?{__esModule:true,default:fetchHandler}:n==='../lib/accesso'?accesso:n==='../lib/chat'?chat:n==='../lib/servizio'?servizio:n==='../lib/sicurezza'?importTS('lib/sicurezza.ts',require,{Response,Object}):require(n),{console:{info:m=>registro.push(m)},Response}).default;
+ const worker=importTS('worker/index.ts',n=>n==='vinext/server/fetch-handler'?{__esModule:true,default:fetchHandler}:n==='../lib/accesso'?accesso:n==='../lib/chat'?chat:n==='../lib/servizio'?servizio:n==='../lib/richieste'?richieste:n==='../lib/sicurezza'?importTS('lib/sicurezza.ts',require,{Response,Object}):require(n),{console:{info:m=>registro.push(m)},Response}).default;
  const pagina=await worker.fetch(new Request('https://x.example/'),{},{});
  assert.equal(await pagina.text(),'pagina');
  assert.equal(pagina.headers.get('x-frame-options'),'DENY','intestazioni di sicurezza su ogni risposta');
@@ -140,12 +140,39 @@ test('il Worker espone la pulizia programmata, registra solo conteggi e senza da
  const rs=sqlite.prepare("INSERT INTO richieste_servizio(id,creata,locale,citta,tipo,sito,nome,email,telefono,messaggio,informativa,stato) VALUES(?,?,'Locale Fittizio','Città','Pizzeria','','Nome Finto','finto@example.invalid','','','v','Nuova')");
  rs.run('rs-vecchia',new Date(adesso-400*86400_000).toISOString());
  rs.run('rs-recente',new Date(adesso-86400_000).toISOString());
+ // Richieste dei clienti: via quella di 3 anni fa (con la sua cronologia), resta quella di ieri.
+ const giorno=ms=>new Date(ms).toISOString().slice(0,10);
+ sqlite.exec("INSERT OR IGNORE INTO venues(id,owner,name,origin,info) VALUES('v-pulizia','o-pulizia','Locale Fittizio','https://locale.example','{}')");
+ const inq=sqlite.prepare("INSERT INTO inquiries(id,venue_id,submitted,event_date,guests,contact,email,notes,status,channel) VALUES(?,'v-pulizia',?,?,2,'Nome Finto','finto@example.invalid','','Da valutare','live')");
+ inq.run('q-vecchia',new Date(adesso-1100*86400_000).toISOString(),giorno(adesso-1090*86400_000));
+ inq.run('q-recente',new Date(adesso-86400_000).toISOString(),giorno(adesso+10*86400_000));
+ sqlite.exec("INSERT INTO activity(inquiry,changed,status) SELECT id,submitted,status FROM inquiries WHERE venue_id='v-pulizia'");
  await worker.scheduled({},{DB:db},{});
- assert.deepEqual(registro,['[pulizia] link tolti: 1, sessioni tolte: 1, contatori chat tolti: 1, richieste del servizio tolte: 1']);
+ assert.deepEqual(registro,['[pulizia] link tolti: 1, sessioni tolte: 1, contatori chat tolti: 1, richieste del servizio tolte: 1, richieste dei clienti tolte: 1']);
+ assert.deepEqual(sqlite.prepare("SELECT id FROM inquiries WHERE venue_id='v-pulizia'").all().map(r=>r.id),['q-recente']);
+ assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM activity WHERE inquiry='q-vecchia'").get().n,0);
  assert.deepEqual(sqlite.prepare('SELECT id FROM richieste_servizio').all().map(r=>r.id),['rs-recente']);
  assert.equal(conta('chat_contatori'),1);
  assert.equal(conta('login_links'),1);
  assert.ok(!/@|[0-9a-f]{32}/.test(registro.join(' ')),'nel registro niente email né token');
  const conf=fs.readFileSync('wrangler.jsonc','utf8');
  assert.match(conf,/"triggers": \{ "crons": \["17 3 \* \* \*"\] \}/);
+});
+
+test('richieste dei clienti: si cancellano solo quando invio e data dell\'evento sono oltre 24 mesi, con la cronologia',async()=>{
+ const ora=new Date('2026-12-07T03:17:00Z');
+ assert.equal(richieste.CONSERVAZIONE_RICHIESTE_MESI,24);
+ sqlite.exec("INSERT OR IGNORE INTO venues(id,owner,name,origin,info) VALUES('v-cons','o-cons','Locale Fittizio','https://locale.example','{}')");
+ const inq=sqlite.prepare("INSERT INTO inquiries(id,venue_id,submitted,event_date,guests,contact,email,notes,status,channel) VALUES(?,'v-cons',?,?,2,'Nome Finto','finto@example.invalid','','Confermata',?)");
+ inq.run('c-vecchia','2024-11-01T10:00:00.000Z','2024-11-20','live');        // tutto oltre 24 mesi: via
+ inq.run('c-prova-vecchia','2024-10-01T10:00:00.000Z','2024-10-05','test');   // anche le prove
+ inq.run('c-evento-recente','2024-11-01T10:00:00.000Z','2025-01-10','live');  // inviata presto, evento entro 24 mesi: resta
+ inq.run('c-al-limite','2024-12-07T09:00:00.000Z','2024-12-07','live');       // proprio al limite (stesso giorno): resta
+ inq.run('c-recente','2026-11-30T10:00:00.000Z','2026-12-20','live');
+ sqlite.exec("INSERT INTO activity(inquiry,changed,status) SELECT id,submitted,'Da valutare' FROM inquiries WHERE venue_id='v-cons'");
+ assert.equal(await richieste.pulisciRichiesteVecchie(db,ora),2);
+ assert.deepEqual(sqlite.prepare("SELECT id FROM inquiries WHERE venue_id='v-cons' ORDER BY id").all().map(r=>r.id),['c-al-limite','c-evento-recente','c-recente']);
+ assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM activity WHERE inquiry IN ('c-vecchia','c-prova-vecchia')").get().n,0,'nessuna cronologia orfana');
+ assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM activity a LEFT JOIN inquiries i ON i.id=a.inquiry WHERE i.id IS NULL").get().n,0);
+ assert.equal(await richieste.pulisciRichiesteVecchie(db,ora),0,'la seconda volta non toglie niente');
 });

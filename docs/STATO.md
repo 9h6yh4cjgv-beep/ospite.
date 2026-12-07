@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-07 · le richieste dei clienti non restano più per sempre
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: tutti i punti [ ] del piano aspettano il primo deploy o Federico (build ancora impossibile: `npm view zod version` interrotto dopo 20 s), quindi giro di qualità. Trovato un buco di privacy: le richieste dei clienti dei ristoranti (nome, email, note) non venivano mai cancellate. Ora la pulizia notturna toglie quelle con invio e data dell'evento oltre 24 mesi, con la loro cronologia; il registro scrive solo il numero. Riga aggiunta all'informativa del sito (versione `2026-12-07-bozza`). Scelta: 24 mesi per lasciare al gestore due anni di storico; da confermare con il professionista insieme all'accordo con il locale (art. 28). Aggiunto al piano come punto fatto della Fase 1.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Test di `gestionale/` da 120 a 121 (120 passati, 1 saltato come prima): 1 nuovo in `tests/messa-online.test.cjs` (casi al limite e niente cronologia orfana), test del Worker esteso. Provato che fallisce se la cronologia non viene cancellata (poi ripristinato). `tsc --strict` su `lib/richieste.ts` senza errori. Non eseguiti: build, pulizia su D1 vero.
+- Prossimo passo: qualità finché non arriva il deploy (es. bozza dell'accordo di nomina a responsabile per i locali, da far verificare).
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-07 · testi inglesi del pulsante rivisti e controllati da un test
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`
