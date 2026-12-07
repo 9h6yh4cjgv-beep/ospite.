@@ -37,14 +37,14 @@ export default function Dashboard({account,demo=false}:{account:string;demo?:boo
     const check=()=>{if(document.visibilityState==="visible")void load();};
     document.addEventListener("visibilitychange",check);return ()=>document.removeEventListener("visibilitychange",check);
   },[load]);
-  async function save(method:string,body:unknown){
+  async function save(method:string,body:unknown,done=""){
     setMsg("");setBusy(true);
     try{
       const r=await fetch(api,{method,headers:{"Content-Type":"application/json","X-Ospite-Account":account},body:JSON.stringify(body)});
       const data=await r.json() as {error?:string};
       if([401,403].includes(r.status))setReport(null);
       if(!r.ok)throw new Error(data.error||"Salvataggio non riuscito.");
-      await load();setSettings(false);
+      await load();setSettings(false);if(done)setMsg(done);
     }catch(e){setMsg((e as Error).message);}finally{setBusy(false);}
   }
   const v=report?.venue;
@@ -76,7 +76,14 @@ export default function Dashboard({account,demo=false}:{account:string;demo?:boo
           <div className="actions"><button type="submit">Cerca riferimento</button>{reference&&<button type="button" onClick={()=>{setReference("");setDraft("");setOffset(0);}}>Torna all’elenco</button>}</div>
         </form>
         {!report?.rows?.length&&<p role="status">{reference?"Nessuna richiesta con questo riferimento nella vista selezionata.":"Non ci sono richieste in questo periodo."}</p>}
-        {report?.rows?.map(r=><details key={r.id} open={reference?true:undefined}><summary><strong>{r.contact}</strong><span>{r.guests} ospiti · <time dateTime={r.event_date}>{eventDay(r.event_date)}</time> · {r.status}</span></summary><p>Riferimento richiesta <code>{r.id}</code></p><p>Ricevuta il {date(r.submitted)} · {r.email}</p>{r.submitted_origin&&<p>Provenienza: {r.submitted_origin}</p>}{r.notes&&<p>{r.notes}</p>}<label>Stato <select disabled={busy} value={r.status} onChange={e=>save("PATCH",{id:r.id,status:e.target.value,previous:r.status})}>{options.map(o=><option key={o}>{o}</option>)}</select></label>{(()=>{const steps=report?.timeline?.filter(a=>a.inquiry===r.id)??[];return steps.length?<><h3>Cronologia</h3><ol className="timeline">{steps.map((a,i)=><li key={i}><time dateTime={a.changed}>{date(a.changed)}</time> · {step(a)}</li>)}</ol></>:null;})()}</details>)}
+        {report?.rows?.map(r=><details key={r.id} open={reference?true:undefined}><summary><strong>{r.contact}</strong><span>{r.guests} ospiti · <time dateTime={r.event_date}>{eventDay(r.event_date)}</time> · {r.status}</span></summary><p>Riferimento richiesta <code>{r.id}</code></p><p>Ricevuta il {date(r.submitted)} · {r.email}</p>{r.submitted_origin&&<p>Provenienza: {r.submitted_origin}</p>}{r.notes&&<p>{r.notes}</p>}<label>Stato <select disabled={busy} value={r.status} onChange={e=>save("PATCH",{id:r.id,status:e.target.value,previous:r.status})}>{options.map(o=><option key={o}>{o}</option>)}</select></label>{(()=>{const steps=report?.timeline?.filter(a=>a.inquiry===r.id)??[];return steps.length?<><h3>Cronologia</h3><ol className="timeline">{steps.map((a,i)=><li key={i}><time dateTime={a.changed}>{date(a.changed)}</time> · {step(a)}</li>)}</ol></>:null;})()}
+          {/* Cancellazione su richiesta del cliente (art. 17 GDPR): conferma riscrivendo il nome, niente tocchi per sbaglio. */}
+          {!demo&&<details className="erase"><summary>Cancella richiesta</summary>
+            <p>Usalo se il cliente chiede di cancellare i suoi dati. La richiesta e la sua cronologia spariscono per sempre, anche dall’agenda.</p>
+            <form className="fields" onSubmit={e=>{e.preventDefault();const conferma=String(new FormData(e.currentTarget).get("conferma")??"");save("DELETE",{id:r.id,conferma},"Richiesta cancellata.");}}>
+              <label>Per confermare scrivi il nome del cliente: {r.contact}<input name="conferma" required maxLength={200} autoComplete="off"/></label>
+              <div className="actions"><button className="danger" disabled={busy}>Cancella per sempre</button></div>
+            </form></details>}</details>)}
         {!reference&&(offset>0||(report?.stats?.total??0)>offset+30)&&<div className="actions"><button disabled={offset===0} onClick={()=>setOffset(offset-30)}>Precedenti</button><button disabled={(report?.stats?.total??0)<=offset+30} onClick={()=>setOffset(offset+30)}>Successive</button></div>}
       </section>
       {/* Sul telefono l'elenco viene prima dell'agenda: è la cosa che il gestore apre più spesso. */}

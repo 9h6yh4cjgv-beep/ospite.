@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-07 · il gestore può cancellare una singola richiesta
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: primo punto [ ] del piano che non aspetta Federico (la prova di build resta impossibile senza rete per i pacchetti). Nella scheda di ogni richiesta c'è «Cancella richiesta»: il gestore riscrive il nome del cliente e preme «Cancella per sempre»; spariscono richiesta, cronologia e voce in agenda. Solo nel proprio locale (per un altro locale risponde come se la richiesta non esistesse), mai nel locale dimostrativo Ginepro. Il registro non scrive nome, email né riferimento. Scelta: niente cestino, perché terrebbe proprio i dati che il cliente vuole togliere. Aggiornata la bozza dell'accordo art. 28 (resta aperta solo l'esportazione dei dati). Il controllo delle schermate aveva un difetto (un `summary` dentro una scheda chiusa contava come visibile): corretto, e aggiunta la schermata 35.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Test di `gestionale/` da 121 a 126 (126 passati; nuovo `tests/cancellazione.test.cjs`, 5 test). Provato che il test di isolamento fallisce togliendo il filtro sul locale (poi ripristinato). Schermate: 35 su 35 a posto a 390 px, screenshot in `docs/telefono/35-cancella-richiesta.jpg`. Non eseguiti: build, controllo dei tipi di `lib/restaurant.ts` (zod non presente qui), D1 vero, telefono vero.
+- Prossimo passo: scaricare tutti i dati del proprio locale dal pannello (CSV o JSON), con test.
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-07 · bozza dell'accordo con i locali sul trattamento dei dati (art. 28)
 - Tipo: sviluppo (documento; nessuna prova di codice nuova)
 - Versione: branch `sviluppo`

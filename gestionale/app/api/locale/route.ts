@@ -2,7 +2,7 @@ import {env} from "cloudflare:workers";
 import {getUser} from "../../sessione";
 import {ginepro, isDemoManager, demoRunner, prepareGinepro} from "../../../lib/ginepro";
 import {syncInbox,widgetOrigin} from "../../../lib/guest-inbox";
-import {agendaDay, calendarSetting, json, profile, readInput, statusChange} from "../../../lib/restaurant";
+import {agendaDay, calendarSetting, cancellazione, json, profile, readInput, statusChange} from "../../../lib/restaurant";
 
 export const dynamic="force-dynamic";
 type Venue={id:string,name:string,origin:string,info:string,lingua:string,revision:number,calendar_export:number};
@@ -19,6 +19,7 @@ async function authorizedWorkspace(request:Request) {
     if (!isDemoManager(user.email)) return json({error:"Locale di prova riservato."},403);
   }
   if(request.method==="PUT") return json({error:"Il locale dimostrativo ha un dominio dedicato."},405);
+  if(request.method==="DELETE") return json({error:"Le richieste del locale dimostrativo non si cancellano."},405);
   await prepareGinepro();
   // actor: il gestore collegato, se c'è (la prova automatica di Ginepro può girare senza sessione).
   return {owner:ginepro.owner,demo:true,actor:user?.userId??null};
@@ -106,6 +107,32 @@ async function mutate(request:Request,changeStatus:boolean) {
     db.prepare("INSERT INTO activity(inquiry,changed,status,previous,manager_id) SELECT id,?,status,?,? FROM inquiries WHERE id=? AND venue_id=? AND changes()=1").bind(new Date().toISOString(),v.previous,access.actor,v.id,venue.id)
   ]);
   if(!result.meta.changes)return json({error:"La richiesta è cambiata. Aggiorna il pannello."},409);
+  return json({ok:true});
+}
+// Cancellazione definitiva di una richiesta e della sua cronologia, solo nel locale del gestore collegato.
+// Serve quando un cliente chiede di cancellare i suoi dati (art. 17 GDPR; il titolare è il ristorante).
+// Conferma: il nome del cliente riscritto dal gestore (spazi e maiuscole non contano).
+// Nessuna traccia della richiesta resta nel database; il registro scrive solo che c'è stata una cancellazione.
+export async function DELETE(request:Request){
+  const access=await authorizedWorkspace(request);
+  if(access instanceof Response)return access;
+  if(request.headers.get("origin")!==new URL(request.url).origin)return json({error:"Origine non valida."},403);
+  const parsed=cancellazione.safeParse(await readInput(request));
+  if(!parsed.success)return json({error:"Richiesta da cancellare non valida."},400);
+  const {id,conferma}=parsed.data; const venue=await workspace(access.owner);
+  if(!venue)return json({error:"Locale mancante."},404);
+  const db=env.DB!;
+  const row=await db.prepare("SELECT contact FROM inquiries WHERE id=? AND venue_id=?").bind(id,venue.id).first<{contact:string}>();
+  if(!row)return json({error:"Richiesta non trovata. Aggiorna il pannello."},404);
+  const norm=(s:string)=>s.trim().replace(/\s+/g," ").toLocaleLowerCase("it-IT");
+  if(norm(conferma)!==norm(row.contact))return json({error:"Per confermare scrivi il nome del cliente come compare nella richiesta."},400);
+  // Prima la cronologia (activity.inquiry punta a inquiries.id), poi la richiesta; tutto nella stessa transazione.
+  const [,tolta]=await db.batch([
+    db.prepare("DELETE FROM activity WHERE inquiry IN (SELECT id FROM inquiries WHERE id=? AND venue_id=?)").bind(id,venue.id),
+    db.prepare("DELETE FROM inquiries WHERE id=? AND venue_id=?").bind(id,venue.id)
+  ]);
+  if(!tolta.meta.changes)return json({error:"Richiesta non trovata. Aggiorna il pannello."},404);
+  console.info("[cancellazione] una richiesta cancellata dal gestore");
   return json({ok:true});
 }
 export async function PUT(req:Request){return mutate(req,false);}

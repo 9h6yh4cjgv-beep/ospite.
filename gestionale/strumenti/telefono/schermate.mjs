@@ -121,6 +121,9 @@ const schermate=[
     azione:async p=>{await p.getByRole("button",{name:"Impostazioni"}).click();await p.waitForSelector("text=Impostazioni del locale");}},
   {nome:"12-ricerca-riferimento",url:"/gestione",utente:gestore,api:apiPannello,pronta:"text=Elenco richieste",
     azione:async p=>{await p.getByLabel("Riferimento del cliente").fill(righe[1].id);await p.getByRole("button",{name:"Cerca riferimento"}).click();await p.waitForSelector("text=Torna all’elenco");}},
+  // Cancellazione di una richiesta (art. 17 GDPR): scheda aperta, riquadro aperto, nome da riscrivere.
+  {nome:"35-cancella-richiesta",url:"/gestione",utente:gestore,api:apiPannello,pronta:"text=Elenco richieste",
+    azione:async p=>{await p.locator("summary").first().click();await p.locator(".erase summary").first().click();await p.waitForSelector("text=Cancella per sempre");await p.locator(".erase").first().scrollIntoViewIfNeeded();}},
   {nome:"13-prove-vuote",url:"/gestione",utente:gestore,api:apiPannello,pronta:"text=Elenco richieste",
     azione:async p=>{await p.getByLabel("Tipo di richieste").selectOption("test");await p.waitForSelector("text=Agenda delle prove");}},
   {nome:"14-errore-caricamento",url:"/gestione",utente:gestore,api:()=>({status:500,body:{error:"guasto"}}),pronta:"text=Caricamento non riuscito"},
@@ -201,7 +204,8 @@ function accessibilita(lingua="it"){
   (function giro(r){for(const el of r.querySelectorAll("*")){tutti.push(el);if(el.shadowRoot){radici.push(el.shadowRoot);giro(el.shadowRoot);}}})(document);
   const sopra=el=>el.parentElement??el.getRootNode().host??null;
   const visibile=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);if(!(r.width>0&&r.height>0&&s.visibility!=="hidden"))return false;
-    for(let x=el;x;x=sopra(x)){if(x.tagName==="DETAILS"&&!x.open&&!(el.closest&&el.closest("summary")))return false;}return true;};
+    // In una scheda chiusa si vede solo il suo summary: un summary di una scheda annidata resta nascosto.
+    for(let x=sopra(el);x;x=sopra(x)){if(x.tagName==="DETAILS"&&!x.open&&!x.querySelector(":scope > summary")?.contains(el))return false;}return true;};
   const testo=el=>(el.textContent||"").trim().replace(/\s+/g," ");
   const descr=el=>{const t=(el.getAttribute("aria-label")||testo(el)||el.getAttribute("name")||"").slice(0,40);return el.tagName.toLowerCase()+(t?" «"+t+"»":"");};
   const perId=(el,id)=>el.getRootNode().getElementById?.(id)??null;
@@ -262,7 +266,8 @@ function raggiungibili(){
   const out=[];
   const sopra=el=>el.parentElement??el.getRootNode().host??null;
   const visibile=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);if(!(r.width>0&&r.height>0&&s.visibility!=="hidden"))return false;
-    for(let x=el;x;x=sopra(x)){if(x.tagName==="DETAILS"&&!x.open&&!el.closest("summary"))return false;}return true;};
+    // In una scheda chiusa si vede solo il suo summary: un summary di una scheda annidata resta nascosto.
+    for(let x=sopra(el);x;x=sopra(x)){if(x.tagName==="DETAILS"&&!x.open&&!x.querySelector(":scope > summary")?.contains(el))return false;}return true;};
   (function giro(r){for(const el of r.querySelectorAll("*")){
     if(el.matches('a[href],button:not(:disabled),input:not([type=hidden]):not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"])')&&visibile(el)){
       el.dataset.tastiera=String(out.length);out.push((el.getAttribute("aria-label")||el.textContent||el.name||el.tagName).trim().replace(/\s+/g," ").slice(0,40)||el.tagName.toLowerCase());}

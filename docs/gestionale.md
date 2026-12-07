@@ -310,6 +310,16 @@ Scelta dei 24 mesi: il gestore conserva due anni di storico per i numeri e le pr
 
 Test: `gestionale/tests/messa-online.test.cjs`, 1 test nuovo (casi al limite: evento recente con invio vecchio, stesso giorno del limite, prove, nessuna cronologia orfana, seconda passata senza effetti) e il test del Worker esteso. Provato che falliscono se la cronologia non viene cancellata. Non eseguito su D1 vero.
 
+## 9m. Cancellare una singola richiesta (7 dicembre)
+
+Serve quando un cliente del ristorante chiede di cancellare i suoi dati (art. 17 GDPR; il titolare è il ristorante, Ospite esegue). Nella scheda di ogni richiesta c'è ora «Cancella richiesta»: si apre un riquadro che spiega l'effetto e chiede di **riscrivere il nome del cliente** (spazi e maiuscole non contano) prima di «Cancella per sempre». Così un tocco sbagliato sul telefono non cancella nulla.
+
+Rotta: `DELETE /api/locale` con `{id, conferma}` (schema `cancellazione` in `lib/restaurant.ts`, campi in più rifiutati). Stessi controlli dei cambi di stato: sessione, intestazione `X-Ospite-Account`, origine uguale al sito. La richiesta si cerca solo nel locale del gestore collegato: per un altro locale risponde 404 come se non esistesse. Richiesta e cronologia (`activity`) si cancellano nella stessa transazione; sparisce quindi anche dall'agenda e dal file .ics. Nessuna traccia resta nel database; il registro scrive solo «una richiesta cancellata dal gestore», senza nome, email o riferimento. Nel locale dimostrativo Ginepro la cancellazione è rifiutata (405) e il riquadro non compare.
+
+Scelta: niente «cestino» con recupero. Un cestino terrebbe i dati che il cliente ha chiesto di togliere; la conferma con il nome basta a evitare gli errori.
+
+Test: `gestionale/tests/cancellazione.test.cjs`, 5 test simulati (cancellazione con cronologia e agenda, isolamento tra due locali, conferma sbagliata, origine estranea, account cambiato, senza sessione, campi in più, Ginepro, pannello). Provato che il test di isolamento fallisce se si toglie il filtro sul locale. Nuova schermata 35 nel controllo a 390 px; il controllo ora tratta correttamente un `summary` dentro una scheda chiusa (prima lo considerava visibile). Non eseguito su D1 vero né su un telefono vero.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).

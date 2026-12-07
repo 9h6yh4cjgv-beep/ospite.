@@ -15,6 +15,9 @@ export const profile = z.object({
   lingua:z.enum(["it","en"]).default("it")
 });
 export const statusChange = z.object({ id:z.string().uuid(), status:z.enum(states), previous:z.enum(states) });
+// Cancellazione di una richiesta dal pannello (diritto alla cancellazione del cliente, art. 17 GDPR):
+// il gestore deve riscrivere il nome del cliente come conferma, così un tocco sbagliato non cancella nulla.
+export const cancellazione = z.object({id:z.string().uuid(), conferma:z.string().max(200)}).strict();
 export const agendaDay = z.string().date();
 export const calendarSetting = z.object({service:z.literal("calendar-export"),enabled:z.boolean()}).strict();
 export const booking = z.object({

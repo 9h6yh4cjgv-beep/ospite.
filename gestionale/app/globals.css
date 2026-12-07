@@ -21,3 +21,6 @@ header{padding:.5rem 0}
 select{border-color:#6f8073}
 input:focus-within,textarea:focus-within{outline:3px solid #977039;outline-offset:3px}
 header nav{display:flex;flex-wrap:wrap;gap:0 1.2rem}
+
+/* Cancellazione di una richiesta (art. 17 GDPR): rosso scuro, contrasto oltre 7:1 sul bianco. */
+.panel details.erase{border-bottom:0;padding:.5rem 0 0}.erase summary{color:#8a2d1f;font-weight:600;min-height:2.75rem;padding:.55rem 0}button.danger{background:#8a2d1f;color:white;border-color:#8a2d1f;font-weight:650}
