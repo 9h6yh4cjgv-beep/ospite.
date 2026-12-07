@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-07 · assistente e messaggi in inglese per i locali di Cambridge
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: il gestore sceglie «Lingua per i clienti» (Italiano/Inglese) nelle impostazioni; si salva in `venues.lingua` (migrazione `0010`, `it` per i locali esistenti). In inglese l'assistente AI riceve istruzioni e strumento in inglese con il giorno nel fuso di Londra, il server risponde ai clienti in inglese (modulo, tetti, chat, AI giù, «Reference: …») e il codice da incollare aggiunge `data-lingua="en"`. Il pulsante ora mostra i messaggi del server anche in inglese. Scelta: punto del piano anticipato (era «dopo il primo deploy») perché il codice si prova con l'AI finta; la prova con l'AI vera resta come punto separato. Restano in italiano l'email al gestore e il gestionale.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Test di `gestionale/` da 113 a 119 (118 passati, 1 saltato come prima); 6 nuovi in `tests/lingua.test.cjs`, aggiornato 1 confronto in `tests/restaurant.test.cjs` (la risposta del pulsante ora include `lingua`). Provato che i test falliscono togliendo le istruzioni in inglese (2 su 6). `tsc --strict` su `lib/chat.ts` e `lib/restaurant.ts`: stessi 6 errori di prima, tutti dovuti a zod senza definizioni. Non eseguiti: build (`npm view zod version` interrotto dopo 20 s), AI vera, migrazione su D1 vero, aspetto della nuova tendina sul telefono vero.
+- Prossimo passo: tutti i punti [ ] rimasti aspettano il primo deploy o Federico; il prossimo giro lavora sulla qualità (es. revisione dei testi inglesi del pulsante e delle demo).
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-07 · test della richiesta del servizio con la chiave degli IP
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`

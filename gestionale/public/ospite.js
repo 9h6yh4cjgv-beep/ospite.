@@ -8,8 +8,8 @@
   // Chat con l'assistente AI: il pulsante la mostra solo se il servizio la offre (venue.chat).
   const chatEndpoint = new URL("/api/chat/" + key, script.src);
   if (testLink) { endpoint.searchParams.set("test","1"); chatEndpoint.searchParams.set("test","1"); }
-  // Lingua dei testi fissi del pulsante: italiano, oppure inglese con data-lingua="en" (demo per Cambridge).
-  // I messaggi d'errore del server sono in italiano: in inglese si mostra un messaggio generico.
+  // Lingua dei testi fissi del pulsante: italiano, oppure inglese con data-lingua="en" (il codice del gestionale
+  // lo aggiunge quando il locale ha scelto l'inglese). I messaggi del server arrivano nella lingua del locale.
   const en = script.dataset.lingua === "en";
   const T = en ? {
     lang:"en", panel:"Restaurant assistant", title:"Ospite assistant", testNote:"Button test · use made-up details.",
@@ -76,7 +76,7 @@
     const receive=async options=>{
       const res=await fetch(endpoint,{...options,credentials:"omit",cache:"no-store"});
       const data=await res.json();
-      if(!res.ok)throw new Error(en||!data.error?T.serverError:data.error);
+      if(!res.ok)throw new Error(data.error||T.serverError);
       return data;
     };
     let venue, loading=false, pending=null;
@@ -133,7 +133,7 @@
         const res=await fetch(chatEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"omit",cache:"no-store",body:JSON.stringify({conversazione,messaggi:cronologia.slice(-20)})});
         const data=await res.json().catch(()=>({}));
         attesa.remove();
-        if(!res.ok||!data.risposta)throw new Error(en?T.noReply:(data.risposta||data.error||T.noReply));
+        if(!res.ok||!data.risposta)throw new Error(data.risposta||data.error||T.noReply);
         cronologia.push({ruolo:"assistente",testo:data.risposta});scrivi("assistente",data.risposta);
       }catch(error){
         attesa.remove();

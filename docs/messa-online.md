@@ -35,7 +35,7 @@ Il comando stampa un `database_id` (forma `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`
 ```
 npx wrangler d1 migrations apply DB --remote
 ```
-Applica le migrazioni di `drizzle/` (dalla `0000` alla `0008`, quella delle richieste del servizio dal sito di Ospite). Va rifatto solo quando arriva una migrazione nuova.
+Applica le migrazioni di `drizzle/` (dalla `0000` alla `0010`; la `0010` aggiunge la lingua del locale). Va rifatto solo quando arriva una migrazione nuova.
 
 ### 5. Variabili
 - In `wrangler.jsonc`, sezione `vars`: `OSPITE_DEMO_SITE_URL` = indirizzo del sito dimostrativo di Trattoria Ginepro quando sarà online (vuoto per ora: il pulsante di Ginepro resta chiuso). `OSPITE_INGRESS_URL` resta **vuoto** (sito unico).

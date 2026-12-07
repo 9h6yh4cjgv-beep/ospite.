@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Agenda from "./agenda";
-type Venue={id:string;name:string;origin:string;info:string;calendar_export:number};
+type Venue={id:string;name:string;origin:string;info:string;lingua?:string;calendar_export:number};
 type Lead={id:string;submitted_origin:string|null;submitted:string;event_date:string;guests:number;email:string;contact:string;notes:string;status:string};
 type Report={reference?:string;period?:string;guestOrigin?:string;ingress?:"direct"|"ready"|"offline"|"more";channel?:string;venue:Venue|null;stats?:{total:number;open:number;confirmed:number};rows?:Lead[];history?:(Step&{contact:string})[];timeline?:(Step&{inquiry:string})[]};
 type Step={changed:string;status:string;previous:string|null;actor:string|null};
@@ -48,7 +48,7 @@ export default function Dashboard({account,demo=false}:{account:string;demo?:boo
     }catch(e){setMsg((e as Error).message);}finally{setBusy(false);}
   }
   const v=report?.venue;
-  const snippet=v&&report?.guestOrigin?'<script defer src="'+report.guestOrigin+'/ospite.js" data-locale="'+v.id+'"></script>':"";
+  const snippet=v&&report?.guestOrigin?'<script defer src="'+report.guestOrigin+'/ospite.js" data-locale="'+v.id+'"'+(v.lingua==="en"?' data-lingua="en"':"")+'></script>':"";
   return <div className="desk"><div aria-live="polite">{msg&&<p className="notice">{msg} <button type="button" onClick={load}>Aggiorna</button></p>}</div>
     {!report&&!msg&&<p role="status">Caricamento del tuo locale…</p>}
     {report&&(!v||settings)&&<section className="panel"><h1>{v?"Impostazioni del locale":"Configura il tuo locale"}</h1>
@@ -56,6 +56,7 @@ export default function Dashboard({account,demo=false}:{account:string;demo?:boo
         <label>Nome del locale<input required name="name" maxLength={90} defaultValue={v?.name}/></label>
         <label>Dominio del sito<input required name="origin" type="url" placeholder="https://www.iltuoristorante.it" defaultValue={v?.origin}/></label>
         <label>Informazioni per i clienti<textarea name="info" rows={4} maxLength={1200} placeholder="Orari, indirizzo e indicazioni per gruppi ed eventi" defaultValue={v?.info}/></label>
+        <label>Lingua per i clienti<select name="lingua" defaultValue={v?.lingua??"it"}><option value="it">Italiano</option><option value="en">Inglese (English)</option></select></label>
         <div className="actions"><button className="button" disabled={busy}>Salva locale</button>{v&&<button type="button" onClick={()=>setSettings(false)}>Annulla</button>}</div>
       </form></section>}
     {v&&!settings&&<><div className="row"><h1>{v.name}</h1>{!demo&&<button onClick={()=>setSettings(true)}>Impostazioni</button>}</div>

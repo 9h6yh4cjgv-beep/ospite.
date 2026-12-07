@@ -62,7 +62,7 @@ test('two owners, anonymous venue widget, repeat delivery, metrics and activity'
   const path='/api/widget/'+a.id,ctx={params:Promise.resolve({key:a.id})};
   actor=null;
   const cfg=await widget.GET(req(path,'GET',null,a.origin),ctx);
-  assert.deepEqual(await cfg.json(),{name:'A',info:'Orari 18–22',chat:false});
+  assert.deepEqual(await cfg.json(),{name:'A',info:'Orari 18–22',chat:false,lingua:'it'});
   assert.equal(cfg.headers.get('access-control-allow-origin'),a.origin);
   assert.equal((await widget.OPTIONS(req(path,'OPTIONS',null,a.origin),ctx)).status,204);
   assert.equal((await widget.GET(req(path,'GET',null,b.origin),ctx)).status,403);

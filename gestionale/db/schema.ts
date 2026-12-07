@@ -7,7 +7,9 @@ export const venues = sqliteTable("venues", {
   owner: text("owner").notNull().unique(),
   name: text("name").notNull(),
   origin: text("origin").notNull(),
-  info: text("info").notNull()
+  info: text("info").notNull(),
+  // Lingua dei testi per i clienti: "it" o "en". Migrazione 0010.
+  lingua: text("lingua").notNull().default("it")
 });
 
 export const inquiries = sqliteTable("inquiries", {

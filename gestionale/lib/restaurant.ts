@@ -10,7 +10,9 @@ const domain = z.string().trim().max(255).url().refine(value => {
 export const profile = z.object({
   name:z.string().trim().min(1).max(90),
   origin:domain,
-  info:z.string().trim().max(1200)
+  info:z.string().trim().max(1200),
+  // Lingua dei testi per i clienti (assistente AI e messaggi del server). Assente = italiano, come prima.
+  lingua:z.enum(["it","en"]).default("it")
 });
 export const statusChange = z.object({ id:z.string().uuid(), status:z.enum(states), previous:z.enum(states) });
 export const agendaDay = z.string().date();
@@ -42,4 +44,51 @@ export async function readInput(request:Request,limite=12000) {
 }
 export function json(data:unknown,status=200,headers:Record<string,string>={}) {
   return Response.json(data,{status,headers:{"Cache-Control":"private, no-store",...headers}});
+}
+
+// Lingua del locale (impostazioni del gestore): testi che il server manda ai clienti del pulsante.
+// "it" per i locali italiani, "en" per le prove a Cambridge. Il gestionale resta in italiano.
+// Fuso orario: scelto insieme alla lingua (Italia oppure Regno Unito), serve all'assistente per capire "domani".
+export const LINGUE = ["it", "en"] as const;
+export type Lingua = typeof LINGUE[number];
+
+export function lingua(valore: unknown): Lingua {
+  return valore === "en" ? "en" : "it";
+}
+
+export const FUSI: Record<Lingua, string> = {it: "Europe/Rome", en: "Europe/London"};
+
+const testi = {
+  it: {
+    dominio: "Dominio non configurato.",
+    datiModulo: "Controlla data, ospiti e recapito.",
+    troppiInvii: "Troppi invii da questa connessione. Riprova tra un'ora o contatta il locale.",
+    invioNonDisponibile: "Invio non disponibile ora. Riprova più tardi.",
+    chatNonAttiva: "Chat non attiva.",
+    messaggioNonValido: "Messaggio non valido.",
+    aiGiu: "L’assistente non risponde in questo momento. Puoi lasciare la richiesta con il modulo «Gruppi ed eventi».",
+    tetto: "L’assistente ha ricevuto troppi messaggi. Puoi lasciare la richiesta con il modulo «Gruppi ed eventi».",
+    riferimento: "Riferimento",
+    arrivata: "La richiesta è arrivata al locale.",
+    statoAttesa: "in attesa di risposta del locale",
+  },
+  en: {
+    dominio: "This website is not set up for the assistant.",
+    datiModulo: "Check the date, number of guests and contact details.",
+    troppiInvii: "Too many requests from this connection. Try again in an hour or contact the restaurant.",
+    invioNonDisponibile: "Sending is not available right now. Please try again later.",
+    chatNonAttiva: "Chat not available.",
+    messaggioNonValido: "Message not valid.",
+    aiGiu: "The assistant is not replying right now. You can leave your request with the “Groups and events” form.",
+    tetto: "The assistant has received too many messages. You can leave your request with the “Groups and events” form.",
+    riferimento: "Reference",
+    arrivata: "Your request has reached the restaurant.",
+    statoAttesa: "waiting for the restaurant's reply",
+  },
+} satisfies Record<Lingua, Record<string, string>>;
+
+export type Testi = typeof testi.it;
+
+export function testiPer(valore: unknown): Testi {
+  return testi[lingua(valore)];
 }

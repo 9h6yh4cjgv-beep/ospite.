@@ -287,6 +287,21 @@ Provato che il controllo se ne accorge: le correzioni tolte danno 7 su 20 (elenc
 
 Limiti: è un test simulato in Chromium senza interfaccia, non un lettore di schermo vero (VoiceOver, TalkBack) né Safari; il nome accessibile è calcolato in modo approssimato; il contrasto salta le scritte su immagini di sfondo e i comandi disattivati (esclusi anche da WCAG). Campi data e mese restano in inglese («mm/dd/yyyy») solo perché Chromium senza interfaccia non usa l'italiano: su un telefono in italiano va visto dal vivo.
 
+## 9k. Lingua del locale: assistente e messaggi in inglese (7 dicembre)
+
+Per i locali di Cambridge il gestore sceglie nelle Impostazioni «Lingua per i clienti»: Italiano (predefinita) o Inglese. Si salva nella colonna `venues.lingua` (migrazione `0010_lingua_locale.sql`, valore `it` per i locali già esistenti). Il gestionale resta in italiano: la lingua riguarda solo ciò che leggono i clienti.
+
+Con l'inglese:
+- l'assistente AI riceve istruzioni in inglese (stesse 9 regole), la descrizione dello strumento `invia_richiesta` in inglese e il giorno di oggi nel fuso del Regno Unito (`Europe/London`) invece di quello italiano; il nome dello strumento e la forma dei dati non cambiano;
+- il server risponde in inglese ai clienti: dati del modulo sbagliati, troppi invii, invio non disponibile, sito non configurato, chat spenta, messaggio non valido, assistente che non risponde o con troppi messaggi; se l'AI dimentica il riferimento il server aggiunge «Reference: …»;
+- il codice da incollare nel sito mostrato nel gestionale aggiunge `data-lingua="en"`, così anche i testi fissi del pulsante sono in inglese; il pulsante ora mostra i messaggi del server anche in inglese (prima, in inglese, li sostituiva con un messaggio generico perché erano solo in italiano).
+
+Testi in `lib/restaurant.ts` (`testiPer`, `FUSI`). Scelta: un solo file già usato da tutte le rotte invece di un modulo nuovo, così i banchi di prova esistenti non cambiano. Lingua e fuso vanno insieme (Italia o Regno Unito): se servirà un locale inglese in Italia si separeranno.
+
+Restano in italiano: l'email di avviso al gestore, il gestionale, il messaggio «Widget non trovato» (arriva prima di sapere quale locale è, e il pulsante in quel caso mostra già un suo messaggio). Prova con l'AI vera non eseguita (serve la chiave).
+
+Test: `gestionale/tests/lingua.test.cjs`, 6 test simulati (AI e fornitore email finti). Provato che falliscono togliendo le istruzioni in inglese (2 test su 6).
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).
