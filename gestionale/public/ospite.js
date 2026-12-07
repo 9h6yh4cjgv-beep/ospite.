@@ -14,11 +14,11 @@
   const T = en ? {
     lang:"en", panel:"Restaurant assistant", title:"Ospite assistant", testNote:"Button test · use made-up details.",
     info:"Information", event:"Groups and events", chat:"Message the assistant",
-    name:"Name", email:"Email for the reply", date:"Event date", guests:"Number of guests", notes:"Special requests (optional)",
+    name:"Name", email:"Email address for the reply", date:"Event date", guests:"Number of guests", notes:"Special requests (optional)",
     send:"Send to the restaurant", log:"Conversation with the assistant", yourMessage:"Your message", sendShort:"Send",
     open:"Ask the restaurant", close:"Close", loading:"Loading…", help:"How can we help?",
     unavailable:"The assistant is not available on this site. You can contact the restaurant directly.",
-    noInfo:"For information you can leave a request for the restaurant.",
+    noInfo:"For any questions, leave a request and the restaurant will get back to you.",
     eventTest:"Use made-up details. You will find the request in the “Tests” view of the dashboard.",
     eventIntro:"Leave the details of your request. The restaurant will get back to you about availability.",
     sending:"Sending your request…", reference:" Reference: ",

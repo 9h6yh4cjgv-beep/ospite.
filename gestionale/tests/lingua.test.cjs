@@ -154,7 +154,7 @@ test('assistente AI in inglese: AI giù, messaggio non valido e chat spenta con 
   const giu=await chatRoute.POST(req('/api/chat/'+en.id,'POST',turno('Hello'),en.origin),ctx(en));
   assert.equal(giu.status,502);
   assert.equal((await giu.json()).risposta,'The assistant is not replying right now. You can leave your request with the “Groups and events” form.');
-  assert.equal(await errore(await chatRoute.POST(req('/api/chat/'+en.id,'POST',{conversazione:'x',messaggi:[]},en.origin),ctx(en))),'Message not valid.');
+  assert.equal(await errore(await chatRoute.POST(req('/api/chat/'+en.id,'POST',{conversazione:'x',messaggi:[]},en.origin),ctx(en))),'This message could not be read. Please try again.');
   assert.equal(await errore(await chatRoute.POST(req('/api/chat/'+en.id,'POST',turno('Hi'),'https://altro.example'),ctx(en))),'This website is not set up for the assistant.');
   delete env.OSPITE_AI_CHIAVE;
   try{assert.equal(await errore(await chatRoute.POST(req('/api/chat/'+en.id,'POST',turno('Hi'),en.origin),ctx(en))),'Chat not available.');}
@@ -177,4 +177,38 @@ test('gestionale e pulsante: scelta della lingua nelle impostazioni, codice con 
   const pulsante=readFileSync('public/ospite.js','utf8');
   assert.ok(!/en\|\|!data\.error|en\?T\.noReply/.test(pulsante),'in inglese il pulsante non nasconde più i messaggi del server');
   assert.match(pulsante,/throw new Error\(data\.error\|\|T\.serverError\)/);
+});
+
+// Testi fissi nelle due lingue: una chiave mancante in inglese mostrerebbe «undefined» al cliente,
+// una parola italiana rimasta nei testi inglesi si vedrebbe sul sito di un locale di Cambridge.
+const PAROLE_ITALIANE=/\b(il|lo|la|gli|le|del|della|dei|che|non|per|con|una|locale|richiesta|prova|pannello|riprova|invia|chiudi|nome|ospiti)\b|[«»àèéìòù]/i;
+function controllaTesti(it,en,dove){
+  assert.deepEqual(Object.keys(en).sort(),Object.keys(it).sort(),dove+': stesse chiavi in italiano e in inglese');
+  for(const [k,v] of Object.entries(en)){
+    if(typeof v!=='string')continue;
+    assert.ok(v.trim().length>0,dove+'.'+k+': testo inglese vuoto');
+    assert.ok(!PAROLE_ITALIANE.test(v),dove+'.'+k+': parola italiana nel testo inglese: «'+v+'»');
+    assert.notEqual(v,it[k],dove+'.'+k+': testo inglese uguale all\'italiano');
+  }
+}
+
+test('testi del pulsante e del server: stesse chiavi nelle due lingue, niente vuoti, niente italiano nei testi inglesi',()=>{
+  // Pulsante: l'oggetto T di public/ospite.js valutato con en=true ed en=false, senza browser.
+  const pulsante=readFileSync('public/ospite.js','utf8');
+  const inizio=pulsante.indexOf('const T = en ?'),fine=pulsante.indexOf('function mount()');
+  assert.ok(inizio>0&&fine>inizio,'tabella dei testi trovata in public/ospite.js');
+  const tabella=pulsante.slice(inizio+'const T = '.length,fine).trim().replace(/;$/,'');
+  const T=en=>vm.runInNewContext('('+tabella+')',{en});
+  const itP=T(false),enP=T(true);
+  assert.equal(itP.lang,'it');assert.equal(enP.lang,'en');
+  const {lang:_a,...itPulsante}=itP,{lang:_b,...enPulsante}=enP;
+  controllaTesti(itPulsante,enPulsante,'pulsante');
+  // Server: messaggi per i clienti (lib/restaurant.ts) e descrizioni dello strumento dell'AI (lib/chat.ts).
+  const itS=model.testiPer('it'),enS=model.testiPer('en');
+  const {riferimento:_c,...itServer}=itS,{riferimento:_d,...enServer}=enS;
+  controllaTesti(itServer,enServer,'server');
+  assert.equal(enS.riferimento,'Reference');
+  const desc=l=>{const s=chat.strumenti(l)[0];return {strumento:s.description,data:s.input_schema.properties.data.description,note:s.input_schema.properties.note.description};};
+  controllaTesti(desc('it'),desc('en'),'strumento AI');
+  assert.deepEqual(chat.strumenti('en')[0].input_schema.required,chat.strumenti('it')[0].input_schema.required,'stessi campi obbligatori');
 });

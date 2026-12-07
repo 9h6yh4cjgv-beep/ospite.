@@ -78,7 +78,7 @@ const testi = {
     troppiInvii: "Too many requests from this connection. Try again in an hour or contact the restaurant.",
     invioNonDisponibile: "Sending is not available right now. Please try again later.",
     chatNonAttiva: "Chat not available.",
-    messaggioNonValido: "Message not valid.",
+    messaggioNonValido: "This message could not be read. Please try again.",
     aiGiu: "The assistant is not replying right now. You can leave your request with the “Groups and events” form.",
     tetto: "The assistant has received too many messages. You can leave your request with the “Groups and events” form.",
     riferimento: "Reference",

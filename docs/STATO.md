@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-07 · testi inglesi del pulsante rivisti e controllati da un test
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: tutti i punti [ ] del piano aspettano il primo deploy o Federico, quindi giro di qualità. Riletti i testi inglesi del pulsante, dei messaggi del server e delle demo: in generale corretti; cambiate 3 frasi poco naturali («For information you can leave a request…» → «For any questions, leave a request and the restaurant will get back to you.»; «Email for the reply» → «Email address for the reply»; «Message not valid.» → «This message could not be read. Please try again.»). Nuovo test in `gestionale/tests/lingua.test.cjs`: per il pulsante (`public/ospite.js`), i messaggi del server (`lib/restaurant.ts`) e le descrizioni dello strumento dell'AI (`lib/chat.ts`) controlla che italiano e inglese abbiano le stesse chiavi (una mancante mostrerebbe «undefined» al cliente), che nessun testo inglese sia vuoto, uguale all'italiano o contenga parole italiane comuni. I testi delle demo avevano già un controllo simile.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Test di `gestionale/` da 119 a 120 (119 passati, 1 saltato come prima). Provato che il nuovo test fallisce togliendo una chiave inglese dal pulsante e mettendo «Invia» al posto di «Send» (poi ripristinati). `node --check public/ospite.js` ok. Non eseguiti: build (`npm view zod version` interrotto dopo 20 s), rilettura da parte di un madrelingua inglese, AI vera.
+- Prossimo passo: qualità finché non arriva il deploy; quando c'è l'account Cloudflare, primo deploy con `docs/messa-online.md`.
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-07 · assistente e messaggi in inglese per i locali di Cambridge
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`
