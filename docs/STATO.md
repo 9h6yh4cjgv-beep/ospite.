@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-07 · bozza dell'accordo con i locali sul trattamento dei dati (art. 28)
+- Tipo: sviluppo (documento; nessuna prova di codice nuova)
+- Versione: branch `sviluppo`
+- Risultato osservato: tutti i punti [ ] del piano aspettano il primo deploy o Federico (build ancora impossibile: `npm view zod version` interrotto dopo 20 s), quindi giro di qualità. Scritto `docs/bozze/accordo-responsabile-trattamento.md`: l'accordo che il ristorante (titolare dei dati) firma con Ospite (responsabile) prima del pilota. Dati, durate e misure di sicurezza presi dal codice di `gestionale/` (24 mesi per le richieste, chat non salvata, link 15 minuti, sessioni 30 giorni, IP solo come impronta, email al gestore senza dati del cliente); sub-responsabili Cloudflare, Brevo o Resend, Anthropic; 6 domande per il professionista. Scelte proposte: avviso di violazione entro 48 ore, 30 giorni di preavviso per un nuovo fornitore, esportazione e poi cancellazione entro 30+30 giorni a fine contratto. Scoperti due buchi: il gestore non può cancellare una singola richiesta né scaricare i dati del locale; aggiunti al piano come punti [ ] della Fase 1 (i prossimi giri li fanno).
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Fatti controllati nel codice: `gestionale/worker/index.ts`, `lib/richieste.ts`, `lib/accesso.ts`, `lib/chat.ts`, `lib/email.ts`, `public/ospite.js`, `db/schema.ts`. Non verificati: condizioni dei fornitori (posizione di D1, copie di sicurezza, conservazione dei dati dell'API di Anthropic), segnati `[DA VERIFICARE]`. Non è un parere legale; nulla firmato né inviato.
+- Prossimo passo: cancellazione di una singola richiesta dal pannello del gestore, con test.
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-07 · le richieste dei clienti non restano più per sempre
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`

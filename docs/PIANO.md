@@ -33,6 +33,10 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 - [x] (4 dicembre: 20 schermate, gestionale e pulsante dei clienti, con controlli di contrasto, etichette, titoli e tastiera in `scripts/verifica.sh`; da 7 a 20 su 20; lettore di schermo vero non provato, vedi `docs/gestionale.md` sezione 9j) Testi italiani e accessibilità (contrasto, etichette, tastiera) rivisti su tutte le schermate.
 - [x] (6 dicembre: HMAC-SHA-256 con il segreto `OSPITE_IP_CHIAVE` per modulo, servizio, chat e richieste del link di accesso; senza chiave SHA-256 come prima; 3 test, 112 in `gestionale/`; dal vivo non provato, il segreto si imposta al deploy, passo 5b-bis) Impronta degli indirizzi IP con una chiave segreta.
 - [x] (7 dicembre: pulizia notturna delle richieste dei clienti con invio ed evento oltre 24 mesi, cronologia compresa; riga nell'informativa; 1 test nuovo, 121 in `gestionale/`; durata da confermare con il professionista; vedi `docs/gestionale.md` sezione 9l) Conservazione limitata delle richieste dei clienti (prima restavano per sempre).
+- [x] (7 dicembre: `docs/bozze/accordo-responsabile-trattamento.md` scritto leggendo il codice: dati, durate, misure di sicurezza, sub-responsabili Cloudflare, Brevo/Resend, Anthropic; 6 domande aperte per il professionista; non firmato né inviato) Bozza dell'accordo di nomina a responsabile del trattamento (art. 28 GDPR) da firmare con ogni locale prima del pilota.
+- [F] Professionista verifica l'accordo art. 28 (sezione «Note per il professionista») e i punti `[DA COMPLETARE]`.
+- [ ] Cancellare una singola richiesta dal pannello del gestore (diritto alla cancellazione del cliente), con cronologia, test di isolamento tra locali.
+- [ ] Scaricare tutti i dati del proprio locale dal pannello (richieste e cronologia, file CSV o JSON) per la fine del contratto e le richieste di accesso, con test.
 - [F] Prova sul telefono con account A e B (era fissata per il 6 dicembre).
 - [ ] Registrare in STATO.md i risultati della prova A/B appena ci sono.
 
