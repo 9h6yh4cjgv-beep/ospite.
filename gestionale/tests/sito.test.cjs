@@ -316,3 +316,24 @@ test('origine nel browser: richiedi.js riempie il campo da utm_campaign della pa
   assert.equal(prova('','https://altro-sito.example/?utm_campaign=falsa'),'');
   assert.equal(prova('',''),'');
 });
+
+// Con il segreto OSPITE_IP_CHIAVE anche il contatore della richiesta del servizio usa l'impronta HMAC
+// (prima provato solo su pulsante, chat e link di accesso), e il tetto orario continua a contare.
+test('con OSPITE_IP_CHIAVE il contatore di /api/servizio usa l\'impronta HMAC e il tetto resta',async()=>{
+  const {createHash,createHmac}=require('node:crypto');
+  const chiaveIp=['chiave','-servizio-','finta'].join('');
+  const ip='203.0.113.150';
+  const hmac=createHmac('sha256',chiaveIp).update('servizio:'+ip).digest('hex').slice(0,32);
+  const sha=createHash('sha256').update('servizio:'+ip).digest('hex').slice(0,32);
+  sqlite.exec('DELETE FROM richieste_servizio');
+  env.OSPITE_IP_CHIAVE=chiaveIp;
+  try{
+    for(let i=0;i<servizio.SERVIZIO_ORA_IP;i++)assert.equal((await invia(valida({locale:'Locale Chiave '+i}),{ip})).status,201);
+    assert.equal((await invia(valida(),{ip})).status,429,'tetto orario con la chiave');
+    const contatori=sqlite.prepare("SELECT chiave FROM chat_contatori WHERE chiave LIKE 'servizio-ip:%'").all().map(r=>r.chiave);
+    assert.ok(contatori.some(c=>c.startsWith(`servizio-ip:${hmac}:`)),'contatore con HMAC');
+    assert.ok(!contatori.some(c=>c.startsWith(`servizio-ip:${sha}:`)),'niente SHA-256 semplice');
+    assert.ok(!JSON.stringify(sqlite.prepare('SELECT * FROM chat_contatori').all()).includes(ip),'IP in chiaro nei contatori');
+    assert.ok(!JSON.stringify(sqlite.prepare('SELECT * FROM chat_contatori').all()).includes(chiaveIp),'la chiave non finisce nel database');
+  }finally{delete env.OSPITE_IP_CHIAVE;}
+});

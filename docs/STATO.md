@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-07 · test della richiesta del servizio con la chiave degli IP
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: tutti i punti [ ] del piano aspettano il primo deploy o Federico (prova di build ancora impossibile: `npm view zod version` interrotto dopo 20 s), quindi giro di qualità. Chiuso il buco lasciato dal giro precedente: nuovo test in `gestionale/tests/sito.test.cjs` che con `OSPITE_IP_CHIAVE` impostato manda richieste a `/api/servizio` e controlla che il contatore anti-abuso usi l'impronta HMAC (non lo SHA-256 semplice), che il tetto di 5 invii all'ora scatti lo stesso e che né l'IP né la chiave finiscano nel database. Nessuna modifica al codice dell'app: la rotta era già giusta.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Test di `gestionale/` da 112 a 113 (112 passati, 1 saltato come prima: il test v11 a due locali che chiede `OSPITE_INGRESS_CHECKOUT`). Provato che il nuovo test fallisce togliendo la chiave dalla rotta (`not ok 20`, poi ripristinata). Non eseguiti: build, segreto su Cloudflare vero.
+- Prossimo passo: qualità finché non arriva il deploy (es. revisione dei testi inglesi del pulsante e delle demo).
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-06 · impronta degli indirizzi IP con chiave segreta
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`
