@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-08 · bozza delle condizioni di servizio e controllo «niente cookie» sul pulsante
+- Tipo: sviluppo (documento + test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: tutti i punti [ ] del piano aspettano il primo deploy o Federico (build ancora impossibile: `npm view zod version` interrotto dopo 15 s), quindi giro di qualità su un buco della lista «Pronto per la pubblicazione»: c'erano informativa e accordo art. 28, ma **nessuna bozza dei termini** con i locali. Scritto `docs/bozze/condizioni-servizio.md` (Italia, tra imprese): cosa fa e non fa Ospite, avvertenze sull'assistente automatico e avviso IA da non togliere, accesso su invito, uso consentito, attivazione + canone senza commissioni (prezzi segnaposto), rinnovo mensile e recesso con email, 30 giorni per scaricare i dati a fine contratto, limiti di responsabilità, clausole da approvare a parte (artt. 1341–1342 c.c.), 6 domande per il professionista e tabella con il file del codice da cui viene ogni fatto. Per sostenere la frase «il pulsante non salva nulla sul dispositivo, quindi niente banner cookie per Ospite» aggiunto a `schermate.mjs` un controllo su ogni schermata: nessun cookie, `localStorage`, `sessionStorage`, IndexedDB o Cache Storage. Scelte: rinnovo mensile e recesso libero (per un locale piccolo è la barriera più bassa); responsabilità limitata a 12 mesi di canone salvo dolo o colpa grave.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Schermate 36 su 36 a posto con il nuovo controllo; provato che fallisce aggiungendo per prova `localStorage` e un cookie a `public/ospite.js` e IndexedDB a `public/richiedi.js` (21 su 36, segnalate tutte le 15 schermate con pulsante o modulo), poi file ripristinati. Fatti della bozza ricontrollati in `lib/accesso.ts`, `lib/chat.ts`, `lib/notifiche.ts`, `lib/richieste.ts`, `public/ospite.js`. Non eseguiti: build, browser diversi da Chromium (Safari), parere del professionista. Non è un parere legale; nulla firmato né inviato.
+- Prossimo passo: qualità finché non arriva il deploy (es. testo di esempio per l'informativa del locale, punto 8.2 della bozza).
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-08 · pannello su invito: entra solo chi è nella lista
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`

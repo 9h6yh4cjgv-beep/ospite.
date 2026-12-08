@@ -74,7 +74,8 @@ Ordine: si prende il primo [ ] dall'alto. Una fase non va finita per forza prima
 
 - [x] (6 dicembre: prima versione da fonti pubbliche; nessun conflitto per Melis Lab nel software, Ospite descrittivo da non registrare da solo, UniMate già usato da UNIMATE LTD nel Regno Unito per app per studenti; registri ufficiali e domini non verificati da qui) Melis Lab come marchio dell'azienda (prodotti: Ospite, UniMate): disponibilità del nome, domini e marchi registrati simili, in `docs/ricerca-marchio.md`.
 - [F] Controllo dei domini `melislab.*` presso un registrar e ricerca sui registri ufficiali (`docs/ricerca-marchio.md`, sezione 5); acquisto del dominio (spesa).
-- [F] Forma dell'attività, fatturazione, condizioni di servizio (professionista).
+- [x] (8 dicembre: `docs/bozze/condizioni-servizio.md` per i locali in Italia, fatti presi dal codice con tabella delle fonti, clausole vessatorie da approvare a parte, 6 domande per il professionista; prezzi segnaposto; nuovo controllo «niente salvato sul dispositivo» nelle 36 schermate a sostegno del punto sui cookie; non firmata né inviata) Bozza delle condizioni di servizio con i locali (parte «termini e cookie» della lista di pubblicazione).
+- [F] Forma dell'attività, fatturazione, condizioni di servizio (professionista). Verifica anche `docs/bozze/condizioni-servizio.md`.
 
 ## Pronto per la pubblicazione
 

@@ -9,7 +9,11 @@
 //   - nessun errore nella console del browser;
 //   - accessibilità (vedi accessibilita()): contrasto del testo (WCAG 1.4.3) e dei bordi dei campi (1.4.11),
 //     nome per ogni comando ed etichetta per ogni campo, titoli in ordine, lingua italiana, id unici;
-//   - tastiera: con Tab si raggiunge ogni comando visibile e il fuoco si vede (WCAG 2.1.1, 2.4.7).
+//   - tastiera: con Tab si raggiunge ogni comando visibile e il fuoco si vede (WCAG 2.1.1, 2.4.7);
+//   - niente salvato sul dispositivo di chi guarda: nessun cookie, localStorage, sessionStorage, IndexedDB
+//     o Cache Storage (vedi memoriaDispositivo()). Così il pulsante sul sito del ristorante non obbliga il locale
+//     a chiedere il consenso ai cookie per Ospite, come scritto nell'informativa e in docs/bozze/condizioni-servizio.md.
+//     Il cookie di sessione del gestore (tecnico, HttpOnly) qui non c'è perché la sessione è finta.
 // Le ultime schermate mostrano anche il pulsante dei clienti (public/ospite.js) su public/prova.html.
 // Esce con 1 se una schermata non rispetta un controllo.
 //
@@ -286,6 +290,19 @@ function fuoco(){
   return {indice:el.dataset.tastiera??null,descr:el.tagName.toLowerCase()+" «"+(el.getAttribute("aria-label")||el.textContent||el.name||"").trim().replace(/\s+/g," ").slice(0,40)+"»",visibile:contorno||s.boxShadow!=="none"};
 }
 
+// Cosa la pagina ha lasciato sul dispositivo (dopo azioni e tastiera). Deve essere tutto vuoto.
+async function memoriaDispositivo(){
+  const out=[];
+  if(document.cookie)out.push("cookie leggibile dalla pagina: "+document.cookie.split(";").map(c=>c.split("=")[0].trim()).join(", "));
+  for(const [nome,m] of [["localStorage",localStorage],["sessionStorage",sessionStorage]])
+    if(m.length)out.push(nome+" usato: "+Array.from({length:m.length},(_,i)=>m.key(i)).join(", "));
+  const basi=indexedDB.databases?await indexedDB.databases():[];
+  if(basi.length)out.push("IndexedDB usato: "+basi.map(d=>d.name).join(", "));
+  const cache=globalThis.caches?await caches.keys():[];
+  if(cache.length)out.push("Cache Storage usata: "+cache.join(", "));
+  return out;
+}
+
 const browser=await chromium.launch();
 if(cartellaFoto)await mkdir(cartellaFoto,{recursive:true});
 let errori=0;
@@ -322,6 +339,8 @@ for(const s of schermate){
     }
     elenco.forEach((d,i)=>{if(!visti.has(String(i)))problemi.push("non raggiungibile con Tab: «"+d+"»");});
     await p.evaluate(()=>{document.activeElement?.blur?.();window.scrollTo(0,0);});
+    problemi.push(...await p.evaluate(memoriaDispositivo));
+    for(const c of await contesto.cookies())problemi.push("cookie salvato sul dispositivo: "+c.name+" ("+c.domain+")");
     // Gli errori di rete simulati apposta (schermata 14) non contano.
     problemi.push(...console_.filter(t=>!(s.nome.includes("errore")&&/500/.test(t))).map(t=>"errore nella console: "+t));
     if(cartellaFoto)await p.screenshot({path:path.join(cartellaFoto,s.nome+".jpg"),fullPage:true,type:"jpeg",quality:72});

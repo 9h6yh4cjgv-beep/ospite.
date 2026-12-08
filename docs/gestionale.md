@@ -243,6 +243,8 @@ Correzioni: pulsanti e menu alti almeno 44 px, logo e link isolati con la stessa
 
 Provato che il controllo se ne accorge: togliendo le correzioni tornano 0 su 16; togliendo l'a capo nei paragrafi del pannello segnala «scorrimento orizzontale: larga 446 px su 390».
 
+**Aggiunta dell'8 dicembre: niente salvato sul dispositivo.** Dopo azioni e giro con la tastiera, ogni schermata (pannello, pulsante dei clienti, demo, sito di Ospite) controlla che la pagina non abbia lasciato cookie, `localStorage`, `sessionStorage`, IndexedDB o Cache Storage. Serve a mantenere vera la promessa scritta nell'informativa e nella bozza delle condizioni di servizio (`docs/bozze/condizioni-servizio.md`, punto 8.3): il pulsante di Ospite sul sito del ristorante non obbliga il locale a chiedere il consenso ai cookie. Il cookie di sessione del gestore (tecnico, `HttpOnly`) qui non compare perché la sessione è finta. Provato che se ne accorge: aggiungendo per prova un `localStorage` e un cookie a `public/ospite.js` e un IndexedDB a `public/richiedi.js` le schermate a posto scendono da 36 a 21 (tutte quelle con il pulsante o il modulo segnalate), poi file ripristinati.
+
 Limiti: è un test simulato in Chromium, non Safari né un telefono vero; il campo «Mese» mostra il mese in inglese perché Chromium senza interfaccia non usa la lingua italiana per quel controllo (su iPhone in italiano va visto dal vivo). La sessione, il database e le API sono finti, quindi non prova il caricamento vero.
 
 ## 9i. Revisione di sicurezza (4 dicembre)
