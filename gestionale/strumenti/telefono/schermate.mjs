@@ -82,7 +82,7 @@ const giorno=(d=0)=>{const x=new Date(oggi.getTime()+d*86400000);return x.getFul
 const ora=(h=0)=>new Date(oggi.getTime()-h*3600000).toISOString();
 const gestore={userId:"gestore-a",email:"gestore.a@example.invalid",displayName:"gestore.a@example.invalid"};
 const demo={userId:"demo-1",email:"demo.ospite.lungo@example.invalid",displayName:"demo.ospite.lungo@example.invalid"};
-const locale={id:"7a0e6a52-1f7e-4c8c-9a3e-0f5d1c2b3a49",name:"Osteria del Ponte Vecchio e Giardino",origin:"https://www.osteriadelpontevecchio-esempio.example",info:"Aperti da martedì a domenica, 12–15 e 19–23.",calendar_export:1};
+const locale={id:"7a0e6a52-1f7e-4c8c-9a3e-0f5d1c2b3a49",name:"Osteria del Ponte Vecchio e Giardino",origin:"https://www.osteriadelpontevecchio-esempio.example",info:"Aperti da martedì a domenica, 12–15 e 19–23.",privacy:"https://www.osteriadelpontevecchio-esempio.example/privacy",calendar_export:1};
 const righe=[
   {id:"3f2b8c1e-9d4a-4e6b-8a1c-2d3e4f5a6b7c",submitted:ora(2),submitted_origin:locale.origin,event_date:giorno(0),guests:12,contact:"Giulia Esempio",email:"giulia.esempio.con.un.indirizzo.lungo@example.invalid",notes:"Cena di compleanno, una persona celiaca. Arriviamo verso le 20:30, se possibile un tavolo all'aperto.",status:"Confermata"},
   {id:"8c7d6e5f-4a3b-4c2d-9e1f-0a9b8c7d6e5f",submitted:ora(20),submitted_origin:locale.origin,event_date:giorno(9),guests:30,contact:"Marco Finto",email:"marco@example.invalid",notes:"",status:"In lavorazione"},
@@ -106,7 +106,7 @@ const apiPannello=q=>{
 };
 
 const apiPulsante=(q,metodo,url)=>url.includes("/api/chat/")?{risposta:"Abbiamo una sala per gruppi fino a 40 persone. Vuoi lasciare una richiesta per sabato?"}
-  :{name:locale.name,info:locale.info,chat:true};
+  :{name:locale.name,info:locale.info,chat:true,privacy:locale.privacy};
 
 // ---------- schermate ----------
 const schermate=[
@@ -145,6 +145,10 @@ const schermate=[
   {nome:"20-pulsante-chat",url:"/prova.html?locale="+locale.id,api:apiPulsante,pronta:"text=Chiedi al locale",
     azione:async p=>{await p.getByRole("button",{name:"Chiedi al locale"}).click();await p.getByRole("button",{name:"Scrivi all’assistente"}).click();
       await p.getByLabel("Il tuo messaggio").fill("Avete un tavolo per otto sabato sera?");await p.getByRole("button",{name:"Invia",exact:true}).click();await p.waitForSelector("text=Abbiamo una sala");}},
+  // Link all'informativa del locale sotto «Invia al locale» (art. 13 GDPR), dalle impostazioni del gestore.
+  {nome:"37-pulsante-informativa",url:"/prova.html?locale="+locale.id,api:apiPulsante,pronta:"text=Chiedi al locale",
+    azione:async p=>{await p.getByRole("button",{name:"Chiedi al locale"}).click();await p.getByRole("button",{name:"Gruppi ed eventi"}).click();
+      const link=p.getByRole("link",{name:/informativa privacy/});await link.waitFor();await link.scrollIntoViewIfNeeded();}},
   // Demo generata per un ristorante (dati fittizi), con il pulsante dei clienti dentro.
   {nome:"21-demo-generata",url:"/demo/esempio/",api:apiPulsante,pronta:"text=Chiedi al locale"},
   {nome:"22-demo-cta-apre-pulsante",url:"/demo/esempio/",api:apiPulsante,pronta:"text=Chiedi al locale",

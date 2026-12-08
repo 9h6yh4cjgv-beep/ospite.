@@ -334,6 +334,14 @@ Test: `gestionale/tests/esportazione.test.cjs`, 6 test (contenuto del JSON con c
 
 Test: `gestionale/tests/cancellazione.test.cjs`, 5 test simulati (cancellazione con cronologia e agenda, isolamento tra due locali, conferma sbagliata, origine estranea, account cambiato, senza sessione, campi in più, Ginepro, pannello). Provato che il test di isolamento fallisce se si toglie il filtro sul locale. Nuova schermata 35 nel controllo a 390 px; il controllo ora tratta correttamente un `summary` dentro una scheda chiusa (prima lo considerava visibile). Non eseguito su D1 vero né su un telefono vero.
 
+## 9o. Link all'informativa privacy del locale (8 dicembre)
+
+Il cliente lascia nome, email e dettagli nel modulo o nella chat: in quel momento deve poter leggere l'informativa del locale (art. 13 GDPR). Nelle Impostazioni c'è **«Indirizzo dell'informativa privacy (facoltativo)»**, salvato nella colonna `venues.privacy` (migrazione `0011_informativa_locale.sql`, vuota per i locali esistenti). Se è compilato, il pulsante mostra una riga con il link sotto «Invia al locale» e sotto la chat, nella lingua del pulsante; il link si apre in una nuova scheda (`rel="noopener noreferrer"`) e lo annuncia ai lettori di schermo.
+
+Controlli: solo indirizzi `https://` con un dominio vero, senza utente e password, al massimo 500 caratteri (`indirizzoInformativa` in `lib/restaurant.ts`); campo vuoto o assente = nessun link (i pannelli vecchi continuano a funzionare). La rotta del pulsante ricontrolla il valore letto dal database e `ospite.js` crea il link come elemento DOM accettando solo `https:`, quindi un `javascript:` non arriva mai al sito del cliente. L'esportazione JSON del locale include il campo `informativa`.
+
+Test: un test nuovo in `gestionale/tests/restaurant.test.cjs` (salvataggio e normalizzazione, isolamento tra due locali, 8 valori rifiutati, campo assente o vuoto che toglie il link, valore cattivo scritto a mano nel database non mostrato). Provato che fallisce togliendo, uno per volta, il controllo `https`, il ricontrollo nella rotta del pulsante e il salvataggio della colonna. Schermate: nuova `docs/telefono/37-pulsante-informativa.jpg`; aggiornate 11, 19, 20 e 28 (inglese). Il controllo di accessibilità ha trovato il fuoco della tastiera invisibile sul link: aggiunto `a:focus-visible`. Non eseguito su D1 vero né su un telefono vero.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).

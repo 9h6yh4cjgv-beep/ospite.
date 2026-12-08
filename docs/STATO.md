@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-08 · link all'informativa privacy del locale nel pulsante
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: primo punto [ ] del piano che non aspetta Federico (la prova di build resta impossibile: `npm view zod version` interrotto dopo 15 s). Nelle impostazioni c'è «Indirizzo dell'informativa privacy (facoltativo)», salvato in `venues.privacy` (migrazione 0011, vuoto per i locali esistenti). Se compilato, il pulsante mostra «Come il locale tratta i tuoi dati: informativa privacy» (inglese: «How the restaurant uses your details: privacy notice») sotto «Invia al locale» e sotto la chat; si apre in una nuova scheda. Solo indirizzi `https://` con dominio vero e senza credenziali: il server li controlla al salvataggio e di nuovo quando li manda al pulsante, e `ospite.js` crea il link solo per `https:`, così un `javascript:` non arriva mai al sito del cliente. Campo vuoto = nessun link. Il controllo di accessibilità ha trovato il fuoco della tastiera invisibile sul link: corretto. Aggiornati `docs/gestionale.md` (9o), `docs/messa-online.md` (migrazioni fino alla 0011), la bozza dell'informativa, l'esportazione JSON (campo `informativa`). Scelta: campo facoltativo per non bloccare i locali già configurati; all'attivazione va compilato.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Test di `gestionale/` 136 su 136 (1 nuovo in `tests/restaurant.test.cjs`: normalizzazione, isolamento tra due locali, 8 valori rifiutati, campo vuoto o assente, valore cattivo scritto a mano nel database). Provato che fallisce togliendo, uno per volta, il controllo `https`, il ricontrollo nella rotta del pulsante e il salvataggio della colonna (poi ripristinati). `tsc --strict` su `lib/restaurant.ts` e `lib/esportazione.ts` senza errori (zod 3 di sistema). Schermate 37 su 37 a posto a 390 px; nuova `docs/telefono/37-pulsante-informativa.jpg`, aggiornate 11, 19, 20, 28. Non eseguiti: build, tipi delle rotte e del pannello (servono i pacchetti di Next e Cloudflare), D1 vero, telefono vero, Safari.
+- Prossimo passo: tutti i punti [ ] rimasti aspettano il primo deploy o Federico; il prossimo giro lavora sulla qualità.
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-08 · testo di esempio per l'informativa privacy del locale
 - Tipo: sviluppo (documento; nessuna prova di codice nuova)
 - Versione: branch `sviluppo`

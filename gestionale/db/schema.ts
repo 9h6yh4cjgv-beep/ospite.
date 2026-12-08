@@ -9,7 +9,9 @@ export const venues = sqliteTable("venues", {
   origin: text("origin").notNull(),
   info: text("info").notNull(),
   // Lingua dei testi per i clienti: "it" o "en". Migrazione 0010.
-  lingua: text("lingua").notNull().default("it")
+  lingua: text("lingua").notNull().default("it"),
+  // Indirizzo HTTPS dell'informativa privacy del locale, vuoto se non indicato. Migrazione 0011.
+  privacy: text("privacy").notNull().default("")
 });
 
 export const inquiries = sqliteTable("inquiries", {

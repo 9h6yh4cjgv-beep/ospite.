@@ -28,7 +28,8 @@
     serverError:"The request could not be sent. Check the details and try again in a few minutes.",
     chatTest:"Chat test · use made-up details. Requests go to the “Tests” view of the dashboard.",
     chatIntro:"Replies come from an automated assistant. The restaurant confirms every request by email.",
-    typing:"Typing…", noReply:"The assistant is not replying. You can use “Groups and events”.", notSent:"Message not sent. Try again."
+    typing:"Typing…", noReply:"The assistant is not replying. You can use “Groups and events”.", notSent:"Message not sent. Try again.",
+    privacy:"How the restaurant uses your details: privacy notice", newTab:" (opens in a new tab)"
   } : {
     lang:"it", panel:"Assistente del locale", title:"Assistente Ospite", testNote:"Prova del pulsante · usa dati inventati.",
     info:"Informazioni", event:"Gruppi ed eventi", chat:"Scrivi all’assistente",
@@ -46,14 +47,15 @@
     serverError:"Servizio temporaneamente non disponibile.",
     chatTest:"Prova della chat · usa dati inventati. Le richieste finiscono nella vista «Prove» del pannello.",
     chatIntro:"Le risposte arrivano da un assistente automatico. Il locale conferma ogni richiesta via email.",
-    typing:"Sto scrivendo…", noReply:"L’assistente non risponde. Puoi usare «Gruppi ed eventi».", notSent:"Messaggio non inviato. Riprova."
+    typing:"Sto scrivendo…", noReply:"L’assistente non risponde. Puoi usare «Gruppi ed eventi».", notSent:"Messaggio non inviato. Riprova.",
+    privacy:"Come il locale tratta i tuoi dati: informativa privacy", newTab:" (si apre in una nuova scheda)"
   };
   function mount() {
     if (document.querySelector('[data-ospite-mounted="' + key + '"]')) return;
     const host = document.createElement("div");
     host.dataset.ospiteMounted = key;
     const ui = host.attachShadow({mode:"open"});
-    ui.innerHTML = `<style>:host{all:initial;position:fixed;bottom:16px;right:16px;z-index:2147483000;font:16px/1.45 system-ui,sans-serif;color:#20392f}*{box-sizing:border-box}button,input,textarea{font:inherit;color:inherit}button{min-height:44px;cursor:pointer;border:1px solid #b6c5bb;border-radius:9px;padding:9px 13px;background:white}button:disabled{opacity:.65}button:focus-visible,input:focus-within,textarea:focus-visible{outline:3px solid #ad633a;outline-offset:2px}#toggle,.send{background:#20392f;color:white;border-color:#20392f}#toggle{float:right;border-radius:24px}section{width:min(340px,calc(100vw - 32px));padding:18px;border:1px solid #c9d4c9;border-radius:16px;background:#fff;box-shadow:0 9px 33px #20392f33;max-height:calc(92dvh - 62px);overflow:auto;margin:0 0 8px}h2{font:500 23px/1.25 Georgia,serif;margin:0 0 12px}p{margin:10px 0;white-space:pre-line}input,textarea{width:100%;background:white;border:1px solid #6f8073;border-radius:5px;padding:7px;margin-top:3px;min-height:44px}label{display:block;font-size:14px;margin-top:8px}.actions{display:flex;gap:6px;flex-wrap:wrap}form button{margin-top:12px}[hidden]{display:none!important}#log{max-height:min(320px,45dvh);overflow:auto;margin:8px 0}.m{padding:7px 10px;border-radius:10px;margin:6px 0;max-width:88%;white-space:pre-line;overflow-wrap:anywhere}.cliente{background:#20392f;color:#fff;margin-left:auto}.assistente{background:#eef2ee}.nota{font-size:14px;color:#4a5d52}#chatform{display:flex;gap:6px;align-items:flex-end}#chatform textarea{flex:1;resize:vertical}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+    ui.innerHTML = `<style>:host{all:initial;position:fixed;bottom:16px;right:16px;z-index:2147483000;font:16px/1.45 system-ui,sans-serif;color:#20392f}*{box-sizing:border-box}button,input,textarea{font:inherit;color:inherit}button{min-height:44px;cursor:pointer;border:1px solid #b6c5bb;border-radius:9px;padding:9px 13px;background:white}button:disabled{opacity:.65}button:focus-visible,a:focus-visible,input:focus-within,textarea:focus-visible{outline:3px solid #ad633a;outline-offset:2px}#toggle,.send{background:#20392f;color:white;border-color:#20392f}#toggle{float:right;border-radius:24px}section{width:min(340px,calc(100vw - 32px));padding:18px;border:1px solid #c9d4c9;border-radius:16px;background:#fff;box-shadow:0 9px 33px #20392f33;max-height:calc(92dvh - 62px);overflow:auto;margin:0 0 8px}h2{font:500 23px/1.25 Georgia,serif;margin:0 0 12px}p{margin:10px 0;white-space:pre-line}input,textarea{width:100%;background:white;border:1px solid #6f8073;border-radius:5px;padding:7px;margin-top:3px;min-height:44px}label{display:block;font-size:14px;margin-top:8px}.actions{display:flex;gap:6px;flex-wrap:wrap}form button{margin-top:12px}[hidden]{display:none!important}#log{max-height:min(320px,45dvh);overflow:auto;margin:8px 0}.m{padding:7px 10px;border-radius:10px;margin:6px 0;max-width:88%;white-space:pre-line;overflow-wrap:anywhere}.cliente{background:#20392f;color:#fff;margin-left:auto}.assistente{background:#eef2ee}.nota{font-size:14px;color:#4a5d52}#chatform{display:flex;gap:6px;align-items:flex-end}#chatform textarea{flex:1;resize:vertical}.privacy a{color:#20392f;display:inline-block;padding:4px 0;min-height:24px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
       <section id="panel" lang="${T.lang}" aria-label="${T.panel}" hidden>
         <h2 id="title" tabindex="-1">${T.title}</h2>
         <p id="test-note" hidden>${T.testNote}</p><p id="message" role="status"></p>
@@ -63,9 +65,9 @@
           <label>${T.date}<input type="date" name="eventDate" required></label>
           <label>${T.guests}<input type="number" name="guests" min="1" max="10000" required></label>
           <label>${T.notes}<textarea name="notes" maxlength="1200" rows="2"></textarea></label>
-          <button class="send" type="submit">${T.send}</button></form>
+          <button class="send" type="submit">${T.send}</button><p class="nota privacy" hidden></p></form>
         <div id="chatbox" hidden><div id="log" role="log" aria-label="${T.log}"></div>
-          <form id="chatform"><label class="vh" for="chatinput">${T.yourMessage}</label><textarea id="chatinput" rows="2" maxlength="1000" required></textarea><button class="send" type="submit">${T.sendShort}</button></form></div>
+          <form id="chatform"><label class="vh" for="chatinput">${T.yourMessage}</label><textarea id="chatinput" rows="2" maxlength="1000" required></textarea><button class="send" type="submit">${T.sendShort}</button></form><p class="nota privacy" hidden></p></div>
       </section><button id="toggle" lang="${T.lang}" type="button" aria-controls="panel" aria-expanded="false">${T.open}</button>`;
     document.body.append(host);
     const byId=id=>ui.getElementById(id);
@@ -86,10 +88,21 @@
       panel.hidden=false;toggle.setAttribute("aria-expanded","true");toggle.textContent=T.close;byId("title").focus();
       if(venue||loading)return;
       loading=true;msg.textContent=T.loading;
-      try{venue=await receive({method:"GET"});byId("title").textContent=venue.name;msg.textContent=T.help;byId("choices").hidden=false;byId("chat").hidden = !venue.chat;}
+      try{venue=await receive({method:"GET"});byId("title").textContent=venue.name;msg.textContent=T.help;byId("choices").hidden=false;byId("chat").hidden = !venue.chat;informativa(venue.privacy);}
       catch{msg.textContent=T.unavailable;}
       finally{loading=false;}
     };
+    // Informativa privacy del locale (impostazioni del gestore): link sotto il modulo e sotto la chat, dove il cliente
+    // scrive i suoi dati (art. 13 GDPR). Solo indirizzi https://, creati come elementi DOM e mai come HTML.
+    function informativa(indirizzo){
+      let url;try{url=new URL(indirizzo);}catch{return;}
+      if(url.protocol!=="https:")return;
+      for(const p of ui.querySelectorAll(".privacy")){
+        const a=document.createElement("a");a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";
+        a.textContent=T.privacy;const nuova=document.createElement("span");nuova.className="vh";nuova.textContent=T.newTab;a.append(nuova);
+        p.replaceChildren(a);p.hidden=false;
+      }
+    }
     panel.addEventListener("keydown",e=>{if(e.key==="Escape")hide();});
     byId("info").onclick=()=>{form.hidden=true;chatbox.hidden=true;msg.textContent=venue.info||T.noInfo;};
     byId("event").onclick=()=>{

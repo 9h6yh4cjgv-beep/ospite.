@@ -156,7 +156,7 @@ test('il gestore scarica in JSON tutte le richieste del suo locale, di ogni peri
   assert.equal(r.headers.get('x-content-type-options'),'nosniff');
   const dati=JSON.parse(await r.text());
   assert.equal(dati.formato,'ospite-esportazione-1');
-  assert.deepEqual(dati.locale,{nome:'Locale A',dominio:'https://a.example',informazioni:'',lingua:'it'});
+  assert.deepEqual(dati.locale,{nome:'Locale A',dominio:'https://a.example',informazioni:'',lingua:'it',informativa:''});
   assert.deepEqual(dati.richieste.map(x=>x.contact),['Cliente Vecchio','Famiglia Rossi']);
   const rossi=dati.richieste.find(x=>x.id===confermata);
   assert.equal(rossi.status,'Confermata');

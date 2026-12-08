@@ -6,7 +6,7 @@
 export type FormatoEsportazione="json"|"csv";
 export type RigaRichiesta={id:string,channel:string,submitted:string,submitted_origin:string|null,event_date:string,guests:number,contact:string,email:string,notes:string,status:string};
 export type RigaCronologia={inquiry:string,changed:string,previous:string|null,status:string,actor:string|null};
-type Locale={id:string,name:string,origin:string,info:string,lingua:string};
+type Locale={id:string,name:string,origin:string,info:string,lingua:string,privacy?:string};
 
 // Colonne del CSV, nell'ordine in cui il gestore le vede. Le intestazioni sono in italiano semplice.
 const colonne:[keyof RigaRichiesta,string][]=[
@@ -32,7 +32,7 @@ export function jsonLocale(locale:Locale,richieste:RigaRichiesta[],cronologia:Ri
   return JSON.stringify({
     formato:"ospite-esportazione-1",
     esportato:adesso.toISOString(),
-    locale:{nome:locale.name,dominio:locale.origin,informazioni:locale.info,lingua:locale.lingua},
+    locale:{nome:locale.name,dominio:locale.origin,informazioni:locale.info,lingua:locale.lingua,informativa:locale.privacy??""},
     richieste:richieste.map(r=>({...r,cronologia:cronologia.filter(a=>a.inquiry===r.id).map(({inquiry:_,...a})=>a)}))
   },null,2);
 }

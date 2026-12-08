@@ -6,9 +6,9 @@ import {agendaDay, calendarSetting, cancellazione, json, profile, readInput, sta
 import {esportaLocale} from "../../../lib/esportazione";
 
 export const dynamic="force-dynamic";
-type Venue={id:string,name:string,origin:string,info:string,lingua:string,revision:number,calendar_export:number};
+type Venue={id:string,name:string,origin:string,info:string,lingua:string,privacy:string,revision:number,calendar_export:number};
 async function workspace(owner:string) {
-  return env.DB!.prepare("SELECT id,name,origin,info,lingua,revision,calendar_export FROM venues WHERE owner=?").bind(owner).first<Venue>();
+  return env.DB!.prepare("SELECT id,name,origin,info,lingua,privacy,revision,calendar_export FROM venues WHERE owner=?").bind(owner).first<Venue>();
 }
 async function authorizedWorkspace(request:Request) {
   const demo=new URL(request.url).searchParams.get("prova")==="ginepro";
@@ -97,9 +97,9 @@ async function mutate(request:Request,changeStatus:boolean) {
   const input=await readInput(request);const db=env.DB!;
   if(!changeStatus) {
     const parsed=profile.safeParse(input);
-    if(!parsed.success)return json({error:"Controlla nome, dominio HTTPS e informazioni del locale."},400);
+    if(!parsed.success)return json({error:"Controlla nome, dominio HTTPS, informazioni e indirizzo HTTPS dell’informativa del locale."},400);
     const v=parsed.data;
-    await db.prepare("INSERT INTO venues (id,owner,name,origin,info,lingua) VALUES(?,?,?,?,?,?) ON CONFLICT(owner) DO UPDATE SET name=excluded.name, origin=excluded.origin, info=excluded.info, lingua=excluded.lingua,revision=venues.revision+1").bind(crypto.randomUUID(),owner,v.name,v.origin,v.info,v.lingua).run();
+    await db.prepare("INSERT INTO venues (id,owner,name,origin,info,lingua,privacy) VALUES(?,?,?,?,?,?,?) ON CONFLICT(owner) DO UPDATE SET name=excluded.name, origin=excluded.origin, info=excluded.info, lingua=excluded.lingua, privacy=excluded.privacy,revision=venues.revision+1").bind(crypto.randomUUID(),owner,v.name,v.origin,v.info,v.lingua,v.privacy).run();
     return json({ok:true});
   }
   const setting=calendarSetting.safeParse(input);

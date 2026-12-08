@@ -25,7 +25,7 @@
 
 ## Un buco trovato scrivendo questo testo
 
-Il modulo e la chat del pulsante **non mostrano oggi un collegamento all'informativa del locale** nel momento in cui il cliente scrive i suoi dati. Il GDPR (art. 13) chiede di informare la persona quando si raccolgono i dati. Aggiunto al piano come punto da fare: campo «Indirizzo dell'informativa privacy» nelle impostazioni del locale e una riga breve sotto il pulsante «Invia» e nella chat, con il link.
+Il GDPR (art. 13) chiede di informare la persona quando si raccolgono i dati. **Aggiornamento dell'8 dicembre:** nelle impostazioni del locale c'è il campo «Indirizzo dell'informativa privacy (facoltativo)»; se il locale lo compila, il pulsante mostra il link «Come il locale tratta i tuoi dati: informativa privacy» (in inglese «How the restaurant uses your details: privacy notice») sotto «Invia al locale» e sotto la chat. Se il campo è vuoto il link non compare: al momento dell'attivazione va compilato (da aggiungere alla lista di controllo dell'attivazione). Codice: `gestionale/public/ospite.js`, `gestionale/lib/restaurant.ts`.
 
 ---
 

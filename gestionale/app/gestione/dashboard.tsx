@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Agenda from "./agenda";
-type Venue={id:string;name:string;origin:string;info:string;lingua?:string;calendar_export:number};
+type Venue={id:string;name:string;origin:string;info:string;lingua?:string;privacy?:string;calendar_export:number};
 type Lead={id:string;submitted_origin:string|null;submitted:string;event_date:string;guests:number;email:string;contact:string;notes:string;status:string};
 type Report={reference?:string;period?:string;guestOrigin?:string;ingress?:"direct"|"ready"|"offline"|"more";channel?:string;venue:Venue|null;stats?:{total:number;open:number;confirmed:number};rows?:Lead[];history?:(Step&{contact:string})[];timeline?:(Step&{inquiry:string})[]};
 type Step={changed:string;status:string;previous:string|null;actor:string|null};
@@ -72,6 +72,8 @@ export default function Dashboard({account,demo=false}:{account:string;demo?:boo
         <label>Dominio del sito<input required name="origin" type="url" placeholder="https://www.iltuoristorante.it" defaultValue={v?.origin}/></label>
         <label>Informazioni per i clienti<textarea name="info" rows={4} maxLength={1200} placeholder="Orari, indirizzo e indicazioni per gruppi ed eventi" defaultValue={v?.info}/></label>
         <label>Lingua per i clienti<select name="lingua" defaultValue={v?.lingua??"it"}><option value="it">Italiano</option><option value="en">Inglese (English)</option></select></label>
+        <label>Indirizzo dell’informativa privacy (facoltativo)<input name="privacy" type="url" maxLength={500} placeholder="https://www.iltuoristorante.it/privacy" aria-describedby="privacy-aiuto" defaultValue={v?.privacy??""}/></label>
+        <p id="privacy-aiuto" className="hint">I clienti vedono il link sotto il modulo e nella chat, quando lasciano i loro dati.</p>
         <div className="actions"><button className="button" disabled={busy}>Salva locale</button>{v&&<button type="button" onClick={()=>setSettings(false)}>Annulla</button>}</div>
       </form></section>}
     {v&&!settings&&<><div className="row"><h1>{v.name}</h1>{!demo&&<button onClick={()=>setSettings(true)}>Impostazioni</button>}</div>

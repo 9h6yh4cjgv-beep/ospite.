@@ -7,12 +7,30 @@ const domain = z.string().trim().max(255).url().refine(value => {
     return u.protocol === "https:" && !u.username && !u.password && u.pathname === "/" && !u.search && !u.hash;
   } catch { return false; }
 }, "Inserisci il dominio HTTPS, senza un percorso.").transform(value => new URL(value).origin);
+// Informativa privacy del locale: pagina HTTPS qualsiasi (anche con percorso), senza credenziali; vuota = nessun link.
+// Solo https: così il pulsante non apre mai indirizzi javascript:, data: o http: sul sito del cliente.
+export function indirizzoInformativa(valore: unknown): string | null {
+  if (typeof valore !== "string") return null;
+  const testo = valore.trim();
+  if (!testo) return "";
+  if (testo.length > 500) return null;
+  try {
+    const u = new URL(testo);
+    if (u.protocol !== "https:" || u.username || u.password || !u.hostname.includes(".")) return null;
+    return u.href;
+  } catch { return null; }
+}
+const informativa = z.string().max(600).default("")
+  .refine(valore => indirizzoInformativa(valore) !== null, "Inserisci l'indirizzo HTTPS della pagina dell'informativa.")
+  .transform(valore => indirizzoInformativa(valore) ?? "");
 export const profile = z.object({
   name:z.string().trim().min(1).max(90),
   origin:domain,
   info:z.string().trim().max(1200),
   // Lingua dei testi per i clienti (assistente AI e messaggi del server). Assente = italiano, come prima.
-  lingua:z.enum(["it","en"]).default("it")
+  lingua:z.enum(["it","en"]).default("it"),
+  // Assente = nessun link, come prima (locali salvati prima della migrazione 0011).
+  privacy:informativa
 });
 export const statusChange = z.object({ id:z.string().uuid(), status:z.enum(states), previous:z.enum(states) });
 // Cancellazione di una richiesta dal pannello (diritto alla cancellazione del cliente, art. 17 GDPR):

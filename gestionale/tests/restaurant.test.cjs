@@ -63,7 +63,7 @@ test('two owners, anonymous venue widget, repeat delivery, metrics and activity'
   const path='/api/widget/'+a.id,ctx={params:Promise.resolve({key:a.id})};
   actor=null;
   const cfg=await widget.GET(req(path,'GET',null,a.origin),ctx);
-  assert.deepEqual(await cfg.json(),{name:'A',info:'Orari 18–22',chat:false,lingua:'it'});
+  assert.deepEqual(await cfg.json(),{name:'A',info:'Orari 18–22',chat:false,lingua:'it',privacy:''});
   assert.equal(cfg.headers.get('access-control-allow-origin'),a.origin);
   assert.equal((await widget.OPTIONS(req(path,'OPTIONS',null,a.origin),ctx)).status,204);
   assert.equal((await widget.GET(req(path,'GET',null,b.origin),ctx)).status,403);
@@ -277,4 +277,36 @@ test('Ginepro is a fixed test workspace with separate human and expiring service
   assert.equal((await manager.GET(probe('/api/locale'))).status,401);
   demoEnv.OSPITE_DEMO_RUN=(Date.now()-1000)+'.'+hash;
   assert.equal((await manager.GET(probe(path))).status,401);
+});
+
+// Informativa privacy del locale (migrazione 0011): il gestore indica la pagina, il pulsante la mostra ai clienti (art. 13 GDPR).
+test('privacy notice link: HTTPS only, cleared when empty, shown only by its own venue widget',async()=>{
+  const a=await setup('Privacy A','https://privacy-a.example');
+  const b=await setup('Privacy B','https://privacy-b.example');
+  assert.equal(a.privacy,'');
+  const salva=async(owner,origin,privacy)=>{actor={userId:owner};return manager.PUT(req('/api/locale','PUT',{name:owner,origin,info:'',privacy}));};
+  const pulsante=async(v,origin)=>{actor=null;return (await widget.GET(req('/api/widget/'+v.id,'GET',null,origin),{params:Promise.resolve({key:v.id})})).json();};
+  assert.equal((await salva('Privacy A','https://privacy-a.example','  https://privacy-a.example/privacy?lang=it  ')).status,200);
+  actor={userId:'Privacy A'};
+  assert.equal((await (await manager.GET(req('/api/locale'))).json()).venue.privacy,'https://privacy-a.example/privacy?lang=it');
+  assert.equal((await pulsante(a,'https://privacy-a.example')).privacy,'https://privacy-a.example/privacy?lang=it');
+  // Un altro locale non vede l'indirizzo di A e il suo pulsante resta senza link.
+  assert.equal((await pulsante(b,'https://privacy-b.example')).privacy,'');
+  // Indirizzi rifiutati: niente javascript:, data:, http:, credenziali, testo libero o indirizzi troppo lunghi. Il valore salvato resta.
+  for(const cattivo of ['javascript:alert(1)','data:text/html,ciao','http://privacy-a.example/privacy','https://utente:pw@privacy-a.example/privacy','privacy-a.example/privacy','https://localhost/privacy','https://privacy-a.example/'+'x'.repeat(500),42]){
+    const res=await salva('Privacy A','https://privacy-a.example',cattivo);
+    assert.equal(res.status,400,String(cattivo));
+  }
+  assert.equal((await pulsante(a,'https://privacy-a.example')).privacy,'https://privacy-a.example/privacy?lang=it');
+  // Campo assente (vecchio pannello) o vuoto: nessun link.
+  actor={userId:'Privacy A'};
+  assert.equal((await manager.PUT(req('/api/locale','PUT',{name:'Privacy A',origin:'https://privacy-a.example',info:''}))).status,200);
+  assert.equal((await pulsante(a,'https://privacy-a.example')).privacy,'');
+  assert.equal((await salva('Privacy A','https://privacy-a.example','https://privacy-a.example/p')).status,200);
+  assert.equal((await salva('Privacy A','https://privacy-a.example','   ')).status,200);
+  assert.equal((await pulsante(a,'https://privacy-a.example')).privacy,'');
+  // Un valore non valido finito nel database per altre vie (es. a mano) non arriva al pulsante.
+  sqlite.prepare('UPDATE venues SET privacy=? WHERE id=?').run('javascript:alert(1)',a.id);
+  assert.equal((await pulsante(a,'https://privacy-a.example')).privacy,'');
+  actor=null;
 });
