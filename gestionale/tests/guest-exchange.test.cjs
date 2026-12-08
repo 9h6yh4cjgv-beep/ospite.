@@ -69,7 +69,7 @@ test('two venues receive one enquiry each and preserve their references after re
     return exchange.POST(new Request(url,options),{params:Promise.resolve({key})});
    }});
    return load('app/api/locale/route.ts',{...binding,'../../../lib/ginepro':load('lib/ginepro.ts',binding),'../../../lib/guest-inbox':inbox,
-    '../../../lib/restaurant':load('lib/restaurant.ts',{}),'../../sessione':{getUser:async()=>({userId:actor})}});
+    '../../../lib/restaurant':load('lib/restaurant.ts',{}),'../../../lib/esportazione':load('lib/esportazione.ts',{}),'../../sessione':{getUser:async()=>({userId:actor})}});
   };
   let desk=getManager();
   async function panel(account,query='channel=test',method='GET',body){

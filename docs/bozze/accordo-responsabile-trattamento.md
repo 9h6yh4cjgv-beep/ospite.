@@ -98,7 +98,7 @@ Avvengono solo verso i sub-responsabili del punto 7 e solo con una garanzia prev
 
 Se un cliente chiede di vedere, correggere o cancellare i suoi dati, il Titolare risponde; il Responsabile lo aiuta entro 5 giorni lavorativi. Se la richiesta arriva al Responsabile, la gira al Titolare senza rispondere nel merito.
 
-> **Stato al 7 dicembre:** il gestore può **cancellare una singola richiesta** dal pannello (scheda della richiesta → «Cancella richiesta», con il nome del cliente da riscrivere come conferma; spariscono anche la cronologia e l'agenda). Manca ancora il pulsante per **scaricare tutti i dati del locale**: finché non c'è, l'esportazione la fa il Responsabile su richiesta scritta del Titolare.
+> **Stato al 7 dicembre:** il gestore può **cancellare una singola richiesta** dal pannello (scheda della richiesta → «Cancella richiesta», con il nome del cliente da riscrivere come conferma; spariscono anche la cronologia e l'agenda). Dall'8 dicembre può anche **scaricare tutti i dati del locale** (sezione «Dati del locale»: file CSV per Excel o file JSON con la cronologia), senza chiedere al Responsabile.
 
 ### 10. Violazioni dei dati
 

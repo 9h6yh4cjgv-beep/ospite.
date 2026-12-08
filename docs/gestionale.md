@@ -59,6 +59,7 @@ Stati possibili: Da valutare, In lavorazione, Confermata, Archiviata. Da qualunq
 | `GET /api/locale` | gestionale | dati del pannello; con `?agenda=AAAA-MM-GG` i dati dell'agenda; con `?reference=` la ricerca esatta; con `?prova=ginepro` il locale finto |
 | `PUT /api/locale` | gestionale | salva le impostazioni del locale |
 | `PATCH /api/locale` | gestionale | cambia uno stato oppure accende/spegne l'esportazione calendario |
+| `GET /api/locale?esporta=json` o `csv` | gestionale | scarica tutti i dati del proprio locale (richieste di ogni periodo e tipo; il JSON ha anche la cronologia) |
 | `GET/POST/OPTIONS /api/widget/<id>` | gestionale | versione "diretta" del pulsante (usata da `prova.html` e dalle richieste vecchie) |
 | `GET/POST/OPTIONS /api/widget/<id>` | ingresso | pulsante pubblico sui siti dei locali |
 | `POST /api/exchange/<id>` | ingresso | ritiro e conferma delle richieste, solo con la chiave condivisa |
@@ -317,6 +318,16 @@ Serve quando un cliente del ristorante chiede di cancellare i suoi dati (art. 17
 Rotta: `DELETE /api/locale` con `{id, conferma}` (schema `cancellazione` in `lib/restaurant.ts`, campi in più rifiutati). Stessi controlli dei cambi di stato: sessione, intestazione `X-Ospite-Account`, origine uguale al sito. La richiesta si cerca solo nel locale del gestore collegato: per un altro locale risponde 404 come se non esistesse. Richiesta e cronologia (`activity`) si cancellano nella stessa transazione; sparisce quindi anche dall'agenda e dal file .ics. Nessuna traccia resta nel database; il registro scrive solo «una richiesta cancellata dal gestore», senza nome, email o riferimento. Nel locale dimostrativo Ginepro la cancellazione è rifiutata (405) e il riquadro non compare.
 
 Scelta: niente «cestino» con recupero. Un cestino terrebbe i dati che il cliente ha chiesto di togliere; la conferma con il nome basta a evitare gli errori.
+
+## 9n. Scaricare i dati del locale (8 dicembre)
+
+Serve a fine contratto (l'accordo art. 28 prevede esportazione e poi cancellazione) e quando un cliente chiede una copia dei suoi dati (art. 15 e 20 GDPR). Nel pannello c'è la sezione **«Dati del locale»** con due pulsanti: **Scarica CSV** (le richieste, si apre con Excel o Fogli Google) e **Scarica JSON** (profilo del locale, richieste e cronologia di ognuna). Si scaricano tutte le richieste, di ogni periodo, comprese prove e richieste precedenti.
+
+Rotta: `GET /api/locale?esporta=json|csv`, stessi controlli del pannello (sessione e intestazione `X-Ospite-Account`; per questo il pannello scarica con `fetch` e non con un link). Le query filtrano sempre per il locale del gestore collegato. Il codice sta in `lib/esportazione.ts`. Risposta con `Content-Disposition: attachment`, `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`; nome del file `ospite-dati-AAAA-MM-GG.json|csv` (senza il nome del locale). Il registro scrive solo «dati del locale scaricati dal gestore (json/csv)».
+
+CSV: separatore virgola, BOM UTF-8 (Excel mostra bene gli accenti), intestazioni in italiano, celle tra virgolette quando serve. Un testo del cliente che inizia con `=`, `+`, `-`, `@` (o tab/a capo) riceve un apostrofo davanti: altrimenti Excel lo eseguirebbe come formula (attacco «CSV injection»). Nel locale dimostrativo Ginepro l'esportazione funziona (dati fittizi).
+
+Test: `gestionale/tests/esportazione.test.cjs`, 6 test (contenuto del JSON con cronologia, CSV con BOM, virgolette e formule neutralizzate, isolamento tra due locali, sessione/account/formato sbagliati, richiesta cancellata assente, pulsanti nel pannello). Provato che falliscono togliendo il filtro sul locale (3 su 6) e la neutralizzazione delle formule (2 su 6). Schermata `docs/telefono/36-dati-locale.jpg`.
 
 Test: `gestionale/tests/cancellazione.test.cjs`, 5 test simulati (cancellazione con cronologia e agenda, isolamento tra due locali, conferma sbagliata, origine estranea, account cambiato, senza sessione, campi in più, Ginepro, pannello). Provato che il test di isolamento fallisce se si toglie il filtro sul locale. Nuova schermata 35 nel controllo a 390 px; il controllo ora tratta correttamente un `summary` dentro una scheda chiusa (prima lo considerava visibile). Non eseguito su D1 vero né su un telefono vero.
 

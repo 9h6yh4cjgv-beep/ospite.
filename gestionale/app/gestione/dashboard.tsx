@@ -47,6 +47,21 @@ export default function Dashboard({account,demo=false}:{account:string;demo?:boo
       await load();setSettings(false);if(done)setMsg(done);
     }catch(e){setMsg((e as Error).message);}finally{setBusy(false);}
   }
+  // Scarica tutti i dati del locale (richieste e cronologia). Serve l'intestazione dell'account, quindi fetch + Blob, non un link.
+  async function esporta(formato:"json"|"csv"){
+    setMsg("");setBusy(true);
+    try{
+      const params=new URLSearchParams({esporta:formato});if(demo)params.set("prova","ginepro");
+      const r=await fetch("/api/locale?"+params,{cache:"no-store",headers:{"X-Ospite-Account":account}});
+      if([401,403].includes(r.status))setReport(null);
+      if(!r.ok)throw new Error(r.status===401?"La sessione è terminata. Rientra dalla pagina di accesso.":"Download non riuscito. Riprova.");
+      const nome=/filename="([^"]+)"/.exec(r.headers.get("content-disposition")??"")?.[1]??"ospite-dati."+formato;
+      const url=URL.createObjectURL(await r.blob());
+      const link=document.createElement("a");link.href=url;link.download=nome;document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      setMsg("File scaricato: "+nome+". Contiene dati personali dei clienti: conservalo con cura.");
+    }catch(e){setMsg((e as Error).message);}finally{setBusy(false);}
+  }
   const v=report?.venue;
   const snippet=v&&report?.guestOrigin?'<script defer src="'+report.guestOrigin+'/ospite.js" data-locale="'+v.id+'"'+(v.lingua==="en"?' data-lingua="en"':"")+'></script>':"";
   return <div className="desk"><div aria-live="polite">{msg&&<p className="notice">{msg} <button type="button" onClick={load}>Aggiorna</button></p>}</div>
@@ -95,6 +110,11 @@ export default function Dashboard({account,demo=false}:{account:string;demo?:boo
             onClick={()=>save("PATCH",{service:"calendar-export",enabled:v.calendar_export!==1})}>{v.calendar_export===1?"Attiva · premi per disattivare":"Disattivata · premi per attivare"}</button></div>
         <p>Scarica una conferma dall’agenda come evento di giornata intera con data e numero di ospiti. La copia importata va aggiornata a mano se cambia la prenotazione.</p>
         {v.calendar_export===1&&<a className="link" href="https://support.google.com/calendar/answer/37118?hl=it" target="_blank" rel="noopener noreferrer">Come importare il file in Google Calendar</a>}
+      </section>
+      {/* Esportazione dei dati (art. 15 e 20 GDPR, fine contratto): tutte le richieste, di ogni periodo e tipo. */}
+      <section className="panel"><h2>Dati del locale</h2>
+        <p>Scarica tutte le richieste del locale, di ogni periodo, comprese le prove. Il file JSON contiene anche la cronologia di ogni richiesta; il file CSV si apre con Excel o Fogli Google.</p>
+        <div className="actions"><button type="button" disabled={busy} onClick={()=>esporta("csv")}>Scarica CSV</button><button type="button" disabled={busy} onClick={()=>esporta("json")}>Scarica JSON</button></div>
       </section>
       {!demo&&<section className="panel"><h2>Installa l’assistente</h2><p>Incolla questo codice in fondo alla pagina (footer) o nel campo per il codice personalizzato di <strong>{v.origin}</strong>, poi pubblica il sito. Per il collaudo, apri il sito con il link di prova, invia una richiesta fittizia e seleziona «Prove» nel pannello.</p><textarea aria-label="Codice da inserire nel sito" readOnly value={snippet} rows={3} onFocus={e=>e.currentTarget.select()}/><div className="actions"><button onClick={async()=>{try{await navigator.clipboard.writeText(snippet);setMsg("Codice copiato.");}catch{setMsg("Seleziona e copia il codice nel campo.");}}}>Copia codice</button><a href={"/prova.html?locale="+v.id} target="_blank" rel="noopener">Anteprima interna</a><a href={v.origin+"/?ospite_prova="+v.id} target="_blank" rel="noopener noreferrer">Prova sul sito del locale</a></div></section>}
     </>}</div>;

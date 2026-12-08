@@ -41,7 +41,8 @@ const notifiche=importTS('lib/notifiche.ts',n=>n==='./email'?email:require(n));
 // Salvataggio comune a modulo e chat (lib/richieste.ts) e chat AI (lib/chat.ts, spenta senza chiave).
 const richieste=importTS('lib/richieste.ts',require);
 const chat=importTS('lib/chat.ts',x=>x==='./richieste'?richieste:x==='./restaurant'?model:require(x));
-const deps=name=>name.endsWith('lib/richieste')?richieste:name.endsWith('lib/chat')?chat:name.endsWith('lib/notifiche')?notifiche:name.endsWith("lib/ginepro")?fixture:name.endsWith("guest-inbox")?{guestOrigin:"https://widget.example",widgetOrigin:()=>"https://widget.example",syncInbox:async()=>"offline"}:name==='cloudflare:workers'?{env:{DB:db}}:name.endsWith('/sessione')?{getUser:async()=>actor}:model;
+const esportazione=importTS('lib/esportazione.ts',require);
+const deps=name=>name.endsWith('lib/esportazione')?esportazione:name.endsWith('lib/richieste')?richieste:name.endsWith('lib/chat')?chat:name.endsWith('lib/notifiche')?notifiche:name.endsWith("lib/ginepro")?fixture:name.endsWith("guest-inbox")?{guestOrigin:"https://widget.example",widgetOrigin:()=>"https://widget.example",syncInbox:async()=>"offline"}:name==='cloudflare:workers'?{env:{DB:db}}:name.endsWith('/sessione')?{getUser:async()=>actor}:model;
 const manager=importTS('app/api/locale/route.ts',deps);
 const widget=importTS('app/api/widget/[key]/route.ts',deps);
 const base='https://ospite.example';

@@ -59,7 +59,8 @@ const richieste=importTS('lib/richieste.ts',require);
 const chat=importTS('lib/chat.ts',x=>x==='./richieste'?richieste:x==='./restaurant'?model:require(x));
 const inbox=importTS('lib/guest-inbox.ts',n=>n==='cloudflare:workers'?workers:require(n));
 const ginepro=importTS('lib/ginepro.ts',n=>n==='cloudflare:workers'?workers:require(n));
-const deps=n=>n==='cloudflare:workers'?workers:n.endsWith('lib/richieste')?richieste:n.endsWith('lib/chat')?chat:n.endsWith('lib/email')?emailLib:n.endsWith('lib/notifiche')?notifiche:
+const esportazione=importTS('lib/esportazione.ts',require);
+const deps=n=>n.endsWith('lib/esportazione')?esportazione:n==='cloudflare:workers'?workers:n.endsWith('lib/richieste')?richieste:n.endsWith('lib/chat')?chat:n.endsWith('lib/email')?emailLib:n.endsWith('lib/notifiche')?notifiche:
   n.endsWith('lib/accesso')?accesso:n.endsWith('guest-inbox')?inbox:n.endsWith('lib/ginepro')?ginepro:n.endsWith('/sessione')?{getUser:async()=>actor}:n.endsWith('lib/restaurant')?model:require(n);
 const manager=importTS('app/api/locale/route.ts',deps);
 const widget=importTS('app/api/widget/[key]/route.ts',deps);

@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-08 · il gestore può scaricare tutti i dati del suo locale
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: primo punto [ ] del piano che non aspetta Federico (la prova di build resta impossibile: `npm view zod version` interrotto dopo 15 s). Nel pannello c'è la sezione «Dati del locale» con «Scarica CSV» (richieste, per Excel o Fogli) e «Scarica JSON» (profilo, richieste e cronologia di ognuna), con tutte le richieste di ogni periodo e tipo. Solo il proprio locale. Il CSV ha il BOM per gli accenti in Excel e mette un apostrofo davanti ai testi dei clienti che iniziano con `=`, `+`, `-`, `@`, così Excel non li esegue come formule. Il registro non scrive i dati esportati. Aggiornata la bozza dell'accordo art. 28: ora il gestore esporta da solo. Scelta: virgola come separatore (va bene per Cambridge e per Fogli; con Excel italiano può servire «Dati → Da testo»), da rivedere se un gestore lo trova scomodo.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Test di `gestionale/` da 126 a 132 (nuovo `tests/esportazione.test.cjs`, 6 test; negli altri 9 file di test aggiunto solo il nuovo modulo al caricatore). Provato che falliscono togliendo il filtro sul locale (3 su 6) e la neutralizzazione delle formule (2 su 6), poi ripristinati. `tsc --strict` su `lib/esportazione.ts` senza errori. Schermate: 36 su 36 a posto a 390 px, nuova `docs/telefono/36-dati-locale.jpg`. Non eseguiti: build, D1 vero, download su un telefono vero, apertura del CSV in Excel vero.
+- Prossimo passo: tutti i punti [ ] rimasti aspettano il primo deploy o Federico; il prossimo giro lavora sulla qualità.
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-07 · il gestore può cancellare una singola richiesta
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`

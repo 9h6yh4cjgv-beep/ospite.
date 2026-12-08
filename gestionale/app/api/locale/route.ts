@@ -3,6 +3,7 @@ import {getUser} from "../../sessione";
 import {ginepro, isDemoManager, demoRunner, prepareGinepro} from "../../../lib/ginepro";
 import {syncInbox,widgetOrigin} from "../../../lib/guest-inbox";
 import {agendaDay, calendarSetting, cancellazione, json, profile, readInput, statusChange} from "../../../lib/restaurant";
+import {esportaLocale} from "../../../lib/esportazione";
 
 export const dynamic="force-dynamic";
 type Venue={id:string,name:string,origin:string,info:string,lingua:string,revision:number,calendar_export:number};
@@ -54,6 +55,15 @@ export async function GET(request:Request) {
         .bind(venue.id,channel,day.data,offset)
     ]);
     return json({days:days.results,bookings:bookings.results});
+  }
+  // Esportazione di tutti i dati del locale (fine contratto, richieste di accesso dei clienti).
+  if (params.has("esporta")) {
+    const formato=params.get("esporta");
+    if (formato!=="json" && formato!=="csv") return json({error:"Formato non valido: scegli JSON o CSV."},400);
+    const risposta=await esportaLocale(db,venue,formato);
+    // Il registro non scrive nulla dei dati esportati.
+    console.info("[esportazione] dati del locale scaricati dal gestore ("+formato+")");
+    return risposta;
   }
   const ingress=await syncInbox(venue,access.demo);
   // An exact lookup covers the archive. Keep dashboard totals scoped to the selected period.

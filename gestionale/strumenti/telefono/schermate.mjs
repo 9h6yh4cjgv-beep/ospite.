@@ -124,6 +124,9 @@ const schermate=[
   // Cancellazione di una richiesta (art. 17 GDPR): scheda aperta, riquadro aperto, nome da riscrivere.
   {nome:"35-cancella-richiesta",url:"/gestione",utente:gestore,api:apiPannello,pronta:"text=Elenco richieste",
     azione:async p=>{await p.locator("summary").first().click();await p.locator(".erase summary").first().click();await p.waitForSelector("text=Cancella per sempre");await p.locator(".erase").first().scrollIntoViewIfNeeded();}},
+  // Esportazione dei dati del locale (art. 15 e 20 GDPR, fine contratto): i due pulsanti di download.
+  {nome:"36-dati-locale",url:"/gestione",utente:gestore,api:apiPannello,pronta:"text=Elenco richieste",
+    azione:async p=>{await p.getByRole("heading",{name:"Dati del locale"}).scrollIntoViewIfNeeded();await p.waitForSelector("text=Scarica JSON");}},
   {nome:"13-prove-vuote",url:"/gestione",utente:gestore,api:apiPannello,pronta:"text=Elenco richieste",
     azione:async p=>{await p.getByLabel("Tipo di richieste").selectOption("test");await p.waitForSelector("text=Agenda delle prove");}},
   {nome:"14-errore-caricamento",url:"/gestione",utente:gestore,api:()=>({status:500,body:{error:"guasto"}}),pronta:"text=Caricamento non riuscito"},
