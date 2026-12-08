@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-08 · testo di esempio per l'informativa privacy del locale
+- Tipo: sviluppo (documento; nessuna prova di codice nuova)
+- Versione: branch `sviluppo`
+- Risultato osservato: tutti i punti [ ] del piano aspettavano il primo deploy o Federico (build ancora impossibile: `npm view zod version` interrotto dopo 15 s), quindi giro di qualità sul punto indicato dal giro precedente. Scritto `docs/bozze/informativa-locale-esempio.md`: il testo che il locale incolla nella sua informativa (punto 8.2 delle condizioni di servizio), in italiano e in inglese per Cambridge (UK GDPR, ICO). Dice quali dati si raccolgono, che la chat è un assistente automatico e non viene salvata ma passa ad Anthropic, cancellazione dopo 24 mesi, niente cookie, impronta IP cancellata al più tardi la notte dopo, email al gestore senza contatti del cliente, diritti. Tabella con il file del codice da cui viene ogni frase. Corretta una mia prima frase sbagliata («poche ore» per le impronte IP: in realtà restano fino alla pulizia notturna dopo la scadenza). Trovato un buco: il pulsante non mostra un link all'informativa del locale quando il cliente scrive i suoi dati (art. 13 GDPR); aggiunto al piano come punto [ ] della Fase 1, lo fa il prossimo giro. Aggiornato il punto 8.2 di `docs/bozze/condizioni-servizio.md`.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati` (nessun codice cambiato). Fatti controllati in `gestionale/db/schema.ts`, `lib/chat.ts`, `lib/richieste.ts`, `lib/notifiche.ts`, `worker/index.ts`, `public/ospite.js`. Non verificati: condizioni di Anthropic e Cloudflare (segnati `[DA VERIFICARE]`), parere del professionista. Non è un parere legale; nulla inviato.
+- Prossimo passo: link all'informativa del locale nel pulsante (impostazioni + riga sotto «Invia» e nella chat), con test e schermate.
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-08 · bozza delle condizioni di servizio e controllo «niente cookie» sul pulsante
 - Tipo: sviluppo (documento + test simulato)
 - Versione: branch `sviluppo`

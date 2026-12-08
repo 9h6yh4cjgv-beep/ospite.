@@ -85,7 +85,7 @@ Se ciò accade, Ospite può sospendere il servizio dopo un avviso per email, o s
 
 8.1 Per i dati dei clienti del Locale, il Locale è **titolare** e Ospite **responsabile del trattamento**; le regole stanno nell'accordo art. 28, che è parte del contratto.
 
-8.2 Il Locale aggiorna la propria informativa sulla privacy indicando la chat e il modulo di Ospite. Ospite fornisce un testo di esempio `[DA PREPARARE]`.
+8.2 Il Locale aggiorna la propria informativa sulla privacy indicando la chat e il modulo di Ospite. Ospite fornisce un testo di esempio, in italiano e in inglese (`docs/bozze/informativa-locale-esempio.md`, da far verificare).
 
 8.3 **Cookie:** il pulsante e la chat di Ospite **non salvano nulla sul dispositivo** dei clienti del Locale (niente cookie, niente memoria del browser) e non mandano i cookie del sito del Locale al server di Ospite. Per questo, per il solo pulsante di Ospite, il Locale non deve aggiungere voci al banner dei cookie. Questa promessa è controllata automaticamente a ogni modifica del codice (`gestionale/strumenti/telefono/schermate.mjs`, controllo «niente salvato sul dispositivo»). Il pannello del gestore usa un solo cookie tecnico di sessione. `[DA VERIFICARE con il professionista: conferma che non serve consenso]`
 
