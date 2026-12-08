@@ -158,6 +158,7 @@ Scelte di sicurezza:
 - Nel database (`drizzle/0005_accesso_gestori.sql`: tabelle `managers`, `login_links`, `sessions`) link e sessioni sono salvati solo come impronta SHA-256; anche l'indirizzo IP di chi chiede il link è salvato solo come impronta.
 - Cookie `__Host-ospite_sessione`: `HttpOnly`, `Secure`, `SameSite=Lax`, valido per tutto il sito e solo per questo dominio.
 - Il token del link sta dopo il `#`, quindi non arriva ai server né ai registri; la pagina lo mette nel modulo e lo cancella dalla barra degli indirizzi.
+- **Accesso su invito** (8 dicembre): entra solo chi è nella lista segreta `OSPITE_GESTORI_AMMESSI` (email esatte o `@dominio`), più il gestore della demo Ginepro. Agli altri la pagina risponde come sempre «link inviato», ma non parte nessuna email e il link non crea account. Chi viene tolto dalla lista perde subito l'accesso. Motivo: senza questo chiunque poteva aprire un locale e usare chat AI ed email a spese di Ospite, senza attivazione né canone. Resta così finché non arriva la registrazione con abbonamento (Stripe).
 - Al massimo 5 link all'ora per email e 20 all'ora per indirizzo IP. La risposta è uguale per email nuove e già registrate (nessuno può scoprire chi è cliente).
 - Chiedere il link, entrare e uscire funzionano solo da moduli di questo stesso sito (controllo `Origin`); il ritorno dopo l'accesso resta dentro il sito.
 - Restano le protezioni del pannello: ogni lettura e scrittura filtra per il locale dell'account e l'intestazione `X-Ospite-Account` deve coincidere con l'account collegato.

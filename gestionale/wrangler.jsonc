@@ -1,5 +1,5 @@
 // Configurazione del Worker del gestionale sul nostro account Cloudflare.
-// Nessun segreto qui: OSPITE_EXCHANGE_KEY, OSPITE_DEMO_OWNER_EMAIL, OSPITE_DEMO_RUN, OSPITE_EMAIL_CHIAVE, OSPITE_AI_CHIAVE, OSPITE_AVVISI_SERVIZIO e OSPITE_IP_CHIAVE
+// Nessun segreto qui: OSPITE_EXCHANGE_KEY, OSPITE_DEMO_OWNER_EMAIL, OSPITE_DEMO_RUN, OSPITE_EMAIL_CHIAVE, OSPITE_AI_CHIAVE, OSPITE_AVVISI_SERVIZIO, OSPITE_IP_CHIAVE e OSPITE_GESTORI_AMMESSI
 // si impostano con `wrangler secret put <NOME>` (in locale: file .env, vedi .env.example).
 {
   "$schema": "node_modules/wrangler/config-schema.json",

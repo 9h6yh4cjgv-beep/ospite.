@@ -22,9 +22,10 @@ export default async function Accesso({searchParams}:Props){
   return <main className="shell entry"><header><a className="brand" href="/">ospite.</a></header>
     <section className="welcome"><h1>Accedi</h1>
       {sent
-        ?<p role="status">Se l&apos;indirizzo è giusto, tra poco ricevi un&apos;email con il link per entrare. Il link vale 15 minuti e si usa una volta sola.</p>
+        ?<><p role="status">Se l&apos;indirizzo è abilitato per un locale, tra poco ricevi un&apos;email con il link per entrare. Il link vale 15 minuti e si usa una volta sola.</p>
+          <p>Non arriva nulla? Controlla lo spam. Se il tuo locale non usa ancora Ospite, <a href="/richiedi.html">richiedilo qui</a>.</p></>
         :<form method="post" action="/api/accesso" className="fields">
-          <p>Scrivi l&apos;email del tuo locale: ti mandiamo un link per entrare, senza password.</p>
+          <p>Scrivi l&apos;email del tuo locale: ti mandiamo un link per entrare, senza password. L&apos;accesso è riservato ai locali che usano Ospite.</p>
           {error&&<p className="notice" role="alert">{error}</p>}
           <label>Email<input type="email" name="email" autoComplete="email" required maxLength={254}/></label>
           <input type="hidden" name="return_to" value={returnTo}/>

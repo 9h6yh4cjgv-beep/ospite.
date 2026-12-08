@@ -61,11 +61,28 @@ export function signInPath(returnTo = "/gestione"): string {
   return `${SIGN_IN_PATH}?return_to=${encodeURIComponent(safeReturnPath(returnTo))}`;
 }
 
-type LinkResult = {status: "created"; token: string} | {status: "invalid" | "limited"};
+// Gestori ammessi (accesso su invito finché non c'è la registrazione con abbonamento).
+// `ammessi` è il segreto OSPITE_GESTORI_AMMESSI: email separate da virgole, spazi o punti e virgola;
+// una voce che inizia con "@" ammette tutto il dominio (es. "@melislab.example").
+// Lista vuota o mancante = nessun nuovo gestore, tranne il gestore del locale demo (OSPITE_DEMO_OWNER_EMAIL).
+// Senza questo controllo chiunque potrebbe aprire un locale e usare chat AI ed email a spese di Ospite.
+export function gestoreAmmesso(email: unknown, ammessi?: string, demo?: string): boolean {
+  const e = normalizeEmail(email);
+  if (!e) return false;
+  if (demo && normalizeEmail(demo) === e) return true;
+  const dominio = e.slice(e.lastIndexOf("@"));
+  return (ammessi ?? "").split(/[\s,;]+/).map(v => v.trim().toLowerCase()).filter(Boolean)
+    .some(v => v.startsWith("@") ? v === dominio : v === e);
+}
+
+type Ammissione = {ammessi?: string; demo?: string};
+type LinkResult = {status: "created"; token: string; inviare: boolean} | {status: "invalid" | "limited"};
 
 // Crea un link di accesso. Chi chiede il link è identificato solo da un'impronta (dell'indirizzo IP),
 // mai dall'indirizzo in chiaro. Le risposte all'esterno non dicono se l'email esiste già.
-export async function createLoginLink(db: Db, input: {email: unknown; returnTo?: unknown; requester: string; now?: Date; chiave?: string}): Promise<LinkResult> {
+// Per un'email non ammessa il link si registra lo stesso (così limiti e risposte sono identici e nessuno
+// scopre chi è ammesso), ma `inviare` è falso: la rotta non lo spedisce e il link non apre comunque nulla.
+export async function createLoginLink(db: Db, input: {email: unknown; returnTo?: unknown; requester: string; now?: Date; chiave?: string} & Ammissione): Promise<LinkResult> {
   const email = normalizeEmail(input.email);
   if (!email) return {status: "invalid"};
   const now = input.now ?? new Date();
@@ -79,11 +96,11 @@ export async function createLoginLink(db: Db, input: {email: unknown; returnTo?:
   await db.prepare("INSERT INTO login_links(token_hash,email,return_to,requester,created,expires) VALUES(?,?,?,?,?,?)")
     .bind(await digest(token), email, safeReturnPath(input.returnTo), requester, now.toISOString(), new Date(now.getTime() + LINK_MINUTES * 60_000).toISOString())
     .run();
-  return {status: "created", token};
+  return {status: "created", token, inviare: gestoreAmmesso(email, input.ammessi, input.demo)};
 }
 
 // Usa il link (una volta sola, entro la scadenza) e apre una sessione di 30 giorni.
-export async function consumeLoginLink(db: Db, token: unknown, now = new Date()): Promise<{sessionToken: string; returnTo: string; manager: Manager} | null> {
+export async function consumeLoginLink(db: Db, token: unknown, now = new Date(), ammissione: Ammissione = {}): Promise<{sessionToken: string; returnTo: string; manager: Manager} | null> {
   if (!validToken(token)) return null;
   const hash = await digest(token);
   const stamp = now.toISOString();
@@ -91,6 +108,8 @@ export async function consumeLoginLink(db: Db, token: unknown, now = new Date())
   if (!used.meta?.changes) return null;
   const link = await db.prepare("SELECT email,return_to FROM login_links WHERE token_hash=?").bind(hash).first<{email: string; return_to: string}>();
   if (!link) return null;
+  // Secondo controllo: un link di un'email non (più) ammessa non crea gestori né sessioni.
+  if (!gestoreAmmesso(link.email, ammissione.ammessi, ammissione.demo)) return null;
   await db.prepare("INSERT INTO managers(id,email,created) VALUES(?,?,?) ON CONFLICT(email) DO NOTHING").bind(crypto.randomUUID(), link.email, stamp).run();
   const manager = await db.prepare("SELECT id,email FROM managers WHERE email=?").bind(link.email).first<{id: string; email: string}>();
   if (!manager) return null;

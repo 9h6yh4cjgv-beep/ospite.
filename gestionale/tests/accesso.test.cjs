@@ -28,7 +28,7 @@ const db={prepare,batch:statements=>{
 
 const registro=[];
 const fakeConsole={info:m=>registro.push(m),log:()=>{},error:()=>{},warn:()=>{}};
-const env={DB:db,OSPITE_ACCESSO_LINK_IN_CONSOLE:'1'};
+const env={DB:db,OSPITE_ACCESSO_LINK_IN_CONSOLE:'1',OSPITE_GESTORI_AMMESSI:'@example.invalid'};
 const workers={env};
 let cookieCorrente=null; // cookie che il browser del test manda alle pagine e rotte del pannello
 class Redirect extends Error{constructor(to){super('redirect '+to);this.to=to;}}
@@ -108,9 +108,9 @@ test('link scaduto dopo 15 minuti, sessione scaduta dopo 30 giorni, token falsi 
   const t0=new Date('2099-01-01T10:00:00Z');
   const link=await accesso.createLoginLink(db,{email:'tempo@example.invalid',requester:'x',now:t0});
   assert.equal(link.status,'created');
-  assert.equal(await accesso.consumeLoginLink(db,link.token,new Date(t0.getTime()+15*60000)),null);
+  assert.equal(await accesso.consumeLoginLink(db,link.token,new Date(t0.getTime()+15*60000),{ammessi:'@example.invalid'}),null);
   const fresco=await accesso.createLoginLink(db,{email:'tempo@example.invalid',requester:'x',now:t0});
-  const aperta=await accesso.consumeLoginLink(db,fresco.token,new Date(t0.getTime()+14*60000));
+  const aperta=await accesso.consumeLoginLink(db,fresco.token,new Date(t0.getTime()+14*60000),{ammessi:'@example.invalid'});
   assert.ok(aperta);
   assert.ok(await accesso.sessionManager(db,aperta.sessionToken,new Date(t0.getTime()+29*86400000)));
   assert.equal(await accesso.sessionManager(db,aperta.sessionToken,new Date(t0.getTime()+31*86400000)),null);
@@ -212,4 +212,52 @@ test('il ritorno dopo l\'accesso resta dentro il sito',()=>{
     assert.equal(accesso.safeReturnPath(cattivo),'/gestione');
   assert.equal(accesso.safeReturnPath('/gestione/ginepro?x=1'),'/gestione/ginepro?x=1');
   assert.equal(accesso.signInPath('//evil.example'),'/accesso?return_to=%2Fgestione');
+});
+
+// Accesso su invito (OSPITE_GESTORI_AMMESSI): senza, chiunque aprirebbe un locale e userebbe chat AI ed email a spese di Ospite.
+test('gestori ammessi: email esatte, interi domini, gestore della demo; lista vuota = nessuno',()=>{
+  const lista=' Federico@Melis.example ; pilota@trattoria.example,@melislab.example ';
+  assert.equal(accesso.gestoreAmmesso('federico@melis.example',lista),true);
+  assert.equal(accesso.gestoreAmmesso(' PILOTA@trattoria.example ',lista),true);
+  assert.equal(accesso.gestoreAmmesso('chiunque@melislab.example',lista),true);
+  assert.equal(accesso.gestoreAmmesso('altro@trattoria.example',lista),false);
+  assert.equal(accesso.gestoreAmmesso('x@sotto.melislab.example',lista),false,'il dominio vale solo esatto');
+  assert.equal(accesso.gestoreAmmesso('x@melislab.example.evil',lista),false);
+  assert.equal(accesso.gestoreAmmesso('federico@melis.example.evil',lista),false);
+  assert.equal(accesso.gestoreAmmesso('demo@ginepro.example',undefined,'Demo@Ginepro.example'),true);
+  for(const vuota of [undefined,'',' , ;'])assert.equal(accesso.gestoreAmmesso('federico@melis.example',vuota),false);
+  for(const strana of [null,'','non-email','@melislab.example'])assert.equal(accesso.gestoreAmmesso(strana,lista),false);
+});
+
+test('email non ammessa: stessa risposta di un invio riuscito, ma nessun link spedito, nessun gestore e nessuna sessione',async()=>{
+  const fuori='intruso@altrove.invalid';
+  const prima=registro.length;
+  const r=await chiedi.POST(new Request(base+'/api/accesso',{method:'POST',headers:{origin:base,'content-type':'application/x-www-form-urlencoded','cf-connecting-ip':'198.51.100.40'},body:new URLSearchParams({email:fuori}).toString()}));
+  assert.equal(r.status,303);
+  assert.equal(new URL(r.headers.get('location')).search,'?inviato=1');
+  const nuove=registro.slice(prima).join(' | ');
+  assert.ok(!nuove.includes('/accesso/conferma#')&&!nuove.includes(fuori),nuove);
+  // Anche con il token in mano (qui preso dalla funzione, fuori dal sito non esce mai) il link non apre nulla.
+  const link=await accesso.createLoginLink(db,{email:fuori,requester:'198.51.100.41',ammessi:env.OSPITE_GESTORI_AMMESSI});
+  assert.equal(link.status,'created');
+  assert.equal(link.inviare,false);
+  const e=await entra.POST(new Request(base+'/api/accesso/entra',{method:'POST',headers:{origin:base,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({token:link.token}).toString()}));
+  assert.equal(e.headers.get('location'),base+'/accesso?errore=scaduto');
+  assert.equal(e.headers.get('set-cookie'),null);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM managers WHERE email=?').get(fuori).n,0);
+});
+
+test('chi viene tolto dalla lista perde subito l\'accesso, anche con la sessione aperta',async()=>{
+  const {cookie}=await accedi('revocato@example.invalid');
+  const user=await chi(cookie);
+  assert.ok(user);
+  const lista=env.OSPITE_GESTORI_AMMESSI;
+  try{
+    env.OSPITE_GESTORI_AMMESSI='altro@example.invalid';
+    assert.equal(await chi(cookie),null);
+    cookieCorrente=cookie;
+    const r=await manager.GET(api('/api/locale','GET',undefined,{account:user.userId}));
+    assert.equal(r.status,401);
+  }finally{env.OSPITE_GESTORI_AMMESSI=lista;}
+  assert.equal((await chi(cookie)).userId,user.userId);
 });

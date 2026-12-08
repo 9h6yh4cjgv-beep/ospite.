@@ -43,6 +43,11 @@ Applica le migrazioni di `drizzle/` (dalla `0000` alla `0010`; la `0010` aggiung
   ```
   npx wrangler secret put OSPITE_DEMO_OWNER_EMAIL   # email del gestore che vede il locale demo Ginepro
   ```
+- **Chi può entrare nel pannello (obbligatorio):** l'accesso è su invito. Senza questo segreto nessuno può creare un account, tranne il gestore del locale demo.
+  ```
+  npx wrangler secret put OSPITE_GESTORI_AMMESSI    # email ammesse, separate da virgole (es. la tua e quella del locale pilota)
+  ```
+  Una voce come `@tuodominio.it` ammette tutte le email di quel dominio. Per aggiungere o togliere un locale si rifà lo stesso comando con la lista nuova: chi viene tolto perde subito l'accesso, anche se era già collegato. A chi non è nella lista la pagina risponde «link inviato» ma non parte nessuna email (così nessuno scopre chi è cliente).
   `OSPITE_EXCHANGE_KEY` serve solo con il vecchio ingresso separato: non impostarlo. `OSPITE_DEMO_RUN` serve solo per le prove automatiche su Ginepro: lo prepara l'agente quando servirà. `OSPITE_ACCESSO_LINK_IN_CONSOLE` **mai** in produzione (e comunque online viene ignorato).
 
 ### 5b. 👤 Invio email (link di accesso e avvisi di nuova richiesta)

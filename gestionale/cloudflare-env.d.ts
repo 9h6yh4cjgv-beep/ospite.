@@ -15,5 +15,6 @@ declare namespace Cloudflare {
     OSPITE_AI_TETTO_MESE?: string;
     OSPITE_AVVISI_SERVIZIO?: string;
     OSPITE_IP_CHIAVE?: string;
+    OSPITE_GESTORI_AMMESSI?: string;
   }
 }

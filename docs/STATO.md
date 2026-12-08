@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-08 · pannello su invito: entra solo chi è nella lista
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: tutti i punti [ ] del piano aspettano il primo deploy o Federico (build ancora impossibile senza rete per i pacchetti), quindi giro di qualità sulla sicurezza. Trovato un buco: chiunque, con qualsiasi email, poteva creare un account, aprire un locale e usare chat AI (chiave di Anthropic di Ospite) ed email, senza attivazione né canone. Ora l'accesso è su invito: entra solo chi è nel segreto `OSPITE_GESTORI_AMMESSI` (email esatte o `@dominio`), più il gestore della demo Ginepro. Agli altri la pagina risponde sempre «link inviato» (nessuno scopre chi è cliente) ma non parte nessuna email e il link non crea account. Chi viene tolto dalla lista perde subito l'accesso, anche con la sessione aperta. Lista vuota = nessun nuovo gestore (scelta prudente). La pagina di accesso ora dice che è riservata ai locali che usano Ospite e rimanda a «Richiedi». Aggiornati `docs/messa-online.md` (passo 5), `docs/gestionale.md`, `.env.example`, `wrangler.jsonc`. Resta così fino alla registrazione con abbonamento (Stripe, dopo la pubblicazione).
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Test di `gestionale/` da 132 a 135 (134 passati, 1 saltato come prima): 3 nuovi in `tests/accesso.test.cjs` (lista, email non ammessa, revoca); negli altri 4 file di test che fanno entrare gestori aggiunta la lista `@example.invalid`. Provato che i nuovi test falliscono togliendo, uno per volta, il blocco dell'invio, il secondo controllo sul link e la revoca (poi ripristinati). `tsc --strict` su `lib/accesso.ts`: unico errore la mancanza di zod (limite noto). Non eseguiti: build, segreto su Cloudflare vero, email vera.
+- Prossimo passo: qualità finché non arriva il deploy; al primo deploy impostare `OSPITE_GESTORI_AMMESSI` con le email di prova A e B.
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-08 · il gestore può scaricare tutti i dati del suo locale
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`

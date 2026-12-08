@@ -33,7 +33,7 @@ const fetch=async(url,init)=>{inviate.push({url,init,body:JSON.parse(init.body)}
 const registro=[];
 const fakeConsole={info:m=>registro.push(m),warn:m=>registro.push(m),log:()=>{},error:()=>{}};
 const CHIAVE='chiave-finta-'+'0123456789';
-const env={DB:db,OSPITE_EMAIL_FORNITORE:'resend',OSPITE_EMAIL_MITTENTE:'Ospite <avvisi@ospite.example>',OSPITE_EMAIL_CHIAVE:CHIAVE};
+const env={DB:db,OSPITE_EMAIL_FORNITORE:'resend',OSPITE_EMAIL_MITTENTE:'Ospite <avvisi@ospite.example>',OSPITE_EMAIL_CHIAVE:CHIAVE,OSPITE_GESTORI_AMMESSI:'@example.invalid'};
 const workers={env};
 let actor;
 function importTS(file,resolveDep){
@@ -123,8 +123,9 @@ test('il link di accesso parte per email anche fuori da localhost e non finisce 
   assert.equal(registro.length,0);
   // Il link ricevuto funziona davvero: si consuma una volta e apre la sessione.
   const token=link.split('#')[1];
-  assert.ok(await accesso.consumeLoginLink(db,token));
-  assert.equal(await accesso.consumeLoginLink(db,token),null);
+  const ammissione={ammessi:env.OSPITE_GESTORI_AMMESSI};
+  assert.ok(await accesso.consumeLoginLink(db,token,new Date(),ammissione));
+  assert.equal(await accesso.consumeLoginLink(db,token,new Date(),ammissione),null);
   // Se il fornitore rifiuta, il gestore vede «invio non riuscito» invece di aspettare un'email che non arriva.
   risposta=()=>new Response('no',{status:500});
   const r2=await chiedi.POST(new Request(modulo.url,{method:'POST',headers:modulo.headers,body:new URLSearchParams({email:'altro.gestore@example.invalid'}).toString()}));

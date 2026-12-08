@@ -28,7 +28,7 @@ const db={prepare,batch:statements=>{
 
 const registro=[];
 const fakeConsole={info:m=>registro.push(m),log:()=>{},error:()=>{},warn:()=>{}};
-const env={DB:db,OSPITE_ACCESSO_LINK_IN_CONSOLE:'1'};
+const env={DB:db,OSPITE_ACCESSO_LINK_IN_CONSOLE:'1',OSPITE_GESTORI_AMMESSI:'@example.invalid'};
 const workers={env};
 let cookieCorrente=null; // cookie che il browser del test manda alle pagine e rotte del pannello
 class Redirect extends Error{constructor(to){super('redirect '+to);this.to=to;}}
