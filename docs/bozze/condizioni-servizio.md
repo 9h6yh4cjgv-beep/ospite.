@@ -149,4 +149,5 @@ Il Locale dichiara di approvare specificamente le clausole: 1.3 (modifiche del s
 | Pulsante senza cookie, `credentials:"omit"` | `gestionale/public/ospite.js`; controllo in `gestionale/strumenti/telefono/schermate.mjs` |
 | Richieste cancellate dopo 24 mesi | `gestionale/lib/richieste.ts` (`CONSERVAZIONE_RICHIESTE_MESI`) |
 | Esportazione CSV/JSON e cancellazione singola | `gestionale/lib/esportazione.ts`, `gestionale/app/api/locale/route.ts` |
+| Cancellazione di tutti i dati del locale a fine contratto | `gestionale/strumenti/fine-contratto.mjs` |
 | Email di avviso senza dati di contatto del cliente | `gestionale/lib/notifiche.ts` |

@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-08 · cancellazione completa di un locale a fine contratto
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: tutti i punti [ ] del piano aspettano il primo deploy o Federico (build ancora impossibile: `npm view zod version` interrotto dopo 15 s), quindi giro di qualità. Trovato un buco tra documenti e codice: accordo art. 28 (punto 12) e condizioni di servizio (7.2) promettono di cancellare tutti i dati del locale a fine contratto, ma non c'era un modo sicuro per farlo (sette tabelle da pulire a mano). Nuovo `gestionale/strumenti/fine-contratto.mjs --email <gestore>`: non chiama Cloudflare, scrive in una cartella temporanea fuori dal repository un SQL di conteggio e uno di cancellazione (cronologia, contatori della chat del locale, richieste, locale, sessioni, link, account) e stampa i comandi `wrangler` con i controlli da fare prima (30 giorni passati, email tolta da `OSPITE_GESTORI_AMMESSI`, copia del database). Non tocca altri locali, Ginepro, contatori IP, richieste del servizio; rilanciarlo non fa danni. Aggiornati `docs/messa-online.md` («Se qualcosa va storto»), `docs/gestionale.md` (9p), accordo art. 28 e tabella delle fonti delle condizioni di servizio, piano (punto nuovo, fatto). Scelta: file SQL da lanciare a mano invece di una rotta nel pannello, perché è un'operazione rara e irreversibile che deve fare una persona dopo la copia.
+- Evidenza: partenza `scripts/verifica.sh` → `8 passati, 0 falliti, 0 saltati`; dopo → `8 passati, 0 falliti, 0 saltati`. Test di `gestionale/` da 136 a 140 (nuovo `tests/fine-contratto.test.cjs`, 4 test su SQLite dalle migrazioni, dati fittizi; uno fallisce se compare una tabella nuova non classificata). Provato che falliscono invertendo l'ordine locale/richieste (2 su 4), togliendo le sessioni (3 su 4) e allargando il filtro dei contatori (1 su 4), poi ripristinato. `node --check` sullo strumento ok. Non eseguiti: build, D1 vero, durata delle copie Time Travel di Cloudflare (`[DA VERIFICARE]`).
+- Prossimo passo: qualità finché non arriva il deploy.
+- Serve da Federico: account Cloudflare e dominio (passi 1–2 di `docs/bozze/partenza-cosa-fare-e-budget.md`).
+
 ## 2026-12-08 · link all'informativa privacy del locale nel pulsante
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`

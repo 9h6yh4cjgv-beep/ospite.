@@ -112,6 +112,8 @@ Il Responsabile mette a disposizione le informazioni per dimostrare di rispettar
 
 Alla fine del Contratto il Titolare può chiedere entro 30 giorni l'esportazione dei suoi dati. Dopo, il Responsabile cancella i dati del locale entro altri 30 giorni (copie di sicurezza comprese, appena scadono), salvo obblighi di legge, e lo conferma per email.
 
+> **Stato all'8 dicembre:** la cancellazione completa di un locale (richieste, cronologia, contatori, account del gestore) si fa con `gestionale/strumenti/fine-contratto.mjs`, provato su un database di prova, non ancora su quello vero.
+
 ### 13. Varie
 
 Questo accordo dura quanto il Contratto. In caso di contrasto, per la protezione dei dati prevale questo accordo. Legge italiana; foro `[DA COMPLETARE]`.
