@@ -29,7 +29,8 @@
       "tailwind-merge": [
         "/opt/npm-tools/node_modules/tailwind-merge"
       ]
-    }
+    },
+    "jsx": "react-jsx"
   },
   "include": [
     "./*.d.ts",
@@ -37,6 +38,7 @@
     "../../gestionale/lib/**/*.ts",
     "../../gestionale/app/api/**/*.ts",
     "../../gestionale/app/sessione.ts",
-    "../../gestionale/worker/*.ts"
+    "../../gestionale/worker/*.ts",
+    "../../gestionale/app/**/*.tsx"
   ]
 }

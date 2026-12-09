@@ -375,6 +375,12 @@ Trovato e corretto un errore di tipo vero: in `lib/accesso.ts` il risultato di `
 
 Provato che il passo fallisce rimettendo il tipo vecchio e cambiando apposta un campo in `lib/notifiche.ts` (errori in tre file), poi ripristinato. Restano fuori le pagine `.tsx` (servono React e Next veri) e `db/` (drizzle).
 
+## 9t. Controllo dei tipi anche sulle pagine `.tsx` (9 dicembre)
+
+Il passo «tipi gestionale/» ora controlla anche le 10 pagine `.tsx` di `app/` (pannello, agenda, accesso, conferma, layout): 35 file in tutto. Senza `npm ci` usa `scripts/tipi-gestionale/react.d.ts`, con gli hook di React usati, gli eventi (`onSubmit` riceve un modulo, `onChange` di una tendina riceve la tendina) e gli attributi di ogni elemento elencati uno per uno. Nessun errore nel codice attuale.
+
+Provato che il passo fallisce con guasti messi apposta, uno per volta, poi ripristinati: `maxlength` al posto di `maxLength`, `onsubmit` al posto di `onSubmit`, un numero passato all'agenda dove serve un sì/no, un testo dove lo stato vuole un numero, un elemento generico passato a `FormData` invece del modulo, `useState<number|null>` per il token di conferma, un numero passato a `redirect`. Resta fuori `db/`, che nessun file importa (le query usano D1 direttamente in `lib/`). Le definizioni sono più larghe di quelle vere di React (non controllano, per esempio, quali figli può avere ogni elemento): il controllo completo resta quello con i pacchetti veri.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).

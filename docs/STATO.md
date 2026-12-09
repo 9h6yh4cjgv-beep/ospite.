@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-09 · controllo dei tipi anche sulle pagine del pannello
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: `scripts/verifica.sh` di partenza verde (9 su 9). Tutti i punti [ ] del piano aspettano il primo deploy o Federico (build ancora impossibile: `npm view zod version` interrotto dopo 15 s), quindi giro di qualità sul buco lasciato dal giro precedente: le 10 pagine `.tsx` (pannello, agenda, accesso, conferma) non avevano controllo dei tipi, eppure sono la parte che il gestore usa. Nuovo `scripts/tipi-gestionale/react.d.ts` con gli hook, gli eventi e gli attributi degli elementi usati, elencati uno per uno; il passo «tipi gestionale/» ora copre 35 file. Nessun errore nel codice attuale. Scelta: definizioni scritte a mano e volutamente più larghe di React vero (non controllano quali figli può avere un elemento), perché i pacchetti non si installano da una settimana; con `npm ci` si usa il controllo completo. `db/` resta fuori: nessun file lo importa.
+- Evidenza: `tsc -p scripts/tipi-gestionale/tsconfig.json` (tsc 7.0.2) senza errori, 10 file `.tsx` nell'elenco. Guasti messi apposta, uno per volta e poi tolti, tutti segnalati: `maxlength`, `onsubmit`, numero al posto di sì/no per l'agenda, testo al posto di numero nello stato, elemento generico a `FormData`, tipo sbagliato del token di conferma, numero a `redirect`. Dopo il lavoro `scripts/verifica.sh` 9 su 9. Non eseguiti: build, controllo con React e Next veri, prova dal vivo.
+- Prossimo passo: qualità finché non arriva il deploy; i controlli automatici ora coprono tutto il codice del gestionale tranne `db/` inutilizzato, quindi se il prossimo giro non trova un buco concreto scrive una riga e chiude.
+- Serve da Federico: account Cloudflare gratuito per il primo deploy (`docs/messa-online.md`).
+
 ## 2026-12-09 · controllo dei tipi del gestionale in ogni giro
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`
