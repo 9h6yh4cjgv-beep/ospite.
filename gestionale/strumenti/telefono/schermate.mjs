@@ -115,6 +115,7 @@ const schermate=[
   {nome:"03-accesso",url:"/accesso"},
   {nome:"04-accesso-errore",url:"/accesso?errore=troppi"},
   {nome:"05-accesso-link-inviato",url:"/accesso?inviato=1"},
+  {nome:"39-accesso-uscito-ovunque",url:"/accesso?uscito=tutti",pronta:"text=Sei uscito da tutti i dispositivi"},
   {nome:"06-conferma",url:"/accesso/conferma#"+"ab".repeat(32)},
   {nome:"07-conferma-link-incompleto",url:"/accesso/conferma#abc"},
   {nome:"08-primo-accesso",url:"/gestione",utente:gestore,api:()=>({venue:null})},
@@ -131,6 +132,9 @@ const schermate=[
   // Esportazione dei dati del locale (art. 15 e 20 GDPR, fine contratto): i due pulsanti di download.
   {nome:"36-dati-locale",url:"/gestione",utente:gestore,api:apiPannello,pronta:"text=Elenco richieste",
     azione:async p=>{await p.getByRole("heading",{name:"Dati del locale"}).scrollIntoViewIfNeeded();await p.waitForSelector("text=Scarica JSON");}},
+  // «Esci da tutti i dispositivi» (telefono perso, computer condiviso): chiude ogni sessione del gestore.
+  {nome:"38-esci-ovunque",url:"/gestione",utente:gestore,api:apiPannello,pronta:"text=Elenco richieste",
+    azione:async p=>{const b=p.getByRole("button",{name:"Esci da tutti i dispositivi"});await b.waitFor();await b.scrollIntoViewIfNeeded();}},
   {nome:"13-prove-vuote",url:"/gestione",utente:gestore,api:apiPannello,pronta:"text=Elenco richieste",
     azione:async p=>{await p.getByLabel("Tipo di richieste").selectOption("test");await p.waitForSelector("text=Agenda delle prove");}},
   {nome:"14-errore-caricamento",url:"/gestione",utente:gestore,api:()=>({status:500,body:{error:"guasto"}}),pronta:"text=Caricamento non riuscito"},

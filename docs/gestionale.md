@@ -350,6 +350,12 @@ Cancella, in quest'ordine: cronologia delle richieste (`activity`), contatori de
 
 Test: `gestionale/tests/fine-contratto.test.cjs`, 4 test simulati su SQLite costruito dalle migrazioni (cancellazione completa del locale A con B, Ginepro, contatori IP e richieste del servizio intatti, rilancio senza effetti, gestore inesistente; ogni tabella del database deve essere coperta o dichiarata non legata, così una tabella nuova fa fallire il test; 9 email cattive rifiutate; riga di comando). Provato che falliscono invertendo l'ordine locale/richieste (2 su 4), togliendo le sessioni (3 su 4) e allargando il filtro dei contatori a tutti i locali (1 su 4). Non eseguito su D1 vero.
 
+## 9q. Esci da tutti i dispositivi (9 dicembre)
+
+Prima «Esci» chiudeva solo la sessione del dispositivo in uso: se il gestore perdeva il telefono o entrava da un computer non suo, quella sessione restava aperta fino a 30 giorni e lui non poteva chiuderla. Ora nel pannello c'è la sezione «Accesso» con il pulsante «Esci da tutti i dispositivi»: un modulo POST verso `/api/accesso/esci` con `tutti=1`, accettato solo dallo stesso sito, che cancella tutte le sessioni del gestore (`endAllSessions` in `lib/accesso.ts`) e porta a `/accesso?uscito=tutti` con un avviso. Le sessioni degli altri gestori restano. Senza una sessione valida non cancella niente.
+
+Test: `gestionale/tests/accesso.test.cjs`, 1 test simulato nuovo (due sessioni dello stesso gestore chiuse insieme, un altro gestore resta dentro, richiesta da un altro sito rifiutata, pannello che risponde 401 dopo, token falso senza effetti). Provato che fallisce se si chiude solo la sessione corrente o tutte le sessioni di tutti. Schermate 38 e 39 nel controllo a 390 px. Dal vivo non provato.
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).

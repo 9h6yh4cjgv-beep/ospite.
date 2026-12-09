@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-09 · «Esci da tutti i dispositivi» nel pannello
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: `scripts/verifica.sh` di partenza verde (8 su 8). Tutti i punti [ ] del piano aspettano il primo deploy o Federico (build ancora impossibile: `npm view zod version` interrotto dopo 15 s), quindi giro di qualità sulla sicurezza dell'accesso. Trovato un buco: «Esci» chiudeva solo la sessione del dispositivo in uso, quindi con un telefono perso o un computer condiviso la sessione restava aperta fino a 30 giorni senza modo di chiuderla. Aggiunta la sezione «Accesso» nel pannello con «Esci da tutti i dispositivi» (modulo POST, `tutti=1`, solo dallo stesso sito): cancella tutte le sessioni del gestore, non quelle degli altri, e mostra un avviso sulla pagina di accesso. Scelta: pulsante nel pannello e non nell'intestazione, per non affollarla a 390 px.
+- Evidenza: `node --test tests/accesso.test.cjs` 13 su 13 (1 nuovo); il test fallisce se si chiude solo la sessione corrente o le sessioni di tutti (provato modificando il codice e rimettendolo). `scripts/verifica.sh` dopo il lavoro: 8 su 8, 141 test in `gestionale/`, 39 schermate su 39 a 390 px (nuove 38 e 39 in `docs/telefono/`). Build e prova dal vivo non eseguite.
+- Prossimo passo: qualità finché non arriva il deploy.
+- Serve da Federico: account Cloudflare gratuito per il primo deploy (`docs/messa-online.md`).
+
 ## 2026-12-08 · cancellazione completa di un locale a fine contratto
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`

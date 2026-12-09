@@ -19,6 +19,7 @@ export default async function Accesso({searchParams}:Props){
   if(await getUser())redirect(returnTo);
   const error=messages[one(params.errore)??""];
   const sent=one(params.inviato)==="1";
+  const uscitoOvunque=one(params.uscito)==="tutti";
   return <main className="shell entry"><header><a className="brand" href="/">ospite.</a></header>
     <section className="welcome"><h1>Accedi</h1>
       {sent
@@ -26,6 +27,7 @@ export default async function Accesso({searchParams}:Props){
           <p>Non arriva nulla? Controlla lo spam. Se il tuo locale non usa ancora Ospite, <a href="/richiedi.html">richiedilo qui</a>.</p></>
         :<form method="post" action="/api/accesso" className="fields">
           <p>Scrivi l&apos;email del tuo locale: ti mandiamo un link per entrare, senza password. L&apos;accesso è riservato ai locali che usano Ospite.</p>
+          {uscitoOvunque&&<p className="notice" role="status">Sei uscito da tutti i dispositivi. Per rientrare chiedi un nuovo link.</p>}
           {error&&<p className="notice" role="alert">{error}</p>}
           <label>Email<input type="email" name="email" autoComplete="email" required maxLength={254}/></label>
           <input type="hidden" name="return_to" value={returnTo}/>

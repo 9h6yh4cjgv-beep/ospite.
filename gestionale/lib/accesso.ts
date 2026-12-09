@@ -132,6 +132,15 @@ export async function endSession(db: Db, token: unknown): Promise<void> {
   await db.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(token)).run();
 }
 
+// "Esci da tutti i dispositivi": chiude ogni sessione del gestore a cui appartiene il token
+// (telefono perso, computer condiviso). Le sessioni degli altri gestori restano. Restituisce quante ne ha chiuse.
+export async function endAllSessions(db: Db, token: unknown, now = new Date()): Promise<number> {
+  const manager = await sessionManager(db, token, now);
+  if (!manager) return 0;
+  const done = await db.prepare("DELETE FROM sessions WHERE manager_id=?").bind(manager.userId).run();
+  return Number(done.meta?.changes ?? 0);
+}
+
 // Pulizia periodica (Cron Trigger del Worker, vedi worker/index.ts e wrangler.jsonc):
 // toglie le sessioni scadute e i link scaduti da più di un giorno. I link dell'ultima ora
 // restano sempre, perché servono a contare il limite di 5 link all'ora per email.

@@ -181,6 +181,33 @@ test('"Esci" chiude la sessione anche nel database',async()=>{
   assert.equal((await manager.GET(api('/api/locale',undefined,undefined,{account:user.userId}))).status,401);
 });
 
+test('"Esci da tutti i dispositivi" chiude ogni sessione del gestore, non quelle degli altri',async()=>{
+  const telefono=(await accedi('ovunque@example.invalid')).cookie;
+  const computer=(await accedi('ovunque@example.invalid')).cookie;
+  const altro=(await accedi('resta@example.invalid')).cookie;
+  assert.notEqual(telefono,computer);
+  const user=await chi(telefono);
+  assert.equal((await chi(computer)).userId,user.userId);
+  // Da un altro sito non si chiude nulla.
+  const fuori=new Request(base+'/api/accesso/esci',{method:'POST',headers:{origin:'https://altro.example',cookie:computer,'content-type':'application/x-www-form-urlencoded'},body:'tutti=1'});
+  assert.equal((await esci.POST(fuori)).status,403);
+  assert.notEqual(await chi(telefono),null);
+  const r=await esci.POST(new Request(base+'/api/accesso/esci',{method:'POST',headers:{origin:base,cookie:computer,'content-type':'application/x-www-form-urlencoded'},body:'tutti=1'}));
+  assert.equal(r.status,303);
+  assert.equal(r.headers.get('location'),base+'/accesso?uscito=tutti');
+  assert.match(r.headers.get('set-cookie'),/Max-Age=0/);
+  assert.equal(await chi(telefono),null);
+  assert.equal(await chi(computer),null);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM sessions WHERE manager_id=?').get(user.userId).n,0);
+  assert.notEqual(await chi(altro),null);
+  cookieCorrente=telefono;
+  assert.equal((await manager.GET(api('/api/locale',undefined,undefined,{account:user.userId}))).status,401);
+  // Senza sessione valida non succede niente (nessun errore, nessuna sessione altrui toccata).
+  assert.equal(await accesso.endAllSessions(db,'0'.repeat(64)),0);
+  assert.equal(await accesso.endAllSessions(db,'non-un-token'),0);
+  assert.notEqual(await chi(altro),null);
+});
+
 test('moduli da altri siti rifiutati; stessa risposta per email nuove e già registrate',async()=>{
   const fuori={origin:'https://altro.example'};
   assert.equal((await chiedi.POST(modulo('/api/accesso',{email:'x@example.invalid'},fuori))).status,403);

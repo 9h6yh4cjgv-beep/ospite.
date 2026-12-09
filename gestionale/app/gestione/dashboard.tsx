@@ -118,6 +118,10 @@ export default function Dashboard({account,demo=false}:{account:string;demo?:boo
         <p>Scarica tutte le richieste del locale, di ogni periodo, comprese le prove. Il file JSON contiene anche la cronologia di ogni richiesta; il file CSV si apre con Excel o Fogli Google.</p>
         <div className="actions"><button type="button" disabled={busy} onClick={()=>esporta("csv")}>Scarica CSV</button><button type="button" disabled={busy} onClick={()=>esporta("json")}>Scarica JSON</button></div>
       </section>
+      <section className="panel"><h2>Accesso</h2>
+        <p>Hai perso il telefono o sei entrato da un computer non tuo? Chiudi l’accesso al pannello su tutti i dispositivi, compreso questo. Per rientrare ti servirà un nuovo link via email.</p>
+        <form method="post" action="/api/accesso/esci" className="actions"><input type="hidden" name="tutti" value="1"/><button type="submit">Esci da tutti i dispositivi</button></form>
+      </section>
       {!demo&&<section className="panel"><h2>Installa l’assistente</h2><p>Incolla questo codice in fondo alla pagina (footer) o nel campo per il codice personalizzato di <strong>{v.origin}</strong>, poi pubblica il sito. Per il collaudo, apri il sito con il link di prova, invia una richiesta fittizia e seleziona «Prove» nel pannello.</p><textarea aria-label="Codice da inserire nel sito" readOnly value={snippet} rows={3} onFocus={e=>e.currentTarget.select()}/><div className="actions"><button onClick={async()=>{try{await navigator.clipboard.writeText(snippet);setMsg("Codice copiato.");}catch{setMsg("Seleziona e copia il codice nel campo.");}}}>Copia codice</button><a href={"/prova.html?locale="+v.id} target="_blank" rel="noopener">Anteprima interna</a><a href={v.origin+"/?ospite_prova="+v.id} target="_blank" rel="noopener noreferrer">Prova sul sito del locale</a></div></section>}
     </>}</div>;
 }
