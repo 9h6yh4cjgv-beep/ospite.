@@ -83,6 +83,18 @@ else
   passo "tipi ramo Claude (definizioni minime)" "$TSC" -p scripts/tipi-minimi/tsconfig.json
 fi
 
+# 3b. Controllo dei tipi di gestionale/ (lib, rotte API, sessione, Worker) in modalità strict.
+#     Con i pacchetti veri usa il tsconfig del gestionale; senza, definizioni minime di
+#     Cloudflare e Next in scripts/tipi-gestionale e zod dall'ambiente. Le pagine .tsx restano fuori
+#     (servono React e Next veri).
+if [ -z "$TSC" ]; then
+  salta "tipi gestionale/" "tsc non trovato"
+elif [ -d "$RADICE/gestionale/node_modules/@cloudflare/workers-types" ]; then
+  passo "tipi gestionale/ (pacchetti veri)" "$TSC" --noEmit -p gestionale/tsconfig.json
+else
+  passo "tipi gestionale/ (definizioni minime)" "$TSC" -p scripts/tipi-gestionale/tsconfig.json
+fi
+
 # 4. node --check su tutti i file JavaScript (esclusi node_modules e build)
 controlla_js() {
   local errori=0 n=0 f

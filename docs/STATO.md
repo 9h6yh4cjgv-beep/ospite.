@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-09 · controllo dei tipi del gestionale in ogni giro
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: `scripts/verifica.sh` di partenza verde (8 su 8). Tutti i punti [ ] del piano aspettano il primo deploy o Federico (build ancora impossibile: `npm view zod version` interrotto dopo 15 s), quindi giro di qualità. Buco trovato: `verifica.sh` controllava i tipi solo del vecchio ramo Claude, non del gestionale che è il prodotto. Nuovo passo «tipi gestionale/»: `tsc` strict su `lib/`, `app/api/`, `app/sessione.ts`, `worker/` (24 file), con definizioni minime di Cloudflare, vinext e Next in `scripts/tipi-gestionale/` e zod dall'ambiente; con i pacchetti veri usa il tsconfig del gestionale. Al primo lancio ha trovato un errore di tipo vero in `lib/accesso.ts` (il tipo del risultato di `createLoginLink` non permetteva a `tsc` di capire il caso «creato» nella rotta di accesso): il codice funzionava ma un controllo dei tipi alla build si sarebbe fermato. Corretto separando i due casi, comportamento invariato. Scelta: stub scritti a mano invece di aspettare `npm ci`, perché la rete per i pacchetti manca da una settimana.
+- Evidenza: `tsc -p scripts/tipi-gestionale/tsconfig.json` (tsc 7.0.2) senza errori; con il tipo vecchio 2 errori in `app/api/accesso/route.ts`; con un campo rinominato apposta in `lib/notifiche.ts` 3 errori in 3 file; poi ripristinato. Dopo il lavoro `scripts/verifica.sh` 9 su 9, 142 test in `gestionale/` passati. Non eseguiti: tipi delle pagine `.tsx` e di `db/` (servono React, Next e drizzle veri), build, prova dal vivo.
+- Prossimo passo: qualità finché non arriva il deploy; al primo `npm ci` lanciare il passo con i pacchetti veri.
+- Serve da Federico: account Cloudflare gratuito per il primo deploy (`docs/messa-online.md`).
+
 ## 2026-12-09 · politica di sicurezza completa sulle pagine del sito
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`

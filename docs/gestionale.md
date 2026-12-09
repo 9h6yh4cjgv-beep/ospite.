@@ -367,6 +367,14 @@ Scelte:
 
 Controlli: il server delle schermate (`strumenti/telefono/schermate.mjs`) ora applica `public/_headers` come Cloudflare, quindi ogni violazione della politica compare come errore nella console e fa fallire la schermata; per le pagine del sito controlla anche che la politica arrivi davvero. Nuovo test in `tests/sicurezza.test.cjs`: direttive, un blocco per ogni pagina, pagine senza script in linea, gestori `on…=` o risorse di altri domini. Provato che falliscono con guasti messi apposta (script in linea e immagine esterna in `richiedi.html`: 4 schermate NO; blocco di `privacy.html` tolto: schermata 34 NO; `onload`, script in linea, foglio di stile esterno, `'unsafe-inline'`, blocco mancante: il test fallisce ogni volta), poi ripristinato. Non provato su Cloudflare vero né in Safari.
 
+## 9s. Controllo dei tipi del gestionale in `scripts/verifica.sh` (9 dicembre)
+
+Prima `scripts/verifica.sh` controllava i tipi solo del vecchio ramo Claude; il gestionale, cioè il prodotto, era controllato a mano un file per volta. Ora c'è il passo «tipi gestionale/»: `tsc` in modalità strict su `lib/`, `app/api/`, `app/sessione.ts`, `worker/` e `cloudflare-env.d.ts` (24 file). Senza pacchetti usa definizioni minime di Cloudflare (D1, `cloudflare:workers`), vinext e Next in `scripts/tipi-gestionale/`, con le firme dei pacchetti ufficiali, e zod 3.25 dall'ambiente; dopo un `npm ci` riuscito usa il `tsconfig.json` del gestionale con i pacchetti veri.
+
+Trovato e corretto un errore di tipo vero: in `lib/accesso.ts` il risultato di `createLoginLink` univa «non valida» e «troppe richieste» in un solo caso, così `tsc` non capiva che dopo i due controlli in `app/api/accesso/route.ts` restava solo «creato» (`result.inviare`, `result.token`). Il codice funzionava, ma un controllo dei tipi alla build si sarebbe fermato. Ora sono due casi separati; nessun cambiamento di comportamento.
+
+Provato che il passo fallisce rimettendo il tipo vecchio e cambiando apposta un campo in `lib/notifiche.ts` (errori in tre file), poi ripristinato. Restano fuori le pagine `.tsx` (servono React e Next veri) e `db/` (drizzle).
+
 ## 10. Cosa non è stato verificato
 
 - Build di gestionale e ingresso: non eseguita (pacchetti non installabili qui).
@@ -374,7 +382,7 @@ Controlli: il server delle schermate (`strumenti/telefono/schermate.mjs`) ora ap
 - Invio email vero: non eseguito (serve un account del fornitore e un dominio verificato); provato solo con un fornitore finto. Aspetto delle email nei programmi di posta non controllato. `waitUntil` di `cloudflare:workers` da confermare al primo deploy.
 - Cronologia nel browser vero (aspetto della scheda, telefono): non eseguita; provata solo con test simulati sulle rotte.
 - Funzionamento dal vivo su ChatGPT Sites: non riverificato in questo giro.
-- Accesso con link via email nel browser vero (pagine, cookie, reindirizzamenti di vinext): non eseguito; provato solo con test simulati sulle rotte. Il controllo completo dei tipi delle pagine con React e Next non è stato eseguito (pacchetti non installabili); `lib/accesso.ts` passa `tsc --strict` da solo.
+- Accesso con link via email nel browser vero (pagine, cookie, reindirizzamenti di vinext): non eseguito; provato solo con test simulati sulle rotte. Il controllo completo dei tipi delle pagine con React e Next non è stato eseguito (pacchetti non installabili); `lib/`, rotte API, sessione e Worker passano `tsc --strict` in `scripts/verifica.sh` (sezione 9s).
 - Che vinext beta funzioni su un account Cloudflare normale fuori da Sites: da provare al primo deploy; se non funziona, il ripiego è OpenNext per Cloudflare.
 - Che il plugin Cloudflare di Vite porti nel Worker finale anche la funzione `scheduled` (oltre a `fetch`) e che il Cron Trigger parta: da controllare al primo deploy (passo 8 di `docs/messa-online.md`) e con `wrangler dev --test-scheduled` in locale.
 - Intestazioni di sicurezza su Cloudflare vero: non verificate. Da controllare al primo deploy con `curl -I` su una pagina, su `/api/widget/<id>` e su `/ospite.js` (file statico, regole di `public/_headers`), e che il pannello funzioni con `frame-ancestors 'none'` e `form-action 'self'`.

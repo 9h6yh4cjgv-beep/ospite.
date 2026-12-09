@@ -76,7 +76,7 @@ export function gestoreAmmesso(email: unknown, ammessi?: string, demo?: string):
 }
 
 type Ammissione = {ammessi?: string; demo?: string};
-type LinkResult = {status: "created"; token: string; inviare: boolean} | {status: "invalid" | "limited"};
+type LinkResult = {status: "created"; token: string; inviare: boolean} | {status: "invalid"} | {status: "limited"};
 
 // Crea un link di accesso. Chi chiede il link è identificato solo da un'impronta (dell'indirizzo IP),
 // mai dall'indirizzo in chiaro. Le risposte all'esterno non dicono se l'email esiste già.
