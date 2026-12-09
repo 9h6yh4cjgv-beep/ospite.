@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-09 · giro senza lavoro nuovo
+- Tipo: sviluppo (nessun cambiamento al codice)
+- Versione: branch `sviluppo` (partenza 3036e3e)
+- Risultato osservato: `scripts/verifica.sh` 9 su 9. Tutti i punti [ ] aspettano il primo deploy o Federico; build ancora impossibile (`npm view zod version` interrotto dopo 15 s); i controlli automatici coprono già tutto il gestionale (giro precedente). Come previsto, niente lavoro inventato: solo questa riga.
+- Evidenza: `bash scripts/verifica.sh` → `9 passati, 0 falliti, 0 saltati (node v22.23.5)`; `timeout 15 npm view zod version` → Terminated.
+- Prossimo passo: primo deploy appena c'è l'account Cloudflare; fino ad allora i giri scrivono una riga e chiudono.
+- Serve da Federico: account Cloudflare gratuito per il primo deploy (`docs/messa-online.md`).
+
 ## 2026-12-09 · controllo dei tipi anche sulle pagine del pannello
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`
