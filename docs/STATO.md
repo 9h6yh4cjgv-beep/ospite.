@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-09 · politica di sicurezza completa sulle pagine del sito
+- Tipo: sviluppo (test simulato)
+- Versione: branch `sviluppo`
+- Risultato osservato: `scripts/verifica.sh` di partenza verde (8 su 8). Tutti i punti [ ] del piano aspettano il primo deploy o Federico (build ancora impossibile: `npm view zod version` senza risposta in 15 s), quindi giro di qualità sulla sicurezza. Il rischio rimasto annotato il 4 dicembre era l'assenza di una Content-Security-Policy completa. Per il pannello resta rimandata (script in linea di vinext), ma le pagine statiche del sito di Ospite (servizio, richiedi, grazie, privacy, hub delle demo) non hanno script in linea: ora ricevono da `public/_headers` una politica che permette solo file di questo sito e nessuno script in linea. È la pagina dove il ristoratore scrive nome, email e telefono. Il server delle schermate ora applica `_headers` come Cloudflare, così ogni violazione fa fallire la schermata. Corretta anche una nota vecchia in `docs/gestionale.md` (il test HMAC di `/api/servizio` esisteva già). Scelta: stili in linea ancora permessi, per non dover rifare un'impronta a ogni modifica grafica.
+- Evidenza: `node --test tests/sicurezza.test.cjs` 9 su 9 (1 nuovo); il test fallisce con `onload`, script in linea, foglio di stile esterno, `'unsafe-inline'` o un blocco mancante in `_headers`; le schermate falliscono con uno script in linea e un'immagine esterna in `richiedi.html` (4 NO) o senza il blocco di `privacy.html` (34 NO); tutto ripristinato. `tsc --strict` su `lib/sicurezza.ts` senza errori. Dopo il lavoro `scripts/verifica.sh` 8 su 8, 142 test in `gestionale/` (141 passati, 1 saltato come prima), 39 schermate su 39 a 390 px con la politica attiva. Non eseguiti: build, Cloudflare vero (unione delle due intestazioni), Safari e telefono vero.
+- Prossimo passo: qualità finché non arriva il deploy; al primo deploy guardare la console del pannello per valutare una politica anche lì.
+- Serve da Federico: account Cloudflare gratuito per il primo deploy (`docs/messa-online.md`).
+
 ## 2026-12-09 · «Esci da tutti i dispositivi» nel pannello
 - Tipo: sviluppo (test simulato)
 - Versione: branch `sviluppo`

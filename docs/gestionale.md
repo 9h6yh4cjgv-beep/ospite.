@@ -266,7 +266,7 @@ Scelte:
 
 Rischi rimasti (bassi, annotati per dopo):
 - L'impronta SHA-256 di un indirizzo IPv4 senza segreto si può risalire provando tutti gli indirizzi. Le righe durano al massimo un giorno (contatori a fine ora o mese, link di accesso), ma una impronta con chiave segreta sarebbe meglio: servirebbe un segreto in più da impostare al deploy.
-  **Risolto il 6 dicembre:** con il segreto `OSPITE_IP_CHIAVE` (`docs/messa-online.md`, passo 5b-bis) l'impronta è un HMAC-SHA-256 in `lib/richieste.ts` (`improntaIp`: modulo, servizio, chat) e in `lib/accesso.ts` (`digest` con chiave: chi chiede il link). Senza chiave resta lo SHA-256 di prima, così sviluppo locale e test non cambiano. 3 test in `tests/sicurezza.test.cjs`; la rotta `/api/servizio` passa la chiave ma non ha un test proprio.
+  **Risolto il 6 dicembre:** con il segreto `OSPITE_IP_CHIAVE` (`docs/messa-online.md`, passo 5b-bis) l'impronta è un HMAC-SHA-256 in `lib/richieste.ts` (`improntaIp`: modulo, servizio, chat) e in `lib/accesso.ts` (`digest` con chiave: chi chiede il link). Senza chiave resta lo SHA-256 di prima, così sviluppo locale e test non cambiano. 3 test in `tests/sicurezza.test.cjs`; la rotta `/api/servizio` ha il suo test in `tests/sito.test.cjs` (ultimo test del file).
 - Fuori da Cloudflare (sviluppo locale) l'intestazione `cf-connecting-ip` manca e tutti finiscono nello stesso contatore «sconosciuto»: va bene in locale, non va messo dietro un altro proxy senza cambiarlo.
 - Chiunque conosca l'id del locale e falsifichi l'intestazione `Origin` con un programma (non un browser) può comunque mandare richieste: ora al massimo 20 all'ora per indirizzo. Un CAPTCHA (es. Cloudflare Turnstile) è il passo successivo se servirà.
 
@@ -355,6 +355,17 @@ Test: `gestionale/tests/fine-contratto.test.cjs`, 4 test simulati su SQLite cost
 Prima «Esci» chiudeva solo la sessione del dispositivo in uso: se il gestore perdeva il telefono o entrava da un computer non suo, quella sessione restava aperta fino a 30 giorni e lui non poteva chiuderla. Ora nel pannello c'è la sezione «Accesso» con il pulsante «Esci da tutti i dispositivi»: un modulo POST verso `/api/accesso/esci` con `tutti=1`, accettato solo dallo stesso sito, che cancella tutte le sessioni del gestore (`endAllSessions` in `lib/accesso.ts`) e porta a `/accesso?uscito=tutti` con un avviso. Le sessioni degli altri gestori restano. Senza una sessione valida non cancella niente.
 
 Test: `gestionale/tests/accesso.test.cjs`, 1 test simulato nuovo (due sessioni dello stesso gestore chiuse insieme, un altro gestore resta dentro, richiesta da un altro sito rifiutata, pannello che risponde 401 dopo, token falso senza effetti). Provato che fallisce se si chiude solo la sessione corrente o tutte le sessioni di tutti. Schermate 38 e 39 nel controllo a 390 px. Dal vivo non provato.
+
+## 9r. Content-Security-Policy completa sulle pagine del sito (9 dicembre)
+
+Le pagine statiche del sito di Ospite (`servizio`, `richiedi`, `grazie`, `privacy` e l'hub `demo`, con e senza `.html`) ora ricevono da `public/_headers` una politica completa (`CSP_PAGINE_SITO` in `lib/sicurezza.ts`): script, collegamenti, immagini e caratteri solo da questo sito, nessuno script in linea, moduli solo verso questo sito. È la pagina dove un ristoratore scrive nome, email e telefono: se un giorno ci finisse HTML estraneo, il browser non eseguirebbe script né manderebbe i dati altrove.
+
+Scelte:
+- Stili in linea ancora permessi (`<style>` e `style=""` scritti da `sito.mjs` e `hub.mjs`): un'impronta per pagina andrebbe rifatta a ogni modifica grafica, e uno stile non legge né spedisce i dati del modulo.
+- Restano fuori il pannello (vinext ha script in linea) e le demo dei locali (`public/demo/<slug>/`, script in linea): per loro resta la politica minima di prima, da rivedere al primo deploy guardando la console.
+- Cloudflare unisce con una virgola la politica di `/*` e quella della pagina: il browser le applica entrambe.
+
+Controlli: il server delle schermate (`strumenti/telefono/schermate.mjs`) ora applica `public/_headers` come Cloudflare, quindi ogni violazione della politica compare come errore nella console e fa fallire la schermata; per le pagine del sito controlla anche che la politica arrivi davvero. Nuovo test in `tests/sicurezza.test.cjs`: direttive, un blocco per ogni pagina, pagine senza script in linea, gestori `on…=` o risorse di altri domini. Provato che falliscono con guasti messi apposta (script in linea e immagine esterna in `richiedi.html`: 4 schermate NO; blocco di `privacy.html` tolto: schermata 34 NO; `onload`, script in linea, foglio di stile esterno, `'unsafe-inline'`, blocco mancante: il test fallisce ogni volta), poi ripristinato. Non provato su Cloudflare vero né in Safari.
 
 ## 10. Cosa non è stato verificato
 

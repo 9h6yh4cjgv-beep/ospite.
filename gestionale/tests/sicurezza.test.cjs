@@ -88,10 +88,42 @@ test('il Worker applica le intestazioni a tutto e i file statici hanno le stesse
   const worker=readFileSync('worker/index.ts','utf8');
   assert.match(worker,/import \{conIntestazioni\} from "\.\.\/lib\/sicurezza"/);
   assert.match(worker,/return conIntestazioni\(await handler\.fetch\(request, env, ctx\)\)/);
-  const righe=readFileSync('public/_headers','utf8').split('\n');
-  assert.equal(righe[0],'/*');
-  const statiche=Object.fromEntries(righe.slice(1).filter(r=>r.trim()).map(r=>{const at=r.indexOf(':');return [r.slice(0,at).trim(),r.slice(at+1).trim()];}));
-  assert.deepEqual(statiche,{...sicurezza.INTESTAZIONI_SICUREZZA});
+  const blocchi=leggiHeaders();
+  assert.equal(blocchi[0].percorso,'/*');
+  assert.deepEqual(blocchi[0].intestazioni,{...sicurezza.INTESTAZIONI_SICUREZZA});
+});
+
+// public/_headers come lo legge Cloudflare: righe senza rientro = percorso, righe rientrate = intestazioni, «#» = commento.
+function leggiHeaders(){
+  const blocchi=[];
+  for(const r of readFileSync('public/_headers','utf8').split('\n')){
+    if(!r.trim()||r.trim().startsWith('#'))continue;
+    if(!/^\s/.test(r)){blocchi.push({percorso:r.trim(),intestazioni:{}});continue;}
+    const at=r.indexOf(':');blocchi.at(-1).intestazioni[r.slice(0,at).trim()]=r.slice(at+1).trim();
+  }
+  return blocchi;
+}
+
+test('le pagine del sito di Ospite hanno una Content-Security-Policy completa e nessuno script in linea',()=>{
+  const csp=sicurezza.CSP_PAGINE_SITO;
+  const direttive=Object.fromEntries(csp.split(';').map(d=>d.trim().split(/\s+/)).map(([n,...v])=>[n,v.join(' ')]));
+  assert.equal(direttive['default-src'],"'none'");
+  assert.equal(direttive['script-src'],"'self'",'niente unsafe-inline né domini esterni per gli script');
+  assert.equal(direttive['connect-src'],"'self'",'i dati del modulo vanno solo a questo sito');
+  // Le regole valide per tutto il sito restano anche qui (la politica si somma a quella di «/*»).
+  for(const d of ['frame-ancestors','object-src','form-action'])assert.ok(direttive[d],'manca '+d);
+  const blocchi=leggiHeaders().slice(1);
+  assert.deepEqual(blocchi.map(b=>b.percorso),[...sicurezza.PAGINE_SITO],'un blocco per ogni pagina, con e senza .html');
+  for(const b of blocchi)assert.deepEqual(b.intestazioni,{'Content-Security-Policy':csp},b.percorso);
+  // Le pagine scritte da sito.mjs e hub.mjs devono restare compatibili: script solo da file di questo sito,
+  // nessun gestore in linea (onclick=…), nessuna risorsa da altri domini.
+  for(const pagina of new Set(sicurezza.PAGINE_SITO.filter(x=>x.endsWith('.html')))){
+    const html=readFileSync('public'+pagina,'utf8');
+    for(const tag of html.match(/<script\b[^>]*>/gi)??[])assert.match(tag,/\ssrc="\/[\w.-]+\.js"/,pagina+': script in linea '+tag);
+    assert.doesNotMatch(html,/\son[a-z]+\s*=/i,pagina+': gestore di eventi in linea');
+    assert.doesNotMatch(html,/<(script|img|iframe|link|source|video|audio)\b[^>]*\s(src|href)="(https?:)?\/\//i,pagina+': risorsa da un altro dominio');
+    assert.doesNotMatch(html,/url\(\s*["']?(https?:)?\/\//i,pagina+': stile che carica da un altro dominio');
+  }
 });
 
 test('dallo stesso indirizzo IP al massimo 20 invii all\'ora: il resto non entra e non manda avvisi',async()=>{

@@ -60,6 +60,22 @@ const demoEsempio=generaDemo(JSON.parse(await readFile(path.join(esempiDemo,"tra
 const demoPerSlug={};
 for(const f of ["osteria-la-pergola","ristorante-ardesia","pizzeria-forno-matto","casa-esempio-cambridge"])demoPerSlug[f]=generaDemo(JSON.parse(await readFile(path.join(esempiDemo,f+".json"),"utf8")));
 
+// Intestazioni dei file statici come le applica Cloudflare (public/_headers): blocchi «percorso» + righe rientrate,
+// «/*» vale per tutto, stessi nomi uniti con una virgola. Così la Content-Security-Policy delle pagine del sito
+// è attiva anche qui e ogni violazione compare come errore nella console della schermata.
+const regoleStatiche=[];
+for(const riga of (await readFile(path.join(gestionale,"public/_headers"),"utf8")).split("\n")){
+  if(!riga.trim()||riga.trim().startsWith("#"))continue;
+  if(!/^\s/.test(riga)){regoleStatiche.push({percorso:riga.trim(),intestazioni:[]});continue;}
+  const at=riga.indexOf(":");regoleStatiche.at(-1).intestazioni.push([riga.slice(0,at).trim(),riga.slice(at+1).trim()]);
+}
+function intestazioniStatiche(percorso){
+  const uscita={};
+  for(const r of regoleStatiche)if(r.percorso==="/*"||r.percorso===percorso)
+    for(const [n,v] of r.intestazioni){const k=n.toLowerCase();uscita[k]=uscita[k]?uscita[k]+", "+v:v;}
+  return uscita;
+}
+
 const server=createServer(async(req,res)=>{
   const url=new URL(req.url,"http://x");
   if(url.pathname==="/demo/esempio/"){res.writeHead(200,{"content-type":"text/html; charset=utf-8"});return res.end(demoEsempio);}
@@ -69,7 +85,7 @@ const server=createServer(async(req,res)=>{
   if(nome&&file[nome]){res.writeHead(200,{"content-type":nome.endsWith(".css")?"text/css":"text/javascript"});return res.end(file[nome]);}
   if(/^\/[\w.-]+\.(otf|svg|png|html|js)$/.test(url.pathname)){
     const tipo={html:"text/html; charset=utf-8",js:"text/javascript"}[url.pathname.split(".").pop()];
-    try{const dati=await readFile(path.join(gestionale,"public",url.pathname));res.writeHead(200,tipo?{"content-type":tipo}:{});return res.end(dati);}catch{}
+    try{const dati=await readFile(path.join(gestionale,"public",url.pathname));res.writeHead(200,{...intestazioniStatiche(url.pathname),...(tipo?{"content-type":tipo}:{})});return res.end(dati);}catch{}
   }
   res.writeHead(200,{"content-type":"text/html; charset=utf-8"});res.end(pagina);
 });
@@ -329,7 +345,10 @@ for(const s of schermate){
   });
   let problemi=[];
   try{
-    await p.goto(base+s.url,{waitUntil:"networkidle"});
+    const risposta=await p.goto(base+s.url,{waitUntil:"networkidle"});
+    // Pagine del sito di Ospite: la politica completa di public/_headers deve arrivare davvero al browser.
+    if(/^\/(servizio|richiedi|grazie|privacy|demo)\.html$/.test(new URL(base+s.url).pathname)&&!/default-src 'none'/.test(risposta?.headers()["content-security-policy"]??""))
+      console_.push("Content-Security-Policy completa assente sulla pagina del sito");
     if(s.pronta)await p.waitForSelector(s.pronta,{timeout:5000});
     if(s.azione)await s.azione(p);
     await p.evaluate(()=>document.fonts.ready);
