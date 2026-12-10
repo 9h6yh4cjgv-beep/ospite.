@@ -2,6 +2,14 @@
 
 La voce più recente sta in cima.
 
+## 2026-12-10 · giro senza lavoro nuovo
+- Tipo: sviluppo (nessun cambiamento al codice)
+- Versione: branch `sviluppo` (partenza a646daf)
+- Risultato osservato: niente di cambiato: `scripts/verifica.sh` 9 su 9, pacchetti ancora non installabili, nessun commento o revisione nuova sulla PR #3, tutti i punti [ ] aspettano il deploy o Federico. Solo questa riga.
+- Evidenza: `bash scripts/verifica.sh` → `9 passati, 0 falliti, 0 saltati (node v22.23.5)`; `timeout 15 npm view zod version` → Terminated.
+- Prossimo passo: primo deploy appena c'è l'account Cloudflare.
+- Serve da Federico: account Cloudflare gratuito per il primo deploy (`docs/messa-online.md`).
+
 ## 2026-12-09 · giro senza lavoro nuovo (2)
 - Tipo: sviluppo (nessun cambiamento al codice)
 - Versione: branch `sviluppo` (partenza 5561af0)
