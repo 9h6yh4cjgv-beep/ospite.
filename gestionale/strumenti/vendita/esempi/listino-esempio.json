@@ -1,0 +1,10 @@
+{
+  "_nota": "ESEMPIO, non deciso: cifre dell'ipotesi in docs/ricerca-prezzi.md, sezione 7. Non usarlo per una risposta vera finché Federico non decide i prezzi.",
+  "attivazione": 99,
+  "nota_attivazione": "gratis se prendete anche il sito",
+  "canoni": [
+    {"nome": "Ospite Essenziale", "mese": 29, "cosa": "pulsante, pannello, agenda e avviso per email"},
+    {"nome": "Ospite Completo", "mese": 49, "cosa": "Essenziale più l'assistente che risponde ai clienti"}
+  ],
+  "iva": "esclusa"
+}

@@ -1,0 +1,40 @@
+{
+  "slug": "casa-esempio-cambridge",
+  "lingua": "en",
+  "stile": "osteria",
+  "fittizio": true,
+  "nome": "Casa Esempio",
+  "tipo": "Italian kitchen",
+  "citta": "Cambridge",
+  "motto": "Fresh pasta every morning, Sardinian wines and a long table for friends.",
+  "descrizione": "We are a small family-run Italian kitchen near the river. Every morning we roll the pasta by hand and bake our own focaccia; in the evening the kitchen is open until late. We happily host birthdays, college dinners and groups of up to 30 in the back room.",
+  "indirizzo": "12 Example Lane, Cambridge CB0 0XX",
+  "valuta": "GBP",
+  "orari": [
+    {"giorni": "Tuesday – Friday", "ore": "12:00–14:30 · 18:00–22:00"},
+    {"giorni": "Saturday and Sunday", "ore": "12:00–15:00 · 18:00–22:30"},
+    {"giorni": "Monday", "ore": "Closed"}
+  ],
+  "menu": [
+    {"titolo": "To start", "piatti": [
+      {"nome": "Focaccia and olives", "descrizione": "Baked this morning, with extra virgin olive oil.", "prezzo": 5.5},
+      {"nome": "Burrata", "descrizione": "Roast tomatoes, basil and toasted bread.", "prezzo": 9},
+      {"nome": "Arancini", "descrizione": "Saffron rice, peas and mozzarella.", "prezzo": 7.5}
+    ]},
+    {"titolo": "Pasta", "piatti": [
+      {"nome": "Malloreddus with sausage", "descrizione": "Small Sardinian gnocchi, tomato and pecorino.", "prezzo": 14},
+      {"nome": "Tagliatelle with mushrooms", "descrizione": "Hand-rolled pasta, butter and thyme.", "prezzo": 13.5},
+      {"nome": "Ravioli of the day", "prezzo": 14.5}
+    ]},
+    {"titolo": "Mains", "piatti": [
+      {"nome": "Slow-cooked lamb", "descrizione": "Potatoes, rosemary and myrtle.", "prezzo": 19},
+      {"nome": "Sea bream", "descrizione": "Lemon, capers and green salad.", "prezzo": 18}
+    ]},
+    {"titolo": "Desserts", "piatti": [
+      {"nome": "Tiramisù", "prezzo": 6.5},
+      {"nome": "Seadas", "descrizione": "Fried pastry with cheese and warm honey.", "prezzo": 7}
+    ]}
+  ],
+  "colori": {"sfondo": "#f6f1e7", "testo": "#22262b", "accento": "#2f5a4a"},
+  "ospite": {"locale": "0d3f5a7e-2b1c-4e8a-9f6d-5c4b3a291807", "script": "/ospite.js"}
+}

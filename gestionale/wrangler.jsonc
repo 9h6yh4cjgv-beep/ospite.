@@ -1,0 +1,34 @@
+// Configurazione del Worker del gestionale sul nostro account Cloudflare.
+// Nessun segreto qui: OSPITE_EXCHANGE_KEY, OSPITE_DEMO_OWNER_EMAIL, OSPITE_DEMO_RUN, OSPITE_EMAIL_CHIAVE, OSPITE_AI_CHIAVE, OSPITE_AVVISI_SERVIZIO, OSPITE_IP_CHIAVE e OSPITE_GESTORI_AMMESSI
+// si impostano con `wrangler secret put <NOME>` (in locale: file .env, vedi .env.example).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ospite-gestionale",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ospite-gestionale",
+      // Segnaposto: va sostituito con l'id restituito da `wrangler d1 create ospite-gestionale`.
+      "database_id": "00000000-0000-4000-8000-000000000000",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  // Pulizia di sessioni, link, contatori della chat e richieste del servizio scaduti ogni notte alle 03:17 UTC (worker/index.ts, funzione scheduled).
+  "triggers": { "crons": ["17 3 * * *"] },
+  "vars": {
+    // Vuoto (consigliato) = sito unico: pulsante e /api/widget stanno qui. Solo per il vecchio ingresso separato.
+    "OSPITE_INGRESS_URL": "",
+    // Indirizzo del sito dimostrativo Trattoria Ginepro.
+    "OSPITE_DEMO_SITE_URL": "",
+    // Invio email: "resend" oppure "brevo" (la chiave con `wrangler secret put OSPITE_EMAIL_CHIAVE`).
+    "OSPITE_EMAIL_FORNITORE": "",
+    // Mittente su un dominio verificato presso il fornitore, es. "Ospite <avvisi@esempio.it>".
+    "OSPITE_EMAIL_MITTENTE": "",
+    // Chat AI: accesa solo con `wrangler secret put OSPITE_AI_CHIAVE`. Vuoti = claude-haiku-5-5 e 1000 messaggi al mese per locale.
+    "OSPITE_AI_MODELLO": "",
+    "OSPITE_AI_TETTO_MESE": ""
+  }
+}
